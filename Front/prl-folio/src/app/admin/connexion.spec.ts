@@ -90,6 +90,30 @@ describe('Connexion', () => {
     expect(champ('connexion-mot-de-passe').type).toBe('password');
   });
 
+  it('afficher / masquer le mot de passe : type, aria-pressed, nom ; pas d’envoi ; axe', async () => {
+    const motDePasse = champ('connexion-mot-de-passe');
+    const bascule = racine.querySelector<HTMLButtonElement>('button[aria-pressed]')!;
+    expect(bascule.type).toBe('button');
+    expect(bascule.getAttribute('aria-pressed')).toBe('false');
+    expect(bascule.textContent?.trim()).toBe('Afficher le mot de passe');
+    expect(bascule.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+
+    bascule.click();
+    await fixture.whenStable();
+    expect(motDePasse.type).toBe('text');
+    expect(bascule.getAttribute('aria-pressed')).toBe('true');
+    expect(bascule.textContent?.trim()).toBe('Masquer le mot de passe');
+    expect(motDePasse.autocomplete).toBe('current-password');
+    http.expectNone('/api/admin/connexion');
+    const { violations } = await axe.run(racine);
+    expect(violations.map((v) => v.id)).toEqual([]);
+
+    bascule.click();
+    await fixture.whenStable();
+    expect(motDePasse.type).toBe('password');
+    expect(bascule.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('pages admin en noindex (connexion), retiré en quittant la page', () => {
     const meta = TestBed.inject(Meta);
     expect(meta.getTag('name="robots"')?.content).toBe('noindex');
