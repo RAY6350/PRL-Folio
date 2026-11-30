@@ -20,9 +20,9 @@ import { Projet } from '../data/types';
       }
       <div class="flex flex-1 flex-col p-5">
         <p class="text-sm text-discret">{{ projet().type === 'lab' ? 'Lab' : 'Application web' }}</p>
-        <h3 class="text-lg font-semibold">
+        <h4 class="text-lg font-semibold">
           <a [routerLink]="['/projets', projet().slug]" class="underline-offset-4 hover:text-accent hover:underline">{{ projet().nom }}</a>
-        </h3>
+        </h4>
         <p class="mt-2 text-discret">{{ projet().resume }}</p>
         <ul class="mt-4 flex flex-wrap gap-1.5 text-sm" aria-label="Technologies">
           @for (techno of projet().stack; track techno) {

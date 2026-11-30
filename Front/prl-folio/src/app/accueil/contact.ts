@@ -11,13 +11,12 @@ import { PROFIL } from '../data/profil';
         <ul class="mt-6 space-y-2">
           <li>Email : <a [href]="'mailto:' + profil.email" class="text-accent underline underline-offset-4">{{ profil.email }}</a></li>
           <li>
-            LinkedIn :
             <a [href]="profil.linkedin" target="_blank" rel="me noopener" class="text-accent underline underline-offset-4"
-              >Pepe Raymond Lamah<span class="sr-only"> (nouvel onglet)</span></a
+              >Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
             >
           </li>
           <li>
-            CV : <a [href]="profil.cv" download class="text-accent underline underline-offset-4">télécharger le PDF</a>
+            <a [href]="profil.cv" download class="text-accent underline underline-offset-4">Télécharger le CV (PDF)</a>
           </li>
         </ul>
       </div>

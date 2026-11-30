@@ -6,26 +6,22 @@ import { PROFIL } from '../data/profil';
   selector: 'app-entete',
   imports: [RouterLink],
   template: `
-    <a
-      [routerLink]="[]"
-      fragment="contenu"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:font-medium focus:text-accent"
-      >Aller au contenu</a
-    >
     <div class="filet-t568b" aria-hidden="true"></div>
     <header class="border-b border-trait bg-surface">
+      <!-- Premier élément focalisable de la page, placé dans un repère (règle axe « region »). -->
+      <a
+        [routerLink]="[]"
+        fragment="contenu"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:font-medium focus:text-accent"
+        >Aller au contenu</a
+      >
+      <!-- Ordre du DOM = ordre visuel à toutes les largeurs : nom, navigation, CV (pas de classe « order »). -->
       <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 sm:px-6">
-        <a routerLink="/" class="leading-tight">
+        <a routerLink="/" class="w-full leading-tight md:w-auto">
           <span class="block text-lg font-semibold tracking-tight">{{ profil.nom }}</span>
           <span class="hidden text-sm text-discret sm:block">{{ profil.titre }}</span>
         </a>
-        <a
-          [href]="profil.cv"
-          download
-          class="rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-sur-accent md:order-last"
-          >CV<span class="sr-only"> au format PDF</span></a
-        >
-        <nav aria-label="Navigation principale" class="w-full md:w-auto">
+        <nav aria-label="Navigation principale" class="flex-1 md:flex-none">
           <ul class="flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem]">
             @for (lien of liens; track lien.fragment) {
               <li>
@@ -34,6 +30,9 @@ import { PROFIL } from '../data/profil';
             }
           </ul>
         </nav>
+        <a [href]="profil.cv" download class="shrink-0 rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-sur-accent"
+          >CV<span class="sr-only"> au format PDF</span></a
+        >
       </div>
     </header>
   `,

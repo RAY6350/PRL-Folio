@@ -28,4 +28,15 @@ describe('Entete', () => {
     const liens = Array.from(racine.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
     expect(liens).toEqual(['/#domaines', '/#projets', '/#parcours', '/#contact']);
   });
+
+  it("le lien d'évitement est le premier enfant de <header> (dans un repère)", () => {
+    const premier = racine.querySelector('header > :first-child');
+    expect(premier?.textContent?.trim()).toBe('Aller au contenu');
+  });
+
+  it("l'ordre du DOM suit l'ordre visuel : évitement, nom, navigation, CV", () => {
+    const liens = Array.from(racine.querySelectorAll('header a')).map((a) => a.getAttribute('href'));
+    expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', PROFIL.cv]);
+    expect(racine.querySelector('header')?.innerHTML).not.toMatch(/\border-/);
+  });
 });

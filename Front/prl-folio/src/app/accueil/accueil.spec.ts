@@ -63,6 +63,18 @@ describe('Accueil', () => {
     expect(titres).toEqual(['Expériences', 'Formations', 'Formations complémentaires']);
   });
 
+  it('les groupes de projets ont un intertitre visible, les cartes un h4', () => {
+    const titres = Array.from(racine.querySelectorAll('#projets h3')).map((h) => h.textContent?.trim());
+    expect(titres).toEqual(['En production', 'Labs']);
+    expect(racine.querySelectorAll('#projets app-carte-projet h4').length).toBe(6);
+  });
+
+  it('les liens de contact ont un texte compréhensible hors contexte', () => {
+    const contact = racine.querySelector('#contact')!;
+    expect(contact.querySelector(`a[href="${PROFIL.linkedin}"]`)?.textContent?.trim()).toBe('Profil LinkedIn (nouvel onglet)');
+    expect(contact.querySelector(`a[href="${PROFIL.cv}"]`)?.textContent?.trim()).toBe('Télécharger le CV (PDF)');
+  });
+
   it('le schéma « Ce site » a un titre accessible', () => {
     const svg = racine.querySelector('#ce-site svg[role="img"]');
     expect(svg?.querySelector('title')?.textContent).toContain('GitHub Actions');

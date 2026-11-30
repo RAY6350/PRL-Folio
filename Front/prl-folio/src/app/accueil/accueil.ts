@@ -17,7 +17,9 @@ import { Parcours } from './parcours';
       <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
         <h2 id="titre-projets" class="text-[1.563rem] font-semibold tracking-tight">Projets</h2>
         @for (groupe of groupes; track groupe.libelle) {
-          <ul [attr.aria-label]="groupe.libelle" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
+          <h3 class="mt-8 text-lg font-semibold">{{ groupe.libelle }}</h3>
+          <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @for (projet of groupe.projets; track projet.slug) {
               <li><app-carte-projet [projet]="projet" /></li>
             }
@@ -33,7 +35,7 @@ import { Parcours } from './parcours';
 export class Accueil {
   // Production d'abord, puis les labs.
   protected readonly groupes = [
-    { libelle: 'Applications web', projets: PROJETS.filter((p) => p.type === 'production') },
+    { libelle: 'En production', projets: PROJETS.filter((p) => p.type === 'production') },
     { libelle: 'Labs', projets: PROJETS.filter((p) => p.type === 'lab') },
   ];
 }
