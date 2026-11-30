@@ -6,4 +6,8 @@ export const routes: Routes = [
     loadComponent: () => import('./accueil/accueil').then((m) => m.Accueil),
     title: 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux',
   },
+  // Le titre d'onglet est posé par chaque composant (nom du projet, ou « Page introuvable »).
+  { path: 'projets/:slug', loadComponent: () => import('./projet/page-projet').then((m) => m.PageProjet) },
+  { path: 'introuvable', loadComponent: () => import('./introuvable/introuvable').then((m) => m.Introuvable) },
+  { path: '**', loadComponent: () => import('./introuvable/introuvable').then((m) => m.Introuvable) },
 ];

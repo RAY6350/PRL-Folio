@@ -1,0 +1,107 @@
+import { NgOptimizedImage } from '@angular/common';
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
+import { trouverProjet } from '../data/projets';
+import { Introuvable } from '../introuvable/introuvable';
+
+@Component({
+  selector: 'app-page-projet',
+  imports: [NgOptimizedImage, RouterLink, Introuvable],
+  template: `
+    @if (projet(); as projet) {
+      <article class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        <nav aria-label="Fil d'Ariane" class="text-sm text-discret">
+          <ol class="flex flex-wrap gap-x-2">
+            <li><a routerLink="/" class="underline underline-offset-4 hover:text-accent">Accueil</a> <span aria-hidden="true">/</span></li>
+            <li>
+              <a routerLink="/" fragment="projets" class="underline underline-offset-4 hover:text-accent">Projets</a>
+              <span aria-hidden="true">/</span>
+            </li>
+            <li aria-current="page" class="text-encre">{{ projet.nom }}</li>
+          </ol>
+        </nav>
+
+        <p class="mt-8 text-sm text-discret">{{ projet.type === 'lab' ? 'Lab' : 'Application web' }}</p>
+        <h1 class="text-[1.953rem] font-semibold leading-tight tracking-tight sm:text-[2.441rem]">{{ projet.nom }}</h1>
+        <p class="mt-4 max-w-prose text-discret">{{ projet.resume }}</p>
+        @if (projet.lien; as lien) {
+          <p class="mt-6">
+            <a [href]="lien" target="_blank" rel="noopener" class="inline-block rounded border border-accent bg-accent px-4 py-2.5 font-medium text-sur-accent"
+              >Voir le site<span class="sr-only"> {{ projet.nom }} (nouvel onglet)</span></a
+            >
+          </p>
+        } @else if (projet.type === 'production') {
+          <p class="mt-6 max-w-prose text-sm text-discret">Application interne, non publiée : captures réalisées avec des données fictives.</p>
+        }
+
+        <section aria-labelledby="titre-contexte" class="mt-10">
+          <h2 id="titre-contexte" class="text-[1.563rem] font-semibold tracking-tight">Contexte</h2>
+          <p class="mt-4 max-w-prose">{{ projet.contexte }}</p>
+        </section>
+
+        <section aria-labelledby="titre-realisations" class="mt-10">
+          <h2 id="titre-realisations" class="text-[1.563rem] font-semibold tracking-tight">Ce que j'ai fait</h2>
+          <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
+            @for (point of projet.realisations; track point) {
+              <li>{{ point }}</li>
+            }
+          </ul>
+        </section>
+
+        @if (projet.exploitation.length) {
+          <section aria-labelledby="titre-exploitation" class="mt-10">
+            <h2 id="titre-exploitation" class="text-[1.563rem] font-semibold tracking-tight">Déploiement et exploitation</h2>
+            <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
+              @for (point of projet.exploitation; track point) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+          </section>
+        }
+
+        <section aria-labelledby="titre-stack" class="mt-10">
+          <h2 id="titre-stack" class="text-[1.563rem] font-semibold tracking-tight">Technologies</h2>
+          <ul class="mt-4 flex flex-wrap gap-1.5 text-sm">
+            @for (techno of projet.stack; track techno) {
+              <li class="rounded border border-trait px-2 py-0.5">{{ techno }}</li>
+            }
+          </ul>
+        </section>
+
+        @if (projet.captures.length) {
+          <section aria-labelledby="titre-captures" class="mt-10">
+            <h2 id="titre-captures" class="text-[1.563rem] font-semibold tracking-tight">Captures d'écran</h2>
+            <ul class="mt-4 grid gap-4">
+              @for (capture of projet.captures; track capture.src) {
+                <li>
+                  <img
+                    [ngSrc]="capture.src"
+                    [width]="capture.largeur"
+                    [height]="capture.hauteur"
+                    [alt]="capture.alt"
+                    class="h-auto w-full rounded border border-trait"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </article>
+    } @else {
+      <app-introuvable />
+    }
+  `,
+})
+export class PageProjet {
+  readonly slug = input.required<string>();
+  protected readonly projet = computed(() => trouverProjet(this.slug()));
+
+  constructor() {
+    const titre = inject(Title);
+    effect(() => {
+      const projet = this.projet();
+      if (projet) titre.setTitle(`${projet.nom} — Pepe Raymond Lamah`);
+    });
+  }
+}
