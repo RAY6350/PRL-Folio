@@ -1,9 +1,10 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { PLATFORM_ID } from '@angular/core';
+import { PLATFORM_ID, TransferState } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TimeoutError } from 'rxjs';
 import { apiBaseInterceptor } from './api-base.interceptor';
+import { config } from '../app.config.server';
 
 function configurer(plateforme: 'server' | 'browser') {
   TestBed.configureTestingModule({
@@ -47,5 +48,32 @@ describe('apiBaseInterceptor', () => {
     expect(erreur).toBeUndefined();
     vi.advanceTimersByTime(1);
     expect(erreur).toBeInstanceOf(TimeoutError);
+  });
+});
+
+// Régression : avec la vraie configuration serveur, le cache de transfert doit ranger la réponse sous l'URL
+// relative /api/... (celle que le navigateur cherchera), alors que la requête sortante vise l'API interne.
+// Le passage complet serveur → navigateur n'est pas faisable ici ; on vérifie séparément les deux faits.
+// L'URL « u » de l'entrée est celle qui sert à calculer la clé (makeCacheKey), donc elle suffit à prouver la clé.
+describe('apiBaseInterceptor dans la configuration serveur', () => {
+  const global = globalThis as { ngServerMode?: boolean };
+  beforeEach(() => {
+    vi.stubEnv('API_INTERNE_URL', 'http://api:8080');
+    global.ngServerMode = true; // le cache de transfert n'enregistre qu'en mode serveur
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    delete global.ngServerMode;
+  });
+
+  it("clé du cache de transfert : URL relative, requête vers l'API interne", () => {
+    TestBed.configureTestingModule({
+      providers: [...config.providers, provideHttpClientTesting(), { provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    TestBed.inject(HttpClient).get('/api/public/profil').subscribe();
+    TestBed.inject(HttpTestingController).expectOne('http://api:8080/api/public/profil').flush({ nom: 'x' });
+
+    const entrees = Object.values(JSON.parse(TestBed.inject(TransferState).toJson()) as Record<string, { u: string }>);
+    expect(entrees.map((e) => e.u)).toEqual(['/api/public/profil']);
   });
 });
