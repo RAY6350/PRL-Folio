@@ -44,10 +44,10 @@ describe('Données du portfolio', () => {
     expect(JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS })).not.toMatch(/certifié|certification (MikroTik|MTCNA|MTCRE)/i);
   });
 
-  it('« 100 % MikroTik » vise le cœur de réseau, la radio reste Ubiquiti', () => {
-    const textes = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS }).match(/"[^"]*100\s%\sMikroTik[^"]*"/g) ?? [];
-    expect(textes.length).toBeGreaterThan(0);
-    textes.forEach(t => expect(t).toMatch(/[Cc]œur de réseau 100\s% MikroTik.*Ubiquiti/));
+  it('réseau décrit sans « 100 % » : MikroTik pour l\'infrastructure, Ubiquiti pour la radio', () => {
+    const tout = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS });
+    expect(tout).not.toMatch(/100\s?%/);
+    expect(PROFIL.accroche).toMatch(/MikroTik.*liaisons radio Ubiquiti/);
   });
 
   it('Orange Guinée est une expérience professionnelle, pas un stage', () => {

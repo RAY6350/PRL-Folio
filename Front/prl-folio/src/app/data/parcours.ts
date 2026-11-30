@@ -10,7 +10,7 @@ export const PARCOURS: EtapeParcours[] = [
     periode: 'Depuis juil. 2025',
     points: [
       'Exploitation et supervision du réseau d\'un fournisseur d\'accès Internet (FAI).',
-      'Cœur de réseau 100 % MikroTik (RouterOS v7) et liaisons radio Ubiquiti : configuration et maintenance des équipements.',
+      'Configuration et maintenance du cœur de réseau MikroTik (RouterOS v7) et des liaisons radio Ubiquiti.',
       'Gestion des VLAN, de l\'adressage IP et du routage (statique, OSPF).',
       'Supervision proactive avec LibreNMS, Zabbix et Monitoror.',
     ],
