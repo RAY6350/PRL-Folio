@@ -2,6 +2,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Domaine, EtapeParcours, Profil, Projet } from '../data/types';
+import { ProjetAdmin } from './admin';
 
 export const ID_PHOTO = '0f6b2c1e-4d3a-4f7b-9a51-2c8e6d1b7a40';
 export const ID_CAPTURE_AGA = '7c1d9e2a-5b8f-4a63-8e0d-91f4b2c6a3d5';
@@ -113,3 +114,17 @@ export async function servir(fixture: ComponentFixture<unknown>, reponses: Recor
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
+
+// Administration : GET /api/admin/projets.
+export const PROJETS_ADMIN: ProjetAdmin[] = [
+  {
+    id: 1, ordre: 1, publie: true, slug: 'aga', nom: 'AGA', type: 'production', resume: 'Plateforme.', contexte: 'Auto-école.',
+    realisations: ['Front Angular', 'API Spring Boot'], exploitation: ['Docker Compose'], stack: ['Angular', 'Docker'],
+    lien: 'https://aga-plus.com', architecture: { etapes: ['Visiteur', 'nginx'], note: 'Un seul VPS.' },
+    captures: [{ fichierId: 'cap-1', alt: 'Accueil AGA', ordre: 0, src: '/api/fichiers/cap-1', largeur: 1440, hauteur: 900 }],
+  },
+  {
+    id: 2, ordre: 2, publie: true, slug: 'lab-reseau', nom: 'Lab réseau', type: 'lab', resume: 'Lab.', contexte: 'GNS3.',
+    realisations: [], exploitation: [], stack: [], lien: null, architecture: null, captures: [],
+  },
+];

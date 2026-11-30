@@ -1,0 +1,115 @@
+import { Component, ElementRef, inject, Injector, input, linkedSignal, resource, signal } from '@angular/core';
+import { FieldTree, form, FormField, required, submit, validate } from '@angular/forms/signals';
+import { AdminApi } from '../api/admin';
+import { Domaine } from '../data/types';
+import { ChampListe } from './champ-liste';
+import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, sansElementVide, TITRE } from './formulaire';
+
+/** Un domaine (titre, résumé, compétences, preuves) avec son propre bouton « Enregistrer ». */
+@Component({
+  selector: 'app-formulaire-domaine',
+  imports: [FormField, ChampListe],
+  template: `
+    @let id = domaine().id;
+    <form novalidate (submit)="enregistrer($event)" class="space-y-5 rounded border border-trait bg-surface p-4 sm:p-6"
+      [attr.aria-labelledby]="'domaine-' + id + '-nom'">
+      <h2 [id]="'domaine-' + id + '-nom'" class="text-xl font-semibold">{{ domaine().titre }}</h2>
+
+      @let eTitre = erreur(f.titre);
+      <div>
+        <label [for]="'domaine-' + id + '-titre'" class="block font-medium">Titre</label>
+        <input [id]="'domaine-' + id + '-titre'" type="text" [formField]="f.titre" [class]="champ"
+          [attr.aria-invalid]="eTitre ? 'true' : null" [attr.aria-describedby]="eTitre ? 'domaine-' + id + '-erreur-titre' : null" />
+        @if (eTitre) { <p [id]="'domaine-' + id + '-erreur-titre'" class="mt-1 text-sm text-erreur">{{ eTitre }}</p> }
+      </div>
+
+      @let eResume = erreur(f.resume);
+      <div>
+        <label [for]="'domaine-' + id + '-resume'" class="block font-medium">Résumé</label>
+        <textarea [id]="'domaine-' + id + '-resume'" rows="3" [formField]="f.resume" [class]="champ"
+          [attr.aria-invalid]="eResume ? 'true' : null" [attr.aria-describedby]="eResume ? 'domaine-' + id + '-erreur-resume' : null"></textarea>
+        @if (eResume) { <p [id]="'domaine-' + id + '-erreur-resume'" class="mt-1 text-sm text-erreur">{{ eResume }}</p> }
+      </div>
+
+      <app-champ-liste [id]="'domaine-' + id + '-competences'" libelle="Compétences" [valeurs]="modele().competences"
+        (valeursChange)="f.competences().value.set($event)" [erreur]="erreur(f.competences, true)" />
+      <app-champ-liste [id]="'domaine-' + id + '-preuves'" libelle="Preuves (projets, dans l'ordre d'affichage)"
+        [valeurs]="modele().preuves" (valeursChange)="f.preuves().value.set($event)" [choix]="slugs()" [erreur]="erreur(f.preuves, true)" />
+
+      <button type="submit" [disabled]="f().submitting()" [class]="bouton">
+        {{ f().submitting() ? 'Enregistrement…' : 'Enregistrer' }}
+      </button>
+      <p aria-live="polite" class="font-medium" [class.text-erreur]="statut() !== enregistre">{{ statut() }}</p>
+    </form>
+  `,
+})
+export class FormulaireDomaine {
+  readonly domaine = input.required<Domaine>();
+  /** Slugs de tous les projets (publiés ou non). */
+  readonly slugs = input.required<string[]>();
+
+  private readonly api = inject(AdminApi);
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  protected readonly modele = linkedSignal(() => this.domaine());
+  protected readonly f = form(this.modele, (c) => {
+    required(c.titre, OBLIGATOIRE);
+    required(c.resume, OBLIGATOIRE);
+    validate(c.competences, sansElementVide);
+  });
+  protected readonly statut = signal('');
+  protected readonly enregistre = ENREGISTRE;
+  protected readonly champ = CHAMP;
+  protected readonly bouton = BOUTON;
+
+  protected erreur(champ: FieldTree<unknown>, avecElements = false): string | null {
+    return messageErreur(champ, avecElements);
+  }
+
+  protected async enregistrer(evenement: Event) {
+    evenement.preventDefault();
+    this.statut.set('');
+    await submit(this.f, async () => {
+      try {
+        this.modele.set(await this.api.enregistrerDomaine(this.modele()));
+        this.statut.set(ENREGISTRE);
+        return undefined;
+      } catch (e) {
+        const { parChamp, general } = erreursApi(e, this.f);
+        this.statut.set(general);
+        return parChamp;
+      }
+    });
+    focaliserApresRendu(this.injector, () => this.hote.nativeElement);
+  }
+}
+
+/** Les 3 domaines fixes du site (ni ajout ni suppression). */
+@Component({
+  selector: 'app-domaines-admin',
+  imports: [FormulaireDomaine],
+  template: `
+    <h1 [class]="titre">Domaines</h1>
+    @if (donnees.hasValue()) {
+      <div class="mt-8 space-y-8">
+        @for (domaine of donnees.value().domaines; track domaine.id) {
+          <app-formulaire-domaine [domaine]="domaine" [slugs]="donnees.value().slugs" />
+        }
+      </div>
+    } @else if (donnees.error()) {
+      <p role="alert" class="mt-8 font-medium text-erreur">Les domaines n'ont pas pu être chargés. Rechargez la page.</p>
+    } @else {
+      <p class="mt-8 text-discret">Chargement…</p>
+    }
+  `,
+})
+export class DomainesAdmin {
+  private readonly api = inject(AdminApi);
+  protected readonly titre = TITRE;
+  protected readonly donnees = resource({
+    loader: async () => {
+      const [domaines, projets] = await Promise.all([this.api.domaines(), this.api.projets()]);
+      return { domaines, slugs: projets.map((p) => p.slug) };
+    },
+  });
+}

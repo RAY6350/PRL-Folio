@@ -2,10 +2,15 @@ import { Component, input } from '@angular/core';
 import { Routes } from '@angular/router';
 import { CadreAdmin } from './cadre-admin';
 import { Connexion } from './connexion';
+import { DomainesAdmin } from './domaines-admin';
 import { gardeAdmin } from './garde-admin';
+import { ParcoursAdmin } from './parcours-admin';
+import { EditeurProfil } from './profil-admin';
+import { EditeurProjet } from './projet-admin';
+import { ProjetsAdmin } from './projets-admin';
 import { TableauDeBord } from './tableau-de-bord';
 
-/** Emplacement des pages des Tasks 11–12 : la navigation fonctionne déjà. `titre` vient des `data` de la route. */
+/** Emplacement des pages de la Task 12 : la navigation fonctionne déjà. `titre` vient des `data` de la route. */
 @Component({
   selector: 'app-a-venir',
   template: `
@@ -27,11 +32,12 @@ export default [
     canActivate: [gardeAdmin],
     children: [
       { path: '', component: TableauDeBord, title: 'Tableau de bord — Administration' },
-      aVenir('profil', 'Profil'),
-      aVenir('domaines', 'Domaines'),
-      aVenir('projets', 'Projets'),
-      aVenir('projets/:id', 'Projet'),
-      aVenir('parcours', 'Parcours'),
+      { path: 'profil', component: EditeurProfil, title: 'Profil — Administration' },
+      { path: 'domaines', component: DomainesAdmin, title: 'Domaines — Administration' },
+      { path: 'projets', component: ProjetsAdmin, title: 'Projets — Administration' },
+      // :id vaut « nouveau » pour créer un projet.
+      { path: 'projets/:id', component: EditeurProjet, title: 'Projet — Administration' },
+      { path: 'parcours', component: ParcoursAdmin, title: 'Parcours — Administration' },
       aVenir('messages', 'Messages'),
       aVenir('fichiers', 'Fichiers'),
     ],
