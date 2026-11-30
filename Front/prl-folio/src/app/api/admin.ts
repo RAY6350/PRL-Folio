@@ -56,6 +56,18 @@ export interface Televerse {
   hauteur: number | null;
 }
 
+/** Message reçu par le formulaire de contact. `texte` est brut : l'afficher par interpolation, jamais en innerHTML. */
+export interface MessageAdmin {
+  id: number;
+  nom: string;
+  email: string;
+  entreprise: string | null;
+  texte: string;
+  /** ISO 8601, UTC. */
+  recuLe: string;
+  lu: boolean;
+}
+
 /** ProjetAdmin → ProjetSaisi (republier tel quel, en changeant seulement `publie` par exemple). */
 export function versSaisie({ id: _id, ordre: _ordre, captures, ...reste }: ProjetAdmin): ProjetSaisi {
   return { ...reste, captures: captures.map(({ fichierId, alt, ordre }) => ({ fichierId, alt, ordre })) };
@@ -146,5 +158,23 @@ export class AdminApi {
     corps.append('fichier', fichier);
     corps.append('usage', usage);
     return firstValueFrom(this.http.post<Televerse>('/api/admin/fichiers', corps));
+  }
+
+  /** PDF déjà téléversé (`usage=cv`) ; l'ancien CV est supprimé s'il ne sert plus. */
+  remplacerCv(fichierId: string): Promise<unknown> {
+    return firstValueFrom(this.http.put('/api/admin/cv', { fichierId }));
+  }
+
+  /** Du plus récent au plus ancien ; `nonLus` : seulement les non lus. */
+  messages(nonLus = false): Promise<MessageAdmin[]> {
+    return firstValueFrom(this.http.get<MessageAdmin[]>('/api/admin/messages', { params: nonLus ? { nonLus } : {} }));
+  }
+
+  marquerLu(id: number, lu: boolean): Promise<unknown> {
+    return firstValueFrom(this.http.put(`/api/admin/messages/${id}/lu`, { lu }));
+  }
+
+  supprimerMessage(id: number): Promise<unknown> {
+    return firstValueFrom(this.http.delete(`/api/admin/messages/${id}`));
   }
 }
