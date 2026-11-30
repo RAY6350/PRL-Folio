@@ -9,6 +9,6 @@ COPY . .
 RUN npx ng build
 
 # Étape 2 : un nginx minimal qui sert les fichiers produits (ni Node ni sources dans l'image finale).
-FROM nginx:1.27-alpine
+FROM nginx:1.28-alpine
 COPY nginx/site.conf /etc/nginx/conf.d/default.conf
 COPY --from=compilation /app/dist/prl-folio/browser /usr/share/nginx/html
