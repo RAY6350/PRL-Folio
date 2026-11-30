@@ -1,0 +1,77 @@
+import { EtapeParcours } from './types';
+
+// Plus récent en premier dans chaque catégorie.
+export const PARCOURS: EtapeParcours[] = [
+  {
+    categorie: 'experience',
+    titre: 'Administrateur Réseau',
+    organisation: 'Leadernet Service (fournisseur d\'accès à Internet)',
+    lieu: 'Conakry, Guinée',
+    periode: 'Depuis juil. 2025',
+    points: ['Administration du réseau d\'un fournisseur d\'accès à Internet.'],
+  },
+  {
+    categorie: 'experience',
+    titre: 'Monitoring services et réseau',
+    organisation: 'Orange Guinée',
+    lieu: 'Conakry, Guinée',
+    periode: 'Juil.–sept. 2024',
+    points: ['Surveillance des services et du réseau.'],
+  },
+  {
+    categorie: 'experience',
+    titre: 'Stage',
+    organisation: 'Chaaben Group',
+    lieu: '',
+    periode: '2023',
+    points: ['Blockchain à preuve de travail (PoW).'],
+  },
+  {
+    categorie: 'experience',
+    titre: 'Stage',
+    organisation: 'URAPOP',
+    lieu: '',
+    periode: '2020',
+    points: ['Analyse de vulnérabilités d\'applications web.'],
+  },
+  {
+    categorie: 'formation',
+    titre: 'Mastère Systèmes de Télécommunications et Réseaux',
+    organisation: 'FST Tunis',
+    lieu: 'Tunis, Tunisie',
+    periode: '2024',
+    points: [],
+  },
+  {
+    categorie: 'formation',
+    titre: 'Licence Informatique',
+    organisation: 'FST',
+    lieu: '',
+    periode: '2020',
+    points: [],
+  },
+  {
+    categorie: 'certification',
+    titre: 'MikroTik MTCNA et MTCRE',
+    organisation: 'MikroTik',
+    lieu: '',
+    periode: '2025–2026',
+    points: ['En préparation.'],
+  },
+  {
+    categorie: 'certification',
+    titre: 'Windows Server 2022',
+    organisation: 'LinkedIn Learning',
+    lieu: 'En ligne',
+    periode: '2025',
+    points: [],
+  },
+  {
+    categorie: 'certification',
+    titre: 'Dépannage réseaux',
+    organisation: 'LinkedIn Learning',
+    lieu: 'En ligne',
+    periode: '2025',
+    points: [],
+  },
+];

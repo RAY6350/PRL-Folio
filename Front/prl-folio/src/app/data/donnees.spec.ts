@@ -1,0 +1,33 @@
+import { DOMAINES } from './domaines';
+import { PARCOURS } from './parcours';
+import { PROFIL } from './profil';
+import { PROJETS, trouverProjet } from './projets';
+
+describe('Données du portfolio', () => {
+  it('les slugs de projets sont uniques et en kebab-case', () => {
+    const slugs = PROJETS.map(p => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    slugs.forEach(s => expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/));
+  });
+
+  it('chaque projet en production a au moins une capture avec un texte alternatif', () => {
+    PROJETS.filter(p => p.type === 'production').forEach(p => {
+      expect(p.captures.length).toBeGreaterThan(0);
+      p.captures.forEach(c => expect(c.alt.trim()).not.toBe(''));
+    });
+  });
+
+  it('les liens en ligne sont en https et Gestion RH n\'en a pas', () => {
+    PROJETS.filter(p => p.lien).forEach(p => expect(p.lien).toMatch(/^https:\/\//));
+    expect(trouverProjet('gestion-rh')?.lien).toBeNull();
+  });
+
+  it('chaque preuve d\'un domaine pointe vers un projet existant', () => {
+    DOMAINES.flatMap(d => d.preuves).forEach(s => expect(trouverProjet(s)).toBeDefined());
+  });
+
+  it('aucun numéro de téléphone dans les données', () => {
+    const tout = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS });
+    expect(tout).not.toMatch(/\+224|626\s?33/);
+  });
+});

@@ -1,0 +1,43 @@
+import { Domaine } from './types';
+
+export const DOMAINES: Domaine[] = [
+  {
+    id: 'reseau',
+    titre: 'Réseau & Télécom',
+    resume: 'J\'administre le réseau d\'un fournisseur d\'accès à Internet et je monte mes propres labs de routage et de commutation.',
+    competences: [
+      'MikroTik RouterOS v7 : bridge, VLAN filtering, routage statique, OSPF, BGP, firewall, NAT',
+      'Cisco IOS : VLAN, routage inter-VLAN, STP, OSPF, NAT',
+      'Ubiquiti',
+      'Wireshark',
+      'EVE-NG, GNS3, Packet Tracer',
+      'Supervision : LibreNMS, Zabbix, Monitoror, Nagios',
+    ],
+    preuves: ['lab-mikrotik-cisco'],
+  },
+  {
+    id: 'systemes',
+    titre: 'Systèmes',
+    resume: 'J\'installe et j\'administre des serveurs Windows et Linux, virtualisés sous VMware.',
+    competences: [
+      'Windows Server : Active Directory, GPO, DNS, DHCP',
+      'Ubuntu Server',
+      'VMware',
+    ],
+    preuves: ['lab-active-directory', 'lab-supervision-linux'],
+  },
+  {
+    id: 'devops-web',
+    titre: 'DevOps & Web',
+    resume: 'Je conteneurise, déploie et exploite des applications web en production sur mon propre VPS.',
+    competences: [
+      'Docker, Docker Compose',
+      'nginx en reverse proxy, TLS',
+      'Sauvegardes et restaurations scriptées',
+      'Git (flux dev → main), GitHub Actions',
+      'Python',
+      'Angular, Spring Boot, PostgreSQL',
+    ],
+    preuves: ['aga', 'ansg', 'gestion-rh'],
+  },
+];
