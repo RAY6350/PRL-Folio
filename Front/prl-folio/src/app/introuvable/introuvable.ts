@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -18,5 +18,9 @@ import { RouterLink } from '@angular/router';
 export class Introuvable {
   constructor() {
     inject(Title).setTitle('Page introuvable — Pepe Raymond Lamah');
+    // Page d'erreur : pas d'indexation. On retire la consigne en la quittant, les autres pages restent indexables.
+    const meta = inject(Meta);
+    meta.updateTag({ name: 'robots', content: 'noindex' });
+    inject(DestroyRef).onDestroy(() => meta.removeTag('name="robots"'));
   }
 }

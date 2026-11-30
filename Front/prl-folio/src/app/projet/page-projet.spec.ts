@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Title } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { PROJETS, trouverProjet } from '../data/projets';
 import { PageProjet } from './page-projet';
@@ -62,6 +62,41 @@ describe('PageProjet', () => {
     const racine = await rendre('lab-active-directory');
     expect(section(racine, 'Déploiement et exploitation')).toBeUndefined();
     expect(section(racine, 'Contexte')).toBeDefined();
+  });
+
+  it('AGA affiche son schéma « Architecture de déploiement » accessible', async () => {
+    const racine = await rendre('aga');
+    const svg = section(racine, 'Architecture de déploiement')?.querySelector('svg[role="img"]');
+    expect(svg).toBeTruthy();
+    expect(svg?.querySelector('title')?.textContent).toContain('agaplus-prod');
+    expect(svg?.textContent).toContain('rclone');
+  });
+
+  it("Gestion RH et les labs n'ont ni schéma de déploiement ni section d'exploitation", async () => {
+    for (const slug of ['gestion-rh', 'lab-active-directory']) {
+      TestBed.resetTestingModule();
+      const racine = await rendre(slug);
+      expect(section(racine, 'Architecture de déploiement')).toBeUndefined();
+      expect(section(racine, 'Déploiement et exploitation')).toBeUndefined();
+      expect(racine.querySelector('svg')).toBeNull();
+    }
+  });
+
+  it('la description de la page reprend le résumé du projet', async () => {
+    await rendre('ansg');
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(trouverProjet('ansg')!.resume);
+  });
+
+  it("slug inconnu : la page n'est pas indexée, et le redevient en quittant l'erreur", async () => {
+    TestBed.configureTestingModule({ imports: [PageProjet], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(PageProjet);
+    const meta = TestBed.inject(Meta);
+    fixture.componentRef.setInput('slug', 'nimporte-quoi');
+    await fixture.whenStable();
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex');
+    fixture.componentRef.setInput('slug', 'aga');
+    await fixture.whenStable();
+    expect(meta.getTag('name="robots"')).toBeNull();
   });
 
   it('slug inconnu : message « Page introuvable » et lien vers l\'accueil', async () => {

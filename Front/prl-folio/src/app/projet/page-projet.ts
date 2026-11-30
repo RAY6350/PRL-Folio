@@ -1,13 +1,14 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { trouverProjet } from '../data/projets';
 import { Introuvable } from '../introuvable/introuvable';
+import { SchemaDeploiement } from './schema-deploiement';
 
 @Component({
   selector: 'app-page-projet',
-  imports: [NgOptimizedImage, RouterLink, Introuvable],
+  imports: [NgOptimizedImage, RouterLink, Introuvable, SchemaDeploiement],
   template: `
     @if (projet(); as projet) {
       <article class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
@@ -62,6 +63,13 @@ import { Introuvable } from '../introuvable/introuvable';
           </section>
         }
 
+        @if (projet.architecture; as architecture) {
+          <section aria-labelledby="titre-architecture" class="mt-10">
+            <h2 id="titre-architecture" class="text-[1.563rem] font-semibold tracking-tight">Architecture de déploiement</h2>
+            <app-schema-deploiement [etapes]="architecture.etapes" [note]="architecture.note" />
+          </section>
+        }
+
         <section aria-labelledby="titre-stack" class="mt-10">
           <h2 id="titre-stack" class="text-[1.563rem] font-semibold tracking-tight">Technologies</h2>
           <ul class="mt-4 flex flex-wrap gap-1.5 text-sm">
@@ -101,9 +109,12 @@ export class PageProjet {
 
   constructor() {
     const titre = inject(Title);
+    const meta = inject(Meta);
     effect(() => {
       const projet = this.projet();
-      if (projet) titre.setTitle(`${projet.nom} — Pepe Raymond Lamah`);
+      if (!projet) return;
+      titre.setTitle(`${projet.nom} — Pepe Raymond Lamah`);
+      meta.updateTag({ name: 'description', content: projet.resume });
     });
   }
 }

@@ -23,6 +23,14 @@ export const PROJETS: Projet[] = [
       'Journaux Docker plafonnés et limites mémoire, pour ne pas gêner les autres sites du serveur.',
     ],
     stack: ['Angular', 'Spring Boot', 'PostgreSQL 16', 'Docker Compose', 'nginx', 'Let\'s Encrypt', 'rclone'],
+    architecture: {
+      etapes: [
+        'Visiteur (HTTPS)',
+        'nginx de scout-card (TLS, reverse proxy)',
+        'pile Docker agaplus-prod : web nginx → API Spring Boot → PostgreSQL',
+      ],
+      note: 'sauvegarde nocturne + copie chiffrée hors serveur (rclone)',
+    },
     lien: 'https://aga-plus.com',
     captures: [
       {
@@ -52,6 +60,9 @@ export const PROJETS: Projet[] = [
       'Intégration continue GitHub Actions : tests et build à chaque push et à chaque pull request.',
     ],
     stack: ['Angular', 'Spring Boot', 'PostgreSQL 17', 'Docker Compose', 'nginx', 'GitHub Actions'],
+    architecture: {
+      etapes: ['Visiteur (HTTPS)', 'nginx + TLS', 'frontend Angular → backend Spring Boot → PostgreSQL 17'],
+    },
     lien: 'https://ansg-conakry.com',
     captures: [
       {
@@ -76,9 +87,7 @@ export const PROJETS: Projet[] = [
       'Paie et édition des bulletins.',
       'Scripts Python pour générer les contrats et importer les données.',
     ],
-    exploitation: [
-      'Application interne, non publiée en ligne.',
-    ],
+    exploitation: [],
     stack: ['Angular 22', 'Spring Boot', 'Python'],
     lien: null,
     captures: [],

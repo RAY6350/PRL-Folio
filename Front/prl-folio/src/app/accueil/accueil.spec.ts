@@ -2,12 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PROFIL } from '../data/profil';
 import { PROJETS } from '../data/projets';
-import { Accueil } from './accueil';
+import { Accueil, DESCRIPTION_ACCUEIL } from './accueil';
 
 describe('Accueil', () => {
   let racine: HTMLElement;
 
   beforeEach(async () => {
+    // Une page projet a pu changer la description : l'accueil doit la remettre.
+    document.querySelector('meta[name="description"]')?.remove();
+    const autre = document.createElement('meta');
+    autre.name = 'description';
+    autre.content = "Description d'un projet";
+    document.head.appendChild(autre);
     TestBed.configureTestingModule({ imports: [Accueil], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Accueil);
     await fixture.whenStable();
@@ -73,6 +79,17 @@ describe('Accueil', () => {
     const contact = racine.querySelector('#contact')!;
     expect(contact.querySelector(`a[href="${PROFIL.linkedin}"]`)?.textContent?.trim()).toBe('Profil LinkedIn (nouvel onglet)');
     expect(contact.querySelector(`a[href="${PROFIL.cv}"]`)?.textContent?.trim()).toBe('Télécharger le CV (PDF)');
+  });
+
+  it('remet la description par défaut (après une page projet)', () => {
+    const description = document.querySelector('meta[name="description"]')?.getAttribute('content');
+    expect(description).toBe(DESCRIPTION_ACCUEIL);
+  });
+
+  it('« Ce site » : nginx reçoit le HTTPS et transmet au conteneur ; GHCR est tiré par docker compose pull', () => {
+    const ceSite = racine.querySelector('#ce-site')!;
+    expect(ceSite.textContent).toContain('reçoit le trafic HTTPS et le transmet au conteneur');
+    expect(ceSite.querySelector('svg')?.textContent).toContain('docker compose pull');
   });
 
   it('le schéma « Ce site » a un titre accessible', () => {

@@ -37,7 +37,8 @@ describe('Données du portfolio', () => {
     const mikrotik = PARCOURS.filter(e => /MTCNA|MTCRE/.test(JSON.stringify(e)));
     expect(mikrotik.length).toBeGreaterThan(0);
     mikrotik.forEach(e => {
-      expect(e.categorie).toBe('formation');
+      // Le CV la range dans les « Formations complémentaires » : une préparation, pas un diplôme ni une certification.
+      expect(e.categorie).toBe('formation-complementaire');
       expect(e.titre).toMatch(/préparation/);
     });
     expect(JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS })).not.toMatch(/certifié|certification (MikroTik|MTCNA|MTCRE)/i);
@@ -47,6 +48,24 @@ describe('Données du portfolio', () => {
     const textes = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS }).match(/"[^"]*100\s%\sMikroTik[^"]*"/g) ?? [];
     expect(textes.length).toBeGreaterThan(0);
     textes.forEach(t => expect(t).toMatch(/[Cc]œur de réseau 100\s% MikroTik.*Ubiquiti/));
+  });
+
+  it('Orange Guinée est une expérience professionnelle, pas un stage', () => {
+    const orange = PARCOURS.find(e => e.organisation === 'Orange Guinée');
+    expect(orange?.categorie).toBe('experience');
+    expect(orange?.titre).toBe('Monitoring des services et du réseau');
+  });
+
+  it("le domaine Systèmes s'appuie sur une preuve en production (AGA)", () => {
+    expect(DOMAINES.find(d => d.id === 'systemes')?.preuves).toContain('aga');
+  });
+
+  it("Gestion RH, application interne, n'annonce aucune exploitation", () => {
+    expect(trouverProjet('gestion-rh')?.exploitation).toEqual([]);
+  });
+
+  it('seuls AGA et MyANSG (déployés en production) ont un schéma de déploiement', () => {
+    expect(PROJETS.filter(p => p.architecture).map(p => p.slug)).toEqual(['aga', 'ansg']);
   });
 
   it('aucun numéro de téléphone dans les données', () => {

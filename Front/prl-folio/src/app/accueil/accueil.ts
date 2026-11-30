@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { PROJETS } from '../data/projets';
 import { CarteProjet } from './carte-projet';
 import { CeSite } from './ce-site';
@@ -6,6 +7,11 @@ import { Contact } from './contact';
 import { Domaines } from './domaines';
 import { Hero } from './hero';
 import { Parcours } from './parcours';
+
+// Même texte que la balise de src/index.html : remis en arrivant sur l'accueil, après une page projet.
+export const DESCRIPTION_ACCUEIL =
+  'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
+  + 'Linux, Windows Server, Docker et sites en production.';
 
 @Component({
   selector: 'app-accueil',
@@ -33,6 +39,10 @@ import { Parcours } from './parcours';
   `,
 })
 export class Accueil {
+  constructor() {
+    inject(Meta).updateTag({ name: 'description', content: DESCRIPTION_ACCUEIL });
+  }
+
   // Production d'abord, puis les labs.
   protected readonly groupes = [
     { libelle: 'En production', projets: PROJETS.filter((p) => p.type === 'production') },
