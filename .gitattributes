@@ -1,0 +1,6 @@
+# Fichiers exécutés sous Linux (VPS, image Docker) : toujours des fins de ligne LF, même depuis Windows.
+*.sh text eol=lf
+*.conf text eol=lf
+*.conf.exemple text eol=lf
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf

@@ -1,0 +1,45 @@
+# À AJOUTER À LA FIN du default.conf du nginx de scout-card (après sauvegarde de ce fichier), puis `nginx -t` et `nginx -s reload`.
+# Remplacer partout DOMAINE_PORTFOLIO par le vrai nom de domaine (ex. sed -i 's/DOMAINE_PORTFOLIO/mon-domaine.com/g').
+# Ne remplace rien de ce qui existe. Les blocs 443 ne s'ajoutent qu'APRÈS l'obtention des certificats (sinon `nginx -t` échoue).
+
+# ---- Bloc 80 : défi Let's Encrypt et redirection vers HTTPS (à ajouter en premier) ----
+server {
+    listen 80;
+    server_name DOMAINE_PORTFOLIO www.DOMAINE_PORTFOLIO;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# ---- Blocs 443 (à ajouter une fois le certificat obtenu) ----
+server {
+    listen 443 ssl;
+    server_name www.DOMAINE_PORTFOLIO;
+    ssl_certificate /etc/letsencrypt/live/DOMAINE_PORTFOLIO/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/DOMAINE_PORTFOLIO/privkey.pem;
+    return 301 https://DOMAINE_PORTFOLIO$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name DOMAINE_PORTFOLIO;
+    ssl_certificate /etc/letsencrypt/live/DOMAINE_PORTFOLIO/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/DOMAINE_PORTFOLIO/privkey.pem;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        # Résolution à la demande : si le conteneur du portfolio est arrêté, nginx ne refuse pas de démarrer (et ne gêne pas scout-card).
+        resolver 127.0.0.11 valid=10s;
+        set $cible http://prl-folio-web;
+        proxy_pass $cible;
+        proxy_set_header Host $host;
+        # Comme pour scout-card : l'adresse réelle du visiteur, et rien de ce que le client enverrait lui-même.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

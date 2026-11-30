@@ -1,0 +1,30 @@
+# Le portfolio : un seul conteneur nginx qui sert les pages pré-rendues.
+# Toujours lancé avec le nom de projet « prl-folio » (voir mettre-a-jour.sh) :
+#   IMAGE=ghcr.io/<proprietaire>/prl-folio:<sha> docker compose -p prl-folio up -d
+# Rien n'est publié sur Internet (aucun « ports: ») : le seul point d'entrée est le nginx de scout-card,
+# qui transmet à `web` par le réseau partagé ci-dessous.
+
+# Journaux du conteneur plafonnés (3 fichiers de 10 Mo chacun) : sans limite, ils grossissent sans fin sur le disque.
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    # Image construite et poussée sur GHCR par la CI ; la version (le sha du commit) est choisie au lancement.
+    image: ${IMAGE}
+    restart: unless-stopped
+    networks:
+      scout:
+        # Le nginx de scout-card joint ce nom pour transmettre les visites (set $cible http://prl-folio-web).
+        aliases: [ "prl-folio-web" ]
+    mem_limit: 64m
+    logging: *journaux
+
+networks:
+  scout:
+    external: true
+    # Le nginx de scout-card n'est branché que sur son réseau « internal » : c'est celui qu'il faut rejoindre pour qu'il atteigne `web`.
+    name: scout-card_internal
