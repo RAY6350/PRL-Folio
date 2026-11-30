@@ -46,16 +46,6 @@
   }
 }
 
-/* Signature : les huit conducteurs d'un câble RJ45 câblé en T568B, en filet sous le haut de page. */
-.filet-t568b {
-  height: 4px;
-  background: linear-gradient(
-    to right,
-    #f2c9a0 0 12.5%, #e07b1f 0 25%, #b9dcae 0 37.5%, #2f6fb8 0 50%,
-    #b5cdea 0 62.5%, #3f9a4a 0 75%, #d9c1a8 0 87.5%, #7a4b2a 0 100%
-  );
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

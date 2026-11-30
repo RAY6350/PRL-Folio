@@ -6,7 +6,6 @@ import { PROFIL } from '../api/contenu';
   selector: 'app-entete',
   imports: [RouterLink],
   template: `
-    <div class="filet-t568b" aria-hidden="true"></div>
     <header class="border-b border-trait bg-surface">
       <!-- Premier élément focalisable de la page, placé dans un repère (règle axe « region »). -->
       <a
