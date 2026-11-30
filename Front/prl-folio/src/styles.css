@@ -1,3 +1,72 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/* Direction visuelle : papier froid, encre ardoise, bleu « câble réseau ». Polices système uniquement. */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-fond: #f3f6f8;
+  --color-surface: #ffffff;
+  --color-encre: #15202b;
+  --color-discret: #4b5968;
+  --color-trait: #d3dbe2;
+  --color-accent: #1d5c9e;
+  --color-sur-accent: #ffffff;
+}
+
+/* Sombre : surcharge hors couche, donc prioritaire sur @layer theme. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fond: #0f1720;
+    --color-surface: #16212c;
+    --color-encre: #e3eaf0;
+    --color-discret: #9dadbc;
+    --color-trait: #2a3846;
+    --color-accent: #79aee6;
+    --color-sur-accent: #0f1720;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    background-color: var(--color-fond);
+    color: var(--color-encre);
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Signature : les huit conducteurs d'un câble RJ45 câblé en T568B, en filet sous le haut de page. */
+.filet-t568b {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    #f2c9a0 0 12.5%, #e07b1f 0 25%, #b9dcae 0 37.5%, #2f6fb8 0 50%,
+    #b5cdea 0 62.5%, #3f9a4a 0 75%, #d9c1a8 0 87.5%, #7a4b2a 0 100%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
