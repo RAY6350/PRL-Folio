@@ -5,7 +5,7 @@ import { EtapeParcours } from '../data/types';
 const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
   { categorie: 'experience', titre: 'Expériences' },
   { categorie: 'formation', titre: 'Formations' },
-  { categorie: 'certification', titre: 'Certifications' },
+  { categorie: 'formation-complementaire', titre: 'Formations complémentaires' },
 ];
 
 @Component({

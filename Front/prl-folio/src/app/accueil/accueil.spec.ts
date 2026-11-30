@@ -58,6 +58,11 @@ describe('Accueil', () => {
     );
   });
 
+  it('le parcours ne présente aucune formation comme une certification', () => {
+    const titres = Array.from(racine.querySelectorAll('#parcours h3')).map((h) => h.textContent?.trim());
+    expect(titres).toEqual(['Expériences', 'Formations', 'Formations complémentaires']);
+  });
+
   it('le schéma « Ce site » a un titre accessible', () => {
     const svg = racine.querySelector('#ce-site svg[role="img"]');
     expect(svg?.querySelector('title')?.textContent).toContain('GitHub Actions');

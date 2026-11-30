@@ -10,8 +10,7 @@ export const PARCOURS: EtapeParcours[] = [
     periode: 'Depuis juil. 2025',
     points: [
       'Exploitation et supervision du réseau d\'un fournisseur d\'accès Internet (FAI).',
-      'Réseau de production 100 % MikroTik (RouterOS v7).',
-      'Configuration et maintenance des équipements MikroTik et Ubiquiti.',
+      'Cœur de réseau 100 % MikroTik (RouterOS v7) et liaisons radio Ubiquiti : configuration et maintenance des équipements.',
       'Gestion des VLAN, de l\'adressage IP et du routage (statique, OSPF).',
       'Supervision proactive avec LibreNMS, Zabbix et Monitoror.',
     ],
@@ -69,7 +68,7 @@ export const PARCOURS: EtapeParcours[] = [
     points: [],
   },
   {
-    categorie: 'certification',
+    categorie: 'formation-complementaire',
     titre: 'Windows Server 2022',
     organisation: 'LinkedIn Learning',
     lieu: 'En ligne',
@@ -77,7 +76,7 @@ export const PARCOURS: EtapeParcours[] = [
     points: [],
   },
   {
-    categorie: 'certification',
+    categorie: 'formation-complementaire',
     titre: 'Dépannage de réseaux',
     organisation: 'LinkedIn Learning',
     lieu: 'En ligne',

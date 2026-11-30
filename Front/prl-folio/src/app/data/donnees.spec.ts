@@ -34,9 +34,19 @@ describe('Données du portfolio', () => {
   });
 
   it('MTCNA et MTCRE ne sont jamais présentés comme des certifications obtenues', () => {
-    PARCOURS.filter(e => e.categorie === 'certification').forEach(e =>
-      expect(JSON.stringify(e)).not.toMatch(/MTCNA|MTCRE/),
-    );
+    const mikrotik = PARCOURS.filter(e => /MTCNA|MTCRE/.test(JSON.stringify(e)));
+    expect(mikrotik.length).toBeGreaterThan(0);
+    mikrotik.forEach(e => {
+      expect(e.categorie).toBe('formation');
+      expect(e.titre).toMatch(/préparation/);
+    });
+    expect(JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS })).not.toMatch(/certifié|certification (MikroTik|MTCNA|MTCRE)/i);
+  });
+
+  it('« 100 % MikroTik » vise le cœur de réseau, la radio reste Ubiquiti', () => {
+    const textes = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS }).match(/"[^"]*100\s%\sMikroTik[^"]*"/g) ?? [];
+    expect(textes.length).toBeGreaterThan(0);
+    textes.forEach(t => expect(t).toMatch(/[Cc]œur de réseau 100\s% MikroTik.*Ubiquiti/));
   });
 
   it('aucun numéro de téléphone dans les données', () => {

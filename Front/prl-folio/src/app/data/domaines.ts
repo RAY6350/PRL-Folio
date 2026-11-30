@@ -4,7 +4,7 @@ export const DOMAINES: Domaine[] = [
   {
     id: 'reseau',
     titre: 'Réseau & Télécom',
-    resume: 'J\'administre le réseau 100 % MikroTik d\'un fournisseur d\'accès à Internet et je monte mes propres labs de routage et de commutation.',
+    resume: 'J\'administre le réseau d\'un fournisseur d\'accès à Internet (cœur de réseau 100 % MikroTik, liaisons radio Ubiquiti) et je monte mes propres labs de routage et de commutation.',
     competences: [
       'MikroTik RouterOS v7 : bridge, VLAN filtering, routage statique, OSPF, BGP, firewall, NAT',
       'Cisco IOS : VLAN, routage inter-VLAN, STP, OSPF, NAT',

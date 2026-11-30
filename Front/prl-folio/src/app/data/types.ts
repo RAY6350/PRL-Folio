@@ -7,4 +7,4 @@ export interface Projet {
   contexte: string; realisations: string[]; exploitation: string[]; stack: string[];
   lien: string | null; captures: Image[];
 }
-export interface EtapeParcours { categorie: 'experience' | 'formation' | 'certification'; titre: string; organisation: string; lieu: string; periode: string; points: string[]; }
+export interface EtapeParcours { categorie: 'experience' | 'formation' | 'formation-complementaire'; titre: string; organisation: string; lieu: string; periode: string; points: string[]; }
