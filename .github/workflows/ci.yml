@@ -1,0 +1,35 @@
+# Vérifie chaque push et chaque pull request : tests, compilation, puis construction de l'image Docker (sans la pousser).
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: Front/prl-folio
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # « 22 » prend la dernière 22.x, qui satisfait la contrainte d'Angular (^22.22.3).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Front/prl-folio/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+      - run: npx ng test --watch=false
+      - run: npx ng build
+
+      # L'image doit se construire, et la configuration nginx qu'elle contient doit être valide.
+      - run: docker build -t prl-folio:ci .
+      - run: docker run --rm prl-folio:ci nginx -t
