@@ -1,0 +1,153 @@
+package gn.prl.folio.contenu;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import tools.jackson.databind.ObjectMapper;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureEmbeddedDatabase
+@ActiveProfiles("test")
+@SuppressWarnings("unchecked")
+class ContenuPublicTest {
+
+	@LocalServerPort
+	int port;
+
+	@Autowired
+	JdbcTemplate jdbc;
+
+	@Autowired
+	ObjectMapper json;
+
+	@AfterEach
+	void republierTout() {
+		jdbc.update("update projet set publie = true");
+	}
+
+	HttpResponse<String> get(String chemin) throws Exception {
+		try (var client = HttpClient.newHttpClient()) {
+			return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin)).build(),
+					HttpResponse.BodyHandlers.ofString());
+		}
+	}
+
+	<T> T lire(String chemin) throws Exception {
+		var reponse = get(chemin);
+		assertThat(reponse.statusCode()).isEqualTo(200);
+		return (T) json.readValue(reponse.body(), Object.class);
+	}
+
+	List<String> slugsPublies() throws Exception {
+		List<Map<String, Object>> projets = lire("/api/public/projets");
+		return projets.stream().map(p -> (String) p.get("slug")).toList();
+	}
+
+	@Test
+	void profilReprisDeLaV1() throws Exception {
+		Map<String, Object> profil = lire("/api/public/profil");
+		assertThat(profil.get("nom")).isEqualTo("Pepe Raymond Lamah");
+		assertThat(profil.get("linkedin")).isEqualTo("https://www.linkedin.com/in/raymond-lamah");
+		assertThat(profil.get("cv")).isEqualTo("/api/cv");
+	}
+
+	@Test
+	void sixProjetsDansLOrdreV1() throws Exception {
+		assertThat(slugsPublies()).containsExactly("aga", "ansg", "gestion-rh", "lab-active-directory",
+				"lab-supervision-linux", "lab-mikrotik-cisco");
+	}
+
+	@Test
+	void projetInconnuOuDepublie404() throws Exception {
+		assertThat(get("/api/public/projets/inconnu").statusCode()).isEqualTo(404);
+		assertThat(get("/api/public/projets/ansg").statusCode()).isEqualTo(200);
+		jdbc.update("update projet set publie = false where slug = 'ansg'");
+		assertThat(get("/api/public/projets/ansg").statusCode()).isEqualTo(404);
+		assertThat(slugsPublies()).doesNotContain("ansg");
+	}
+
+	@Test
+	void preuvesSansProjetDepublie() throws Exception {
+		jdbc.update("update projet set publie = false where slug = 'aga'");
+		List<Map<String, Object>> domaines = lire("/api/public/domaines");
+		assertThat(domaines).hasSize(3);
+		assertThat(domaines).allSatisfy(d -> assertThat((List<String>) d.get("preuves")).doesNotContain("aga"));
+		assertThat((List<String>) domaines.get(2).get("preuves")).containsExactly("ansg", "gestion-rh");
+	}
+
+	@Test
+	void aucunTelephoneDansLesReponses() throws Exception {
+		var corps = new StringBuilder();
+		for (var chemin : List.of("/api/public/profil", "/api/public/domaines", "/api/public/projets",
+				"/api/public/projets/aga", "/api/public/parcours")) {
+			var reponse = get(chemin);
+			assertThat(reponse.statusCode()).isEqualTo(200);
+			corps.append(reponse.body());
+		}
+		assertThat(corps.toString()).doesNotContainPattern("\\+224|626\\s?33");
+	}
+
+	@Test
+	void mikrotikEnFormationComplementaireAvecPreparation() throws Exception {
+		List<Map<String, Object>> parcours = lire("/api/public/parcours");
+		var mtcna = parcours.stream().filter(e -> ((String) e.get("titre")).contains("MTCNA")).findFirst().orElseThrow();
+		assertThat(mtcna.get("categorie")).isEqualTo("formation-complementaire");
+		assertThat((String) mtcna.get("titre")).contains("préparation");
+		assertThat(parcours.stream().map(e -> e.get("categorie")).distinct().toList())
+			.containsExactly("experience", "formation", "formation-complementaire");
+		assertThat(parcours.getFirst().get("organisation")).isEqualTo("Leadernet Service");
+	}
+
+	@Test
+	void formeIdentiqueAuxTypesDeLaV1() throws Exception {
+		Map<String, Object> profil = lire("/api/public/profil");
+		assertThat(profil).containsOnlyKeys("nom", "titre", "accroche", "ville", "email", "linkedin", "cv", "photo");
+		assertThat(profil.get("accroche")).isEqualTo("Administrateur Systèmes et Réseaux, spécialisé dans l'exploitation "
+				+ "d'infrastructures télécoms, l'administration Linux et Windows Server et la supervision réseau. "
+				+ "Je développe également mes compétences en automatisation, conteneurisation et déploiement "
+				+ "d'applications dans une démarche DevOps.");
+		assertThat(profil.get("photo")).isEqualTo(Map.of("src", "/api/fichiers/00000000-0000-4000-8000-000000000001",
+				"alt", "Portrait de Pepe Raymond Lamah", "largeur", 480, "hauteur", 480));
+
+		Map<String, Object> aga = lire("/api/public/projets/aga");
+		assertThat(aga).containsOnlyKeys("slug", "nom", "type", "resume", "contexte", "realisations", "exploitation",
+				"stack", "lien", "captures", "architecture");
+		assertThat(aga.get("type")).isEqualTo("production");
+		assertThat(aga.get("contexte")).isEqualTo("AGA est une plateforme d'auto-école en ligne sur aga-plus.com. "
+				+ "Elle tourne sur un VPS Contabo partagé avec d'autres sites : chaque mise à jour doit se faire sans les couper.");
+		assertThat(aga.get("lien")).isEqualTo("https://aga-plus.com");
+		assertThat((List<String>) aga.get("stack")).containsExactly("Angular", "Spring Boot", "PostgreSQL 16",
+				"Docker Compose", "nginx", "Let's Encrypt", "rclone");
+		assertThat(aga.get("architecture")).isEqualTo(Map.of("etapes", List.of("Visiteur (HTTPS)",
+				"nginx de scout-card (TLS, reverse proxy)",
+				"pile Docker agaplus-prod : web nginx → API Spring Boot → PostgreSQL"),
+				"note", "sauvegarde nocturne + copie chiffrée hors serveur (rclone)"));
+		var capture = ((List<Map<String, Object>>) aga.get("captures")).getFirst();
+		assertThat(capture.get("src")).isEqualTo("/api/fichiers/00000000-0000-4000-8000-000000000003");
+		assertThat((String) capture.get("alt")).startsWith("Page d'accueil d'AGA : menu Accueil")
+			.endsWith("boutons « Découvrir nos formations » et « Rejoindre AGA ».");
+		assertThat(capture).containsEntry("largeur", 1440).containsEntry("hauteur", 900);
+
+		Map<String, Object> ansg = lire("/api/public/projets/ansg");
+		assertThat((Map<String, Object>) ansg.get("architecture")).containsOnlyKeys("etapes");
+
+		Map<String, Object> rh = lire("/api/public/projets/gestion-rh");
+		assertThat(rh).containsKey("lien").doesNotContainKey("architecture");
+		assertThat(rh.get("lien")).isNull();
+		assertThat((List<?>) rh.get("captures")).isEmpty();
+		assertThat((List<?>) rh.get("exploitation")).isEmpty();
+	}
+}

@@ -1,0 +1,39 @@
+package gn.prl.folio.contenu;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+class EtapeParcours {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	Long id;
+
+	String categorie;
+
+	String titre;
+
+	String organisation;
+
+	String lieu;
+
+	String periode;
+
+	int ordre;
+
+	@ElementCollection
+	@CollectionTable(name = "etape_point", joinColumns = @JoinColumn(name = "etape_id"))
+	@Column(name = "texte")
+	@OrderColumn(name = "ordre")
+	List<String> points = new ArrayList<>();
+}

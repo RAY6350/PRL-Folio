@@ -53,11 +53,12 @@ create table projet (
     publie            boolean not null default true
 );
 
--- Domaine → projets qui en apportent la preuve.
+-- Domaine → projets qui en apportent la preuve. « restrict » : supprimer un projet sans retirer ses preuves
+-- laisserait des trous dans « ordre ».
 create table preuve (
     domaine_id text   not null references domaine (id) on delete cascade,
     ordre      int    not null,
-    projet_id  bigint not null references projet (id) on delete cascade,
+    projet_id  bigint not null references projet (id) on delete restrict,
     primary key (domaine_id, ordre),
     unique (domaine_id, projet_id)
 );
