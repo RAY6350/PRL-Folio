@@ -96,6 +96,17 @@ public class LimiteurParIp {
 		return autorise[0];
 	}
 
+	/** Vrai si « max » appels sont déjà comptés dans la fenêtre. Ne compte rien. */
+	public boolean atteint(String ip, String usage, int max, Duration fenetre) {
+		var debut = horloge.instant().minus(fenetre);
+		var n = new long[1];
+		fenetres.computeIfPresent(new Cle(usage, ip), (cle, f) -> {
+			n[0] = f.instants().stream().filter(i -> i.isAfter(debut)).count();
+			return f;
+		});
+		return n[0] >= max;
+	}
+
 	private void balayer(Instant maintenant) {
 		var prevu = prochainBalayage.get();
 		var ms = maintenant.toEpochMilli();

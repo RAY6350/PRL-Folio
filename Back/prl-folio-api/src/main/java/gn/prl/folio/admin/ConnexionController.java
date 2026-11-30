@@ -1,0 +1,86 @@
+package gn.prl.folio.admin;
+
+import gn.prl.folio.contact.LimiteurParIp;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.security.Principal;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Connexion par session ; la déconnexion est assurée par le filtre de Spring Security (SecuriteConfig). */
+@RestController
+class ConnexionController {
+
+	private static final int MAX_ECHECS = 5;
+
+	private static final Duration FENETRE = Duration.ofMinutes(15);
+
+	record Identifiants(String email, String motDePasse) {
+	}
+
+	private final AdminRepository admins;
+
+	private final PasswordEncoder encodeur;
+
+	/** Limiteur propre à la connexion : le trafic du contact (ou un X-Forwarded-For forgé) ne peut pas le remplir. */
+	private final LimiteurParIp echecs;
+
+	/** Comparé quand l'email est inconnu, pour que la durée de réponse ne trahisse pas l'email. */
+	private final String hashFactice;
+
+	private final SecurityContextRepository depot = new HttpSessionSecurityContextRepository();
+
+	ConnexionController(AdminRepository admins, PasswordEncoder encodeur, Clock horloge) {
+		this.admins = admins;
+		this.encodeur = encodeur;
+		this.echecs = new LimiteurParIp(horloge);
+		this.hashFactice = encodeur.encode("hash-factice-jamais-utilise");
+	}
+
+	@PostMapping("/api/admin/connexion")
+	ResponseEntity<?> connexion(@RequestBody Identifiants id, HttpServletRequest requete,
+			HttpServletResponse reponse) {
+		var ip = LimiteurParIp.ipDe(requete);
+		if (echecs.atteint(ip, "connexion", MAX_ECHECS, FENETRE)) {
+			return trop();
+		}
+		var admin = id.email() == null ? null : admins.findByEmail(id.email().trim()).orElse(null);
+		var mdp = id.motDePasse() == null ? "" : id.motDePasse();
+		var ok = encodeur.matches(mdp, admin == null ? hashFactice : admin.motDePasseHash) && admin != null;
+		if (!ok) {
+			return echecs.autoriser(ip, "connexion", MAX_ECHECS, FENETRE)
+					? ResponseEntity.status(401).body(Map.of("erreur", "Email ou mot de passe incorrect."))
+					: trop();
+		}
+		// Fixation de session : nouvel identifiant si une session existait déjà.
+		if (requete.getSession(false) != null) {
+			requete.changeSessionId();
+		}
+		var contexte = SecurityContextHolder.createEmptyContext();
+		contexte.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(admin.email, null, List.of()));
+		SecurityContextHolder.setContext(contexte);
+		depot.saveContext(contexte, requete, reponse);
+		return ResponseEntity.noContent().build();
+	}
+
+	@GetMapping("/api/admin/moi")
+	Map<String, String> moi(Principal principal) {
+		return Map.of("email", principal.getName());
+	}
+
+	private static ResponseEntity<?> trop() {
+		return ResponseEntity.status(429).body(Map.of("erreur", "Trop d'essais. Réessayez dans 15 minutes."));
+	}
+}
