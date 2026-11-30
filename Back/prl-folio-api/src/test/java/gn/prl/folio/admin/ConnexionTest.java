@@ -2,21 +2,31 @@ package gn.prl.folio.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atMost;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 
 import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -37,7 +47,8 @@ class ConnexionTest {
 	@Autowired
 	AdminRepository admins;
 
-	@Autowired
+	/** Espion : compte les contrôles de mot de passe réellement faits. */
+	@MockitoSpyBean
 	PasswordEncoder encodeur;
 
 	/** Pas de gestionnaire de cookies : les tests posent l'en-tête Cookie à la main. */
@@ -126,6 +137,55 @@ class ConnexionTest {
 		for (int i = 0; i < 6; i++) {
 			assertThat(connexion(EMAIL, MDP, "198.51.100.6").statusCode()).isEqualTo(204);
 		}
+	}
+
+	@Test
+	void unSuccesRendSaPlace() throws Exception {
+		for (int i = 0; i < 4; i++) {
+			assertThat(connexion(EMAIL, "mauvais", "198.51.100.12").statusCode()).isEqualTo(401);
+		}
+		assertThat(connexion(EMAIL, MDP, "198.51.100.12").statusCode()).isEqualTo(204);
+		assertThat(connexion(EMAIL, "mauvais", "198.51.100.12").statusCode()).isEqualTo(401);
+		assertThat(connexion(EMAIL, MDP, "198.51.100.12").statusCode()).isEqualTo(429);
+	}
+
+	@Test
+	void essaisParallelesPlafonnes() throws Exception {
+		int n = 20;
+		clearInvocations(encodeur);
+		var depart = new CountDownLatch(1);
+		var pool = Executors.newFixedThreadPool(n);
+		try {
+			var resultats = new ArrayList<Future<Integer>>();
+			for (int i = 0; i < n; i++) {
+				resultats.add(pool.submit(() -> {
+					// Client et requête prêts avant le départ, pour que les essais se chevauchent vraiment.
+					try (var client = HttpClient.newHttpClient()) {
+						var requete = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/admin/connexion"))
+							.header("Content-Type", "application/json")
+							.header("X-Forwarded-For", "198.51.100.13")
+							.POST(HttpRequest.BodyPublishers.ofString(
+									json.writeValueAsString(Map.of("email", EMAIL, "motDePasse", "mauvais"))))
+							.build();
+						depart.await();
+						return client.send(requete, HttpResponse.BodyHandlers.ofString()).statusCode();
+					}
+				}));
+			}
+			depart.countDown();
+			var statuts = new ArrayList<Integer>();
+			for (var r : resultats) {
+				statuts.add(r.get(60, TimeUnit.SECONDS));
+			}
+			assertThat(statuts).containsOnly(401, 429);
+			assertThat(statuts.stream().filter(s -> s == 401).count()).isLessThanOrEqualTo(5);
+			// Au plus 5 mots de passe vérifiés : les autres essais sont refusés avant BCrypt.
+			verify(encodeur, atMost(5)).matches(any(), any());
+		}
+		finally {
+			pool.shutdownNow();
+		}
+		assertThat(connexion(EMAIL, MDP, "198.51.100.13").statusCode()).isEqualTo(429);
 	}
 
 	@Test

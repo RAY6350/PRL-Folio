@@ -96,15 +96,12 @@ public class LimiteurParIp {
 		return autorise[0];
 	}
 
-	/** Vrai si « max » appels sont déjà comptés dans la fenêtre. Ne compte rien. */
-	public boolean atteint(String ip, String usage, int max, Duration fenetre) {
-		var debut = horloge.instant().minus(fenetre);
-		var n = new long[1];
+	/** Rend le dernier appel compté (ex. connexion réussie) : il ne compte plus dans la fenêtre. */
+	public void rembourser(String ip, String usage) {
 		fenetres.computeIfPresent(new Cle(usage, ip), (cle, f) -> {
-			n[0] = f.instants().stream().filter(i -> i.isAfter(debut)).count();
-			return f;
+			f.instants().pollLast();
+			return f.instants().isEmpty() ? null : f;
 		});
-		return n[0] >= max;
 	}
 
 	private void balayer(Instant maintenant) {

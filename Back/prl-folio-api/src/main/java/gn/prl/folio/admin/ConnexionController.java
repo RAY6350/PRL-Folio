@@ -53,17 +53,18 @@ class ConnexionController {
 	ResponseEntity<?> connexion(@RequestBody Identifiants id, HttpServletRequest requete,
 			HttpServletResponse reponse) {
 		var ip = LimiteurParIp.ipDe(requete);
-		if (echecs.atteint(ip, "connexion", MAX_ECHECS, FENETRE)) {
+		// Place réservée AVANT le contrôle du mot de passe (atomique) : des essais parallèles ne dépassent pas
+		// MAX_ECHECS, et une table pleine refuse (échec fermé). Rendue en cas de succès.
+		if (!echecs.autoriser(ip, "connexion", MAX_ECHECS, FENETRE)) {
 			return trop();
 		}
 		var admin = id.email() == null ? null : admins.findByEmail(id.email().trim()).orElse(null);
 		var mdp = id.motDePasse() == null ? "" : id.motDePasse();
 		var ok = encodeur.matches(mdp, admin == null ? hashFactice : admin.motDePasseHash) && admin != null;
 		if (!ok) {
-			return echecs.autoriser(ip, "connexion", MAX_ECHECS, FENETRE)
-					? ResponseEntity.status(401).body(Map.of("erreur", "Email ou mot de passe incorrect."))
-					: trop();
+			return ResponseEntity.status(401).body(Map.of("erreur", "Email ou mot de passe incorrect."));
 		}
+		echecs.rembourser(ip, "connexion");
 		// Fixation de session : nouvel identifiant si une session existait déjà.
 		if (requete.getSession(false) != null) {
 			requete.changeSessionId();
