@@ -1,10 +1,12 @@
-# Vérifie chaque push et chaque pull request : tests, compilation, puis construction de l'image Docker (sans la pousser).
+# Vérifie chaque pull request et chaque push sur main : tests, compilation, puis construction de l'image Docker (sans la pousser).
+# Le workflow de déploiement l'appelle aussi (workflow_call) : rien n'est publié si ces vérifications échouent.
 name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -16,6 +18,8 @@ defaults:
 jobs:
   verifier:
     runs-on: ubuntu-latest
+    # Le job qui appelle ce workflow ne peut pas porter de timeout-minutes : la limite (20 min) est ici.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 

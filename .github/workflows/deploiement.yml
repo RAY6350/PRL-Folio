@@ -1,5 +1,6 @@
-# À chaque push sur main (ou à la main) : construit l'image, la pousse sur GHCR, puis la met en ligne sur le VPS.
-# Le VPS n'est touché que si la variable DEPLOIEMENT_ACTIF vaut « true » (voir deploiement/LISEZ-MOI-DEPLOIEMENT.md).
+# À chaque push sur main (ou à la main) : lance les tests (workflow CI), puis construit l'image, la pousse sur GHCR
+# et la met en ligne sur le VPS. Image et VPS : seulement depuis main ; le VPS seulement si la variable
+# DEPLOIEMENT_ACTIF vaut « true » (voir deploiement/LISEZ-MOI-DEPLOIEMENT.md).
 name: Déploiement
 
 on:
@@ -7,9 +8,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  packages: write
+# Aucun droit par défaut : chaque job demande seulement ce dont il a besoin.
+permissions: {}
 
 # Deux déploiements ne se chevauchent jamais : le suivant attend la fin du précédent.
 concurrency:
@@ -17,8 +17,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   image:
+    needs: tests
+    # Un lancement manuel depuis une autre branche teste, mais ne publie rien.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     outputs:
       image: ${{ steps.nom.outputs.image }}
     steps:
@@ -44,8 +56,10 @@ jobs:
 
   vps:
     needs: image
-    if: vars.DEPLOIEMENT_ACTIF == 'true'
+    if: github.ref == 'refs/heads/main' && vars.DEPLOIEMENT_ACTIF == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
     steps:
       # La clé et l'empreinte du serveur viennent des secrets : rien n'est écrit dans le dépôt,
       # et ssh refuse de se connecter si le serveur ne correspond pas à l'empreinte (pas de StrictHostKeyChecking=no).
@@ -64,9 +78,10 @@ jobs:
           VPS_HOTE: ${{ secrets.VPS_HOTE }}
           VPS_UTILISATEUR: ${{ secrets.VPS_UTILISATEUR }}
           IMAGE: ${{ needs.image.outputs.image }}:${{ github.sha }}
+        # Sur le VPS, la clé est limitée à deployer-depuis-ci.sh (authorized_keys) : on n'envoie que la référence de l'image.
         run: |
-          ssh -i ~/.ssh/cle-deploiement -o BatchMode=yes -o IdentitiesOnly=yes "$VPS_UTILISATEUR@$VPS_HOTE" \
-            "cd /opt/prl-folio/deploiement && IMAGE=$IMAGE ./mettre-a-jour.sh"
+          ssh -i ~/.ssh/cle-deploiement -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            "$VPS_UTILISATEUR@$VPS_HOTE" "$IMAGE"
 
       - name: Suppression de la clé
         if: always()
