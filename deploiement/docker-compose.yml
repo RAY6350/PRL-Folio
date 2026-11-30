@@ -1,13 +1,15 @@
-# Le portfolio : trois conteneurs (web = front Node SSR, api = Spring Boot, db = PostgreSQL).
+# Le portfolio : trois conteneurs (prl-folio-web = front Node SSR, prl-folio-api = Spring Boot, db = PostgreSQL).
 # Toujours lancé par mettre-a-jour.sh, avec le nom de projet « prl-folio » (jamais de `down`) :
 #   ./mettre-a-jour.sh <sha du commit>
 # Secrets et domaine : lus dans deploiement/.env (modèle : env.exemple), jamais dans git.
 # Rien n'est publié sur Internet (aucun « ports: ») : le seul point d'entrée est le nginx de scout-card,
-# qui joint `web` et `api` par le réseau partagé `scout`. La base n'est que sur le réseau `interne`.
+# qui joint prl-folio-web et prl-folio-api par le réseau partagé `scout`. La base n'est que sur le réseau `interne`.
 #
-# Noms entre conteneurs : `web` et `api` sont aussi branchés sur le réseau de scout-card, où un service
-# peut s'appeler « api » ou « db ». Pour ne jamais joindre le conteneur d'un autre site, on utilise des
-# alias propres au portfolio (prl-folio-api, prl-folio-db) plutôt que les noms courts des services.
+# Noms : compose inscrit le nom de chaque SERVICE dans le DNS de chaque réseau qu'il rejoint, y compris celui
+# de scout-card. Des services nommés « web » ou « api » y répondraient donc à la place (ou en plus) de ceux de
+# scout-card. D'où des noms de services propres au portfolio (prl-folio-web, prl-folio-api), qui sont aussi
+# leurs noms DNS ; la base, seule sur `interne`, garde « db » mais l'API la joint par l'alias prl-folio-db.
+# container_name fixe des noms de conteneurs courts et stables, utilisés par les scripts (docker exec/stop/logs).
 
 # Journaux plafonnés (3 fichiers de 10 Mo) : sans limite, ils grossissent sans fin sur le disque.
 x-journaux: &journaux
@@ -19,6 +21,7 @@ x-journaux: &journaux
 services:
   db:
     image: postgres:17-alpine
+    container_name: prl-folio-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: prl_folio
@@ -37,7 +40,8 @@ services:
     mem_limit: 256m
     logging: *journaux
 
-  api:
+  prl-folio-api:
+    container_name: prl-folio-api
     # Image construite et poussée sur GHCR par la CI ; la version (sha du commit) est choisie par mettre-a-jour.sh.
     image: "${IMAGE_API:?IMAGE_API manquant : passer par mettre-a-jour.sh}"
     restart: unless-stopped
@@ -55,30 +59,24 @@ services:
       FICHIERS_DIR: /data/fichiers
     volumes:
       - fichiers:/data/fichiers
-    networks:
-      interne:
-        aliases: [ "prl-folio-api" ]
-      scout:
-        # Le nginx de scout-card joint ce nom pour /api/.
-        aliases: [ "prl-folio-api" ]
+    # Le nom du service est son nom DNS : le front (réseau interne) et le nginx de scout-card (réseau scout) le joignent ainsi.
+    networks: [ interne, scout ]
     mem_limit: 512m
     logging: *journaux
 
-  web:
+  prl-folio-web:
+    container_name: prl-folio-web
     image: "${IMAGE_WEB:?IMAGE_WEB manquant : passer par mettre-a-jour.sh}"
     restart: unless-stopped
     environment:
-      # Appels du rendu serveur vers l'API, par le réseau interne (alias unique, voir en tête).
+      # Appels du rendu serveur vers l'API (nom propre au portfolio, voir en tête).
       API_INTERNE_URL: http://prl-folio-api:8080
       # Angular refuse (400) les hôtes inconnus ; localhost pour les sondes depuis le conteneur.
       NG_ALLOWED_HOSTS: "${DOMAINE_PORTFOLIO:?DOMAINE_PORTFOLIO manquant dans .env},localhost"
       # nginx envoie X-Forwarded-Proto : les adresses absolues (og:image) sortent en https.
       NG_TRUST_PROXY_HEADERS: x-forwarded-proto
-    networks:
-      interne: {}
-      scout:
-        # Le nginx de scout-card joint ce nom pour tout le reste du site.
-        aliases: [ "prl-folio-web" ]
+    # Le nginx de scout-card joint ce nom (réseau scout) pour tout le reste du site.
+    networks: [ interne, scout ]
     mem_limit: 256m
     logging: *journaux
 

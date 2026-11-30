@@ -15,7 +15,7 @@ fichiers="$dossier/fichiers-$horodatage.tar.gz"
 trap 'rm -f "$base.tmp" "$fichiers.tmp"' EXIT
 
 # --clean --if-exists : le fichier recrée tout à la restauration (voir restaurer.sh).
-docker exec prl-folio-db-1 pg_dump -U prl_folio -d prl_folio --clean --if-exists | gzip > "$base.tmp"
+docker exec prl-folio-db pg_dump -U prl_folio -d prl_folio --clean --if-exists | gzip > "$base.tmp"
 # Image postgres déjà présente sur le serveur : pas de téléchargement pour lire le volume.
 docker run --rm -v prl-folio_fichiers:/f:ro postgres:17-alpine tar -czf - -C /f . > "$fichiers.tmp"
 mv "$base.tmp" "$base"

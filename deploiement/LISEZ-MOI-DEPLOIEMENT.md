@@ -4,9 +4,9 @@ Un seul environnement, la production, sur le même VPS que scout-card et AGA mai
 
 | | Adresse | Branche git | Pile Docker (projet `prl-folio`) |
 |---|---|---|---|
-| Production | https://DOMAINE_PORTFOLIO | `main` | `prl-folio-web-1` (front Node, rendu serveur), `prl-folio-api-1` (API Spring Boot), `prl-folio-db-1` (PostgreSQL 17) |
+| Production | https://DOMAINE_PORTFOLIO | `main` | `prl-folio-web` (front Node, rendu serveur), `prl-folio-api` (API Spring Boot), `prl-folio-db` (PostgreSQL 17) |
 
-À chaque fusion dans `main`, GitHub Actions lance les tests, construit les deux images, les pousse sur GHCR (`ghcr.io/<proprietaire>/prl-folio-web` et `ghcr.io/<proprietaire>/prl-folio-api`, tags `<sha>` et `latest`), puis se connecte au VPS, où sa clé ne peut lancer que `deployer-depuis-ci.sh` : il vérifie que la CI n'a envoyé qu'un sha de commit, puis lance `mettre-a-jour.sh <sha>` (sauvegarde, téléchargement des images, remplacement des conteneurs).
+À chaque fusion dans `main`, GitHub Actions lance les tests, construit les deux images, les pousse sur GHCR (`ghcr.io/<proprietaire>/prl-folio-web` et `ghcr.io/<proprietaire>/prl-folio-api`, tags `<sha>` et `latest`), puis se connecte au VPS, où sa clé ne peut lancer que `deployer-depuis-ci.sh` : il vérifie que la CI n'a envoyé qu'un sha de commit, puis lance `mettre-a-jour.sh <sha>` (sauvegarde, téléchargement des images, remplacement des conteneurs, attente de leur bonne santé : si l'un d'eux ne démarre pas en 3 minutes, le déploiement échoue).
 
 Le nginx de scout-card (ports 80/443) reçoit le trafic HTTPS : `/api/…` part vers l'API, tout le reste vers le front. La base n'est joignable que depuis l'API (réseau `interne`, sans accès à Internet). Aucun conteneur du portfolio n'ouvre de port sur le serveur.
 
@@ -98,11 +98,19 @@ coller le jeton puis Ctrl+D. Docker le garde dans `~/.docker/config.json` de `pr
 
 ## 7. Premier lancement
 Il faut que les images existent : pousser une première fois sur `main` (ou lancer à la main le workflow de déploiement) et attendre la fin du job qui construit les images. Le sha à déployer est celui de ce commit (GitHub > Packages > `prl-folio-web`, ou `git -C /opt/prl-folio rev-parse origin/main` après un `git -C /opt/prl-folio pull`).
-En tant que `prl-deploiement` :
+**Avant**, vérifier qu'aucun conteneur du réseau de scout-card ne porte déjà un nom ou un alias `prl-folio-…` (le nginx de scout-card joint nos conteneurs par ces noms : un homonyme recevrait une partie des visites) :
+```bash
+for c in $(docker network inspect scout-card_internal -f '{{range .Containers}}{{.Name}} {{end}}'); do
+  docker inspect -f '{{.Name}} {{range .NetworkSettings.Networks}}{{.Aliases}}{{end}}' "$c"
+done | grep -i prl-folio
+```
+Aucune ligne attendue (lors d'un passage depuis la v1, seul `prl-folio-web-1` peut apparaître : `mettre-a-jour.sh` le retire). Toute autre ligne : ne pas lancer, et chercher à qui appartient ce conteneur.
+
+Puis, en tant que `prl-deploiement` :
 ```bash
 /opt/prl-folio/deploiement/mettre-a-jour.sh <sha de 40 caractères>
 ```
-Au premier lancement, la base est créée (le script ne fait pas de sauvegarde : il n'y a encore rien à sauvegarder), l'API crée ses tables puis l'administrateur, et le front démarre. L'API met jusqu'à une minute à être prête (`docker ps --filter name=prl-folio-` : `healthy`).
+Au premier lancement, la base est créée (le script ne fait pas de sauvegarde : il n'y a encore rien à sauvegarder), l'API crée ses tables puis l'administrateur, et le front démarre. Le script attend que les trois conteneurs soient `healthy` (l'API met jusqu'à une minute) ; au-delà de 3 minutes, il s'arrête en erreur et affiche la fin du journal de l'API.
 Contrôles :
 - https://DOMAINE_PORTFOLIO s'affiche, ainsi qu'une adresse inconnue (ex. https://DOMAINE_PORTFOLIO/projets/nimporte-quoi) : la page « introuvable ».
 - https://DOMAINE_PORTFOLIO/admin : connexion avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`, puis téléversement d'une image (vérifie la limite de 6 Mo du nginx et l'écriture dans le volume des fichiers).
@@ -175,14 +183,15 @@ Après notre ajout, `git status` dans le dossier de scout-card montre ce fichier
 
 ## Passage depuis la v1 (un seul conteneur nginx)
 Si la v1 tourne déjà (`prl-folio-web-1` servant les pages statiques) :
+0. **Avant de fusionner cette version dans `main`** alors que `DEPLOIEMENT_ACTIF` vaut `true` : soit faire d'abord `git -C /opt/prl-folio pull` sur le VPS (nouveau `deployer-depuis-ci.sh`, qui attend le sha seul), soit mettre `DEPLOIEMENT_ACTIF` à `false` le temps du passage. Sinon le premier déploiement est refusé (sans dégât : rien n'est touché sur le VPS), et il faudra le relancer à la main.
 1. Étapes 1, 3 et 4 si ce n'est pas déjà fait (utilisateur, propriétaire du dossier, `.env`), puis `git -C /opt/prl-folio pull`.
 2. Dans `default.conf` de scout-card (après sauvegarde) : remplacer le dernier bloc `server { listen 443 ssl; server_name DOMAINE_PORTFOLIO; … }` par celui de `/tmp/portfolio.conf` (étape 5, point 1). Les blocs 80 et `www` ne changent pas. Puis `nginx -t` et `nginx -s reload`. Le site répond « 502 » jusqu'au point 3.
-3. `mettre-a-jour.sh <sha>` (étape 7) : il remplace l'ancien `web` par le front Node et crée l'API et la base.
-4. La CI doit envoyer le sha seul (workflow de déploiement à jour) : `deployer-depuis-ci.sh` refuse désormais une référence d'image complète. La ligne `authorized_keys` de la clé ne change pas.
+3. Contrôle du réseau puis `mettre-a-jour.sh <sha>` (étape 7) : il retire l'ancien `prl-folio-web-1` (conteneur orphelin du projet `prl-folio`), lance le front Node et crée l'API et la base.
+4. Remettre `DEPLOIEMENT_ACTIF` à `true` si on l'avait coupé. La ligne `authorized_keys` de la clé ne change pas.
 
 ## 11. Mises à jour courantes
 - Fusionner dans `main` : la CI teste, construit les images et les met en ligne toute seule (avec une sauvegarde juste avant).
 - À la main (ou si la CI ne peut pas joindre le VPS), en tant que `prl-deploiement` : `/opt/prl-folio/deploiement/mettre-a-jour.sh <sha>`
 - Retour arrière : la même commande avec le sha d'une version précédente (liste des images : GitHub > Packages > `prl-folio-web`). Si la nouvelle version avait modifié le schéma de la base, restaurer aussi la sauvegarde prise juste avant la mise à jour (étape 9).
 - Si un fichier de `deploiement/` change dans le dépôt : `git -C /opt/prl-folio pull` (en tant que `prl-deploiement`, propriétaire du dossier) avant la mise à jour.
-- État et journaux : `docker ps --filter name=prl-folio-`, puis `docker logs --tail 50 prl-folio-web-1` (ou `prl-folio-api-1`, `prl-folio-db-1`). Les commandes `docker compose` du portfolio demandent les variables `IMAGE_WEB` / `IMAGE_API` : passer plutôt par `mettre-a-jour.sh` et `docker ps` / `docker logs`.
+- État et journaux : `docker ps --filter name=prl-folio-`, puis `docker logs --tail 50 prl-folio-web` (ou `prl-folio-api`, `prl-folio-db`). Les commandes `docker compose` du portfolio demandent les variables `IMAGE_WEB` / `IMAGE_API` : passer plutôt par `mettre-a-jour.sh` et `docker ps` / `docker logs`.
