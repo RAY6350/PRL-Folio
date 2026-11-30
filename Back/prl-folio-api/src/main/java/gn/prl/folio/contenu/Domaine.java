@@ -13,26 +13,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-class Domaine {
+public class Domaine {
 
 	@Id
-	String id;
+	public String id;
 
-	String titre;
+	public String titre;
 
-	String resume;
+	public String resume;
 
-	int ordre;
+	public int ordre;
 
 	@ElementCollection
 	@CollectionTable(name = "competence", joinColumns = @JoinColumn(name = "domaine_id"))
 	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	List<String> competences = new ArrayList<>();
+	public List<String> competences = new ArrayList<>();
 
 	@ManyToMany
 	@JoinTable(name = "preuve", joinColumns = @JoinColumn(name = "domaine_id"),
 			inverseJoinColumns = @JoinColumn(name = "projet_id"))
 	@OrderColumn(name = "ordre")
-	List<Projet> preuves = new ArrayList<>();
+	public List<Projet> preuves = new ArrayList<>();
 }

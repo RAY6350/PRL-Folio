@@ -7,30 +7,30 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-class Profil {
+public class Profil {
 
 	@Id
-	Integer id;
+	public Integer id;
 
-	String nom;
+	public String nom;
 
-	String titre;
+	public String titre;
 
-	String accroche;
+	public String accroche;
 
-	String ville;
+	public String ville;
 
-	String email;
+	public String email;
 
-	String linkedin;
+	public String linkedin;
 
 	@ManyToOne
 	@JoinColumn(name = "photo_id")
-	Fichier photo;
+	public Fichier photo;
 
-	String photoAlt;
+	public String photoAlt;
 
 	@ManyToOne
 	@JoinColumn(name = "cv_id")
-	Fichier cv;
+	public Fichier cv;
 }

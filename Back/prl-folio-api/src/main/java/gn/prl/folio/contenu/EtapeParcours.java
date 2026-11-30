@@ -13,27 +13,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-class EtapeParcours {
+public class EtapeParcours {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	Long id;
+	public Long id;
 
-	String categorie;
+	public String categorie;
 
-	String titre;
+	public String titre;
 
-	String organisation;
+	public String organisation;
 
-	String lieu;
+	public String lieu;
 
-	String periode;
+	public String periode;
 
-	int ordre;
+	public int ordre;
 
 	@ElementCollection
 	@CollectionTable(name = "etape_point", joinColumns = @JoinColumn(name = "etape_id"))
 	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	List<String> points = new ArrayList<>();
+	public List<String> points = new ArrayList<>();
 }

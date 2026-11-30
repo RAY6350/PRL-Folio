@@ -16,67 +16,67 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-class Projet {
+public class Projet {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	Long id;
+	public Long id;
 
-	String slug;
+	public String slug;
 
-	String nom;
+	public String nom;
 
-	String type;
+	public String type;
 
-	String resume;
+	public String resume;
 
-	String contexte;
+	public String contexte;
 
-	String lien;
+	public String lien;
 
-	String architectureNote;
+	public String architectureNote;
 
-	int ordre;
+	public int ordre;
 
-	boolean publie;
+	public boolean publie;
 
 	@ElementCollection
 	@CollectionTable(name = "projet_realisation", joinColumns = @JoinColumn(name = "projet_id"))
 	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	List<String> realisations = new ArrayList<>();
+	public List<String> realisations = new ArrayList<>();
 
 	@ElementCollection
 	@CollectionTable(name = "projet_exploitation", joinColumns = @JoinColumn(name = "projet_id"))
 	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	List<String> exploitation = new ArrayList<>();
+	public List<String> exploitation = new ArrayList<>();
 
 	@ElementCollection
 	@CollectionTable(name = "projet_stack", joinColumns = @JoinColumn(name = "projet_id"))
 	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	List<String> stack = new ArrayList<>();
+	public List<String> stack = new ArrayList<>();
 
 	// Étapes du schéma de déploiement, de haut en bas.
 	@ElementCollection
 	@CollectionTable(name = "projet_architecture", joinColumns = @JoinColumn(name = "projet_id"))
 	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	List<String> architecture = new ArrayList<>();
+	public List<String> architecture = new ArrayList<>();
 
 	@ElementCollection
 	@CollectionTable(name = "capture", joinColumns = @JoinColumn(name = "projet_id"))
 	@OrderColumn(name = "ordre")
-	List<Capture> captures = new ArrayList<>();
+	public List<Capture> captures = new ArrayList<>();
 
 	@Embeddable
-	static class Capture {
+	public static class Capture {
 
 		@ManyToOne(optional = false)
 		@JoinColumn(name = "fichier_id")
-		Fichier fichier;
+		public Fichier fichier;
 
-		String alt;
+		public String alt;
 	}
 }

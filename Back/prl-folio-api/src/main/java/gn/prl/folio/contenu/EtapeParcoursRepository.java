@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-interface EtapeParcoursRepository extends JpaRepository<EtapeParcours, Long> {
+public interface EtapeParcoursRepository extends JpaRepository<EtapeParcours, Long> {
 
 	@Query("""
 			select e from EtapeParcours e order by

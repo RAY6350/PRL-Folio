@@ -37,4 +37,36 @@ public class Message {
 		this.texte = texte;
 		this.recuLe = recuLe;
 	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public String getNom() {
+		return nom;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public String getEntreprise() {
+		return entreprise;
+	}
+
+	public String getTexte() {
+		return texte;
+	}
+
+	public OffsetDateTime getRecuLe() {
+		return recuLe;
+	}
+
+	public boolean isLu() {
+		return lu;
+	}
+
+	public void setLu(boolean lu) {
+		this.lu = lu;
+	}
 }
