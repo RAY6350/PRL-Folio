@@ -47,7 +47,7 @@ describe('Données du portfolio', () => {
   it('réseau décrit sans « 100 % » : MikroTik pour l\'infrastructure, Ubiquiti pour la radio', () => {
     const tout = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS });
     expect(tout).not.toMatch(/100\s?%/);
-    expect(PROFIL.accroche).toMatch(/MikroTik.*liaisons radio Ubiquiti/);
+    expect(JSON.stringify({ DOMAINES, PARCOURS })).toMatch(/MikroTik.*liaisons radio Ubiquiti/);
   });
 
   it('Orange Guinée est une expérience professionnelle, pas un stage', () => {

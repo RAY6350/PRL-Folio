@@ -4,8 +4,8 @@ export const PROFIL: Profil = {
   nom: 'Pepe Raymond Lamah',
   titre: 'Administrateur Systèmes et Réseaux — orientation DevOps',
   accroche:
-    "Administrateur réseau chez un fournisseur d'accès à Internet, j'exploite une infrastructure MikroTik et des liaisons radio Ubiquiti. "
-    + "J'administre des serveurs Linux et je déploie des applications web en production sur mon propre VPS.",
+    "Administrateur Systèmes et Réseaux, spécialisé dans l'exploitation d'infrastructures télécoms, l'administration Linux et Windows Server et la supervision réseau. "
+    + "Je développe également mes compétences en automatisation, conteneurisation et déploiement d'applications dans une démarche DevOps.",
   ville: 'Conakry, Guinée',
   email: 'raymondlamah@gmail.com',
   linkedin: 'https://www.linkedin.com/in/raymond-lamah',
