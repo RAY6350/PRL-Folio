@@ -1,5 +1,5 @@
 # À AJOUTER À LA FIN du default.conf du nginx de scout-card (après sauvegarde de ce fichier), puis `nginx -t` et `nginx -s reload`.
-# Remplacer partout DOMAINE_PORTFOLIO par le vrai nom de domaine (ex. sed -i 's/DOMAINE_PORTFOLIO/mon-domaine.com/g').
+# Remplacer partout DOMAINE_PORTFOLIO par le vrai nom de domaine (ex. sed 's/DOMAINE_PORTFOLIO/mon-domaine.com/g').
 # Ne remplace rien de ce qui existe. Les blocs 443 ne s'ajoutent qu'APRÈS l'obtention des certificats (sinon `nginx -t` échoue).
 
 # ---- Bloc 80 : défi Let's Encrypt et redirection vers HTTPS (à ajouter en premier) ----
@@ -32,14 +32,44 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/DOMAINE_PORTFOLIO/privkey.pem;
     add_header Strict-Transport-Security "max-age=31536000" always;
 
+    # Résolution à la demande (DNS de Docker) : si un conteneur du portfolio est arrêté, nginx démarre quand même
+    # et scout-card n'est pas gêné ; le portfolio répond 502 le temps qu'il revienne.
+    resolver 127.0.0.11 valid=10s;
+
+    # En-têtes transmis à l'API et au front (hérités par les trois « location » ci-dessous, qui n'en définissent aucun).
+    proxy_set_header Host $host;
+    # X-Forwarded-For est ÉCRASÉ par l'adresse réelle du visiteur, jamais complété ($proxy_add_x_forwarded_for) :
+    # l'API lit la première valeur de cet en-tête pour bloquer la connexion admin (5 échecs → 15 min) et limiter
+    # le formulaire de contact. Si nginx ajoutait à la valeur envoyée par le client, n'importe qui pourrait choisir
+    # cette « première valeur » : contourner les limites, ou faire bloquer l'administrateur en se faisant passer pour lui.
+    proxy_set_header X-Forwarded-For $remote_addr;
+    # Le front s'en sert (NG_TRUST_PROXY_HEADERS) pour écrire des adresses absolues en https (og:image).
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # Compression : le serveur Node du front ne compresse pas (text/html est toujours compressé par gzip on).
+    gzip on;
+    gzip_proxied any;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Corps de requête : 1 Mo (valeur par défaut de nginx, redite ici au cas où le default.conf de scout-card l'aurait relevée).
+    client_max_body_size 1m;
+
+    # Téléversements admin (images, CV PDF : 5 Mo max côté API) : seule adresse où le corps peut dépasser 1 Mo.
+    location = /api/admin/fichiers {
+        client_max_body_size 6m;
+        set $api http://prl-folio-api:8080;
+        proxy_pass $api;
+    }
+
+    # API Spring Boot.
+    location /api/ {
+        set $api http://prl-folio-api:8080;
+        proxy_pass $api;
+    }
+
+    # Tout le reste : le front Node (rendu serveur).
     location / {
-        # Résolution à la demande : si le conteneur du portfolio est arrêté, nginx ne refuse pas de démarrer (et ne gêne pas scout-card).
-        resolver 127.0.0.11 valid=10s;
-        set $cible http://prl-folio-web;
-        proxy_pass $cible;
-        proxy_set_header Host $host;
-        # Comme pour scout-card : l'adresse réelle du visiteur, et rien de ce que le client enverrait lui-même.
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        set $web http://prl-folio-web:4000;
+        proxy_pass $web;
     }
 }

@@ -1,10 +1,15 @@
-# Le portfolio : un seul conteneur nginx qui sert les pages pré-rendues.
-# Toujours lancé avec le nom de projet « prl-folio » (voir mettre-a-jour.sh) :
-#   IMAGE=ghcr.io/<proprietaire>/prl-folio:<sha> docker compose -p prl-folio up -d
+# Le portfolio : trois conteneurs (web = front Node SSR, api = Spring Boot, db = PostgreSQL).
+# Toujours lancé par mettre-a-jour.sh, avec le nom de projet « prl-folio » (jamais de `down`) :
+#   ./mettre-a-jour.sh <sha du commit>
+# Secrets et domaine : lus dans deploiement/.env (modèle : env.exemple), jamais dans git.
 # Rien n'est publié sur Internet (aucun « ports: ») : le seul point d'entrée est le nginx de scout-card,
-# qui transmet à `web` par le réseau partagé ci-dessous.
+# qui joint `web` et `api` par le réseau partagé `scout`. La base n'est que sur le réseau `interne`.
+#
+# Noms entre conteneurs : `web` et `api` sont aussi branchés sur le réseau de scout-card, où un service
+# peut s'appeler « api » ou « db ». Pour ne jamais joindre le conteneur d'un autre site, on utilise des
+# alias propres au portfolio (prl-folio-api, prl-folio-db) plutôt que les noms courts des services.
 
-# Journaux du conteneur plafonnés (3 fichiers de 10 Mo chacun) : sans limite, ils grossissent sans fin sur le disque.
+# Journaux plafonnés (3 fichiers de 10 Mo) : sans limite, ils grossissent sans fin sur le disque.
 x-journaux: &journaux
   driver: json-file
   options:
@@ -12,19 +17,81 @@ x-journaux: &journaux
     max-file: "3"
 
 services:
-  web:
-    # Image construite et poussée sur GHCR par la CI ; la version (le sha du commit) est choisie au lancement.
-    image: ${IMAGE}
+  db:
+    image: postgres:17-alpine
     restart: unless-stopped
+    environment:
+      POSTGRES_DB: prl_folio
+      POSTGRES_USER: prl_folio
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD manquant dans .env}"
+    volumes:
+      - db-data:/var/lib/postgresql/data
     networks:
-      scout:
-        # Le nginx de scout-card joint ce nom pour transmettre les visites (set $cible http://prl-folio-web).
-        aliases: [ "prl-folio-web" ]
-    mem_limit: 64m
+      interne:
+        aliases: [ "prl-folio-db" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U prl_folio -d prl_folio" ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 256m
     logging: *journaux
 
+  api:
+    # Image construite et poussée sur GHCR par la CI ; la version (sha du commit) est choisie par mettre-a-jour.sh.
+    image: "${IMAGE_API:?IMAGE_API manquant : passer par mettre-a-jour.sh}"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://prl-folio-db:5432/prl_folio
+      SPRING_DATASOURCE_USERNAME: prl_folio
+      SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD manquant dans .env}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL manquant dans .env}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant dans .env}"
+      # Le site est servi en HTTPS (TLS terminé par le nginx de scout-card) : cookie de session Secure.
+      COOKIE_SECURE: "true"
+      FICHIERS_DIR: /data/fichiers
+    volumes:
+      - fichiers:/data/fichiers
+    networks:
+      interne:
+        aliases: [ "prl-folio-api" ]
+      scout:
+        # Le nginx de scout-card joint ce nom pour /api/.
+        aliases: [ "prl-folio-api" ]
+    mem_limit: 512m
+    logging: *journaux
+
+  web:
+    image: "${IMAGE_WEB:?IMAGE_WEB manquant : passer par mettre-a-jour.sh}"
+    restart: unless-stopped
+    environment:
+      # Appels du rendu serveur vers l'API, par le réseau interne (alias unique, voir en tête).
+      API_INTERNE_URL: http://prl-folio-api:8080
+      # Angular refuse (400) les hôtes inconnus ; localhost pour les sondes depuis le conteneur.
+      NG_ALLOWED_HOSTS: "${DOMAINE_PORTFOLIO:?DOMAINE_PORTFOLIO manquant dans .env},localhost"
+      # nginx envoie X-Forwarded-Proto : les adresses absolues (og:image) sortent en https.
+      NG_TRUST_PROXY_HEADERS: x-forwarded-proto
+    networks:
+      interne: {}
+      scout:
+        # Le nginx de scout-card joint ce nom pour tout le reste du site.
+        aliases: [ "prl-folio-web" ]
+    mem_limit: 256m
+    logging: *journaux
+
+volumes:
+  db-data: {}
+  # Fichiers téléversés (images, CV). Nom réel : prl-folio_fichiers (utilisé par sauvegarder.sh et restaurer.sh).
+  fichiers: {}
+
 networks:
+  # Réseau propre au portfolio, sans accès à Internet.
+  interne:
+    internal: true
   scout:
     external: true
-    # Le nginx de scout-card n'est branché que sur son réseau « internal » : c'est celui qu'il faut rejoindre pour qu'il atteigne `web`.
+    # Le nginx de scout-card n'est branché que sur son réseau « internal » : c'est celui qu'il faut rejoindre.
     name: scout-card_internal

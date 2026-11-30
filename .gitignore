@@ -11,3 +11,7 @@ Back/**/fichiers-dev/
 .classpath
 .settings/
 .factorypath
+
+# Déploiement sur le VPS : secrets et sauvegardes, jamais dans git
+deploiement/.env
+/sauvegardes/
