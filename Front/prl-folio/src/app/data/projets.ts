@@ -25,7 +25,14 @@ export const PROJETS: Projet[] = [
     stack: ['Angular', 'Spring Boot', 'PostgreSQL 16', 'Docker Compose', 'nginx', 'Let\'s Encrypt', 'rclone'],
     lien: 'https://aga-plus.com',
     captures: [
-      { src: '/images/projets/aga/1.webp', alt: 'Page d\'accueil d\'AGA sur aga-plus.com', largeur: 1440, hauteur: 900 },
+      {
+        src: '/images/projets/aga/1.webp',
+        alt: 'Page d\'accueil d\'AGA : menu Accueil, Formations, Services, Véhicules, À propos et Contact ; titre '
+          + '« Prenez le volant. Nous vous accompagnons. » sur la photo d\'une personne en apprentissage au volant, '
+          + 'boutons « Découvrir nos formations » et « Rejoindre AGA ».',
+        largeur: 1440,
+        hauteur: 900,
+      },
     ],
   },
   {
@@ -47,7 +54,13 @@ export const PROJETS: Projet[] = [
     stack: ['Angular', 'Spring Boot', 'PostgreSQL 17', 'Docker Compose', 'nginx', 'GitHub Actions'],
     lien: 'https://ansg-conakry.com',
     captures: [
-      { src: '/images/projets/ansg/1.webp', alt: 'Page d\'accueil de MyANSG sur ansg-conakry.com', largeur: 1440, hauteur: 900 },
+      {
+        src: '/images/projets/ansg/1.webp',
+        alt: 'Page d\'accueil de MyANSG : titre « Vivez l\'aventure scoute avec ANSG », inscription annuelle et paiement '
+          + 'via Orange Money, boutons « Inscription annuelle » et « Créer un compte », sur une photo de l\'Assemblée Générale Élective.',
+        largeur: 1440,
+        hauteur: 900,
+      },
     ],
   },
   {
@@ -56,8 +69,7 @@ export const PROJETS: Projet[] = [
     type: 'production',
     resume: 'SIRH interne : personnel, contrats, présence, paie et bulletins.',
     contexte:
-      'Gestion RH est un SIRH interne développé pour Leadernet Service (LNS). Il n\'est pas publié en ligne : les captures utilisent '
-      + 'uniquement des données fictives.',
+      'Gestion RH est un SIRH interne développé pour Leadernet Service (LNS). Il n\'est pas publié en ligne.',
     realisations: [
       'Gestion du personnel et des contrats (CDI, CDD).',
       'Suivi de la présence.',
@@ -66,13 +78,10 @@ export const PROJETS: Projet[] = [
     ],
     exploitation: [
       'Application interne, non publiée en ligne.',
-      'Captures réalisées avec un jeu de données fictives généré par un script Python.',
     ],
     stack: ['Angular 22', 'Spring Boot', 'Python'],
     lien: null,
-    captures: [
-      { src: '/images/projets/gestion-rh/1.webp', alt: 'Tableau de bord de Gestion RH, avec des données fictives', largeur: 1440, hauteur: 900 },
-    ],
+    captures: [],
   },
   {
     slug: 'lab-active-directory',

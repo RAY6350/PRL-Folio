@@ -32,7 +32,9 @@ import { Introuvable } from '../introuvable/introuvable';
             >
           </p>
         } @else if (projet.type === 'production') {
-          <p class="mt-6 max-w-prose text-sm text-discret">Application interne, non publiée : captures réalisées avec des données fictives.</p>
+          <p class="mt-6 max-w-prose text-sm text-discret">
+            {{ projet.captures.length ? 'Application interne, non publiée : captures réalisées avec des données fictives.' : 'Application interne, non publiée.' }}
+          </p>
         }
 
         <section aria-labelledby="titre-contexte" class="mt-10">

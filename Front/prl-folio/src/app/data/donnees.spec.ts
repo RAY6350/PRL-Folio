@@ -10,11 +10,11 @@ describe('Données du portfolio', () => {
     slugs.forEach(s => expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/));
   });
 
-  it('chaque projet en production a au moins une capture avec un texte alternatif', () => {
-    PROJETS.filter(p => p.type === 'production').forEach(p => {
-      expect(p.captures.length).toBeGreaterThan(0);
-      p.captures.forEach(c => expect(c.alt.trim()).not.toBe(''));
-    });
+  it('chaque projet en ligne a au moins une capture, et chaque capture un texte alternatif', () => {
+    const enLigne = PROJETS.filter(p => p.type === 'production' && p.lien !== null);
+    expect(enLigne.length).toBeGreaterThan(0);
+    enLigne.forEach(p => expect(p.captures.length).toBeGreaterThan(0));
+    PROJETS.flatMap(p => p.captures).forEach(c => expect(c.alt.trim()).not.toBe(''));
   });
 
   it('les liens en ligne sont en https et Gestion RH n\'en a pas', () => {
