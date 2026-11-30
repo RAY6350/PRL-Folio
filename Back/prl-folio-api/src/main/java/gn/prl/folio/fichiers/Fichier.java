@@ -29,8 +29,11 @@ public class Fichier {
 	protected Fichier() {
 	}
 
-	Fichier(UUID id, String nomOrigine, String typeMime, long taille, String chemin) {
+	Fichier(UUID id, String nomOrigine, String typeMime, long taille, String chemin, Integer largeur,
+			Integer hauteur) {
 		this.id = id;
+		this.largeur = largeur;
+		this.hauteur = hauteur;
 		this.nomOrigine = nomOrigine;
 		this.typeMime = typeMime;
 		this.taille = taille;

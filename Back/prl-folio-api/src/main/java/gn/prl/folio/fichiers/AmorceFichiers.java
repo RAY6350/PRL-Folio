@@ -2,6 +2,7 @@ package gn.prl.folio.fichiers;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -24,8 +25,14 @@ class AmorceFichiers implements ApplicationRunner {
 		for (var ressource : new PathMatchingResourcePatternResolver().getResources("classpath:amorce/*")) {
 			var fichier = cible.resolve(ressource.getFilename());
 			if (Files.notExists(fichier)) {
+				// Copie complète sous un nom temporaire, puis déplacement atomique : jamais de fichier tronqué.
+				var temporaire = Files.createTempFile(cible, ".amorce-", ".tmp");
 				try (var entree = ressource.getInputStream()) {
-					Files.copy(entree, fichier);
+					Files.copy(entree, temporaire, StandardCopyOption.REPLACE_EXISTING);
+					Files.move(temporaire, fichier, StandardCopyOption.ATOMIC_MOVE);
+				}
+				finally {
+					Files.deleteIfExists(temporaire);
 				}
 			}
 		}

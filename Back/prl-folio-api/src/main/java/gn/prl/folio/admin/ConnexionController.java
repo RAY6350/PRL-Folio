@@ -34,7 +34,10 @@ class ConnexionController {
 
 	private final PasswordEncoder encodeur;
 
-	/** Limiteur propre à la connexion : le trafic du contact (ou un X-Forwarded-For forgé) ne peut pas le remplir. */
+	/**
+	 * Limiteur propre à la connexion : le trafic du formulaire de contact ne peut pas le remplir. Un
+	 * X-Forwarded-For forgé, lui, le pourrait : la vraie protection est le reverse proxy, qui écrase cet en-tête.
+	 */
 	private final LimiteurParIp echecs;
 
 	/** Comparé quand l'email est inconnu, pour que la durée de réponse ne trahisse pas l'email. */
