@@ -36,6 +36,15 @@ describe('mesurerLesVues', () => {
     expect(JSON.parse(await corps.text())).toEqual({ chemin: '/projets/aga' });
   });
 
+  it('une vue par page : ancres et re-clics sur le même chemin ne comptent pas', async () => {
+    await naviguer('/projets/aga');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/projets/aga#x');
+    await router.navigateByUrl('/projets/aga');
+    await router.navigateByUrl('/');
+    expect(sendBeacon).toHaveBeenCalledTimes(2);
+  });
+
   it('mesure : rien sous /admin ni côté serveur', async () => {
     await naviguer('/admin/projets');
     await naviguer('/projets/aga', 'server');

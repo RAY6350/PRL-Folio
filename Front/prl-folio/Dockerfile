@@ -17,6 +17,8 @@ ENV PORT=4000
 COPY --from=compilation --chown=node:node /app/dist ./dist
 USER node
 EXPOSE 4000
+# Sonde sur un fichier statique : « / » ferait un rendu complet (appels à l'API) toutes les 30 s
+# et déclarerait le site malade dès que l'API est arrêtée.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -q --spider http://localhost:4000/ || exit 1
+  CMD wget -q --spider http://localhost:4000/favicon.ico || exit 1
 CMD ["node","dist/prl-folio/server/server.mjs"]
