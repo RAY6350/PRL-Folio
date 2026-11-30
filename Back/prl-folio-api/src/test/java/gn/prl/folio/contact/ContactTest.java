@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import tools.jackson.databind.ObjectMapper;
 
@@ -59,10 +60,14 @@ class ContactTest {
 	}
 
 	HttpResponse<String> envoyer(Map<String, Object> corps, String ip) throws Exception {
+		return envoyerXff(corps, ip + ", 10.0.0.1");
+	}
+
+	HttpResponse<String> envoyerXff(Map<String, Object> corps, String xff) throws Exception {
 		try (var client = HttpClient.newHttpClient()) {
 			var requete = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/contact"))
 				.header("Content-Type", "application/json")
-				.header("X-Forwarded-For", ip + ", 10.0.0.1")
+				.header("X-Forwarded-For", xff)
 				.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(corps)))
 				.build();
 			return client.send(requete, HttpResponse.BodyHandlers.ofString());
@@ -131,31 +136,88 @@ class ContactTest {
 			.isEqualTo("<script>alert('x')</script> et un texte assez long.");
 	}
 
+	/** Horloge que le test avance à la main. */
+	static class HorlogeManuelle extends Clock {
+
+		Instant maintenant = Instant.parse("2026-11-30T10:00:00Z");
+
+		public Instant instant() {
+			return maintenant;
+		}
+
+		public ZoneId getZone() {
+			return ZoneOffset.UTC;
+		}
+
+		public Clock withZone(ZoneId zone) {
+			return this;
+		}
+
+		void avancer(long secondes) {
+			maintenant = maintenant.plusSeconds(secondes);
+		}
+	}
+
 	@Test
 	void fenetreGlissante() {
-		var maintenant = new Instant[] { Instant.parse("2026-11-30T10:00:00Z") };
-		var horloge = new Clock() {
-			public Instant instant() {
-				return maintenant[0];
-			}
-
-			public ZoneId getZone() {
-				return ZoneOffset.UTC;
-			}
-
-			public Clock withZone(ZoneId zone) {
-				return this;
-			}
-		};
+		var horloge = new HorlogeManuelle();
 		var l = new LimiteurParIp(horloge);
 		var heure = Duration.ofHours(1);
 		assertThat(l.autoriser("ip", "contact", 2, heure)).isTrue();
-		maintenant[0] = maintenant[0].plusSeconds(1800);
+		horloge.avancer(1800);
 		assertThat(l.autoriser("ip", "contact", 2, heure)).isTrue();
 		assertThat(l.autoriser("ip", "contact", 2, heure)).isFalse();
 		assertThat(l.autoriser("ip", "connexion", 2, heure)).isTrue();
-		maintenant[0] = maintenant[0].plusSeconds(1801);
+		horloge.avancer(1801);
 		assertThat(l.autoriser("ip", "contact", 2, heure)).isTrue();
 		assertThat(l.autoriser("ip", "contact", 2, heure)).isFalse();
+	}
+
+	@Test
+	void tablePleineRefuseLesNouvellesClesPuisSePurge() {
+		var horloge = new HorlogeManuelle();
+		var l = new LimiteurParIp(horloge, 2);
+		var heure = Duration.ofHours(1);
+		assertThat(l.autoriser("a", "contact", 5, heure)).isTrue();
+		horloge.avancer(30);
+		assertThat(l.autoriser("b", "contact", 5, heure)).isTrue();
+		// Table pleine : nouvelle clé refusée (balayage à t+30, rien d'expiré), clé connue toujours servie.
+		assertThat(l.autoriser("c", "contact", 5, heure)).isFalse();
+		assertThat(l.autoriser("b", "contact", 5, heure)).isTrue();
+		// t+3605 : « a » (t+0) a expiré, « b » (t+30) non ; balayage permis → une place libérée.
+		horloge.avancer(3575);
+		assertThat(l.autoriser("c", "contact", 5, heure)).isTrue();
+		// t+3635 : « b » a expiré, mais le dernier balayage date de 30 s → toujours plein.
+		horloge.avancer(30);
+		assertThat(l.autoriser("d", "contact", 5, heure)).isFalse();
+		// t+3665 : nouveau balayage permis.
+		horloge.avancer(30);
+		assertThat(l.autoriser("d", "contact", 5, heure)).isTrue();
+		assertThat(l.autoriser("e", "contact", 5, heure)).isFalse();
+	}
+
+	@Test
+	void ipDeLaRequete() {
+		var requete = new MockHttpServletRequest();
+		requete.setRemoteAddr("192.0.2.9");
+		assertThat(LimiteurParIp.ipDe(requete)).isEqualTo("192.0.2.9");
+		requete.addHeader("X-Forwarded-For", ",");
+		assertThat(LimiteurParIp.ipDe(requete)).isEqualTo("192.0.2.9");
+		var vide = new MockHttpServletRequest();
+		vide.setRemoteAddr("192.0.2.9");
+		vide.addHeader("X-Forwarded-For", " , 203.0.113.7");
+		assertThat(LimiteurParIp.ipDe(vide)).isEqualTo("192.0.2.9");
+		var longue = new MockHttpServletRequest();
+		longue.addHeader("X-Forwarded-For", " 203.0.113.8 , 10.0.0.1");
+		assertThat(LimiteurParIp.ipDe(longue)).isEqualTo("203.0.113.8");
+		longue = new MockHttpServletRequest();
+		longue.addHeader("X-Forwarded-For", "x".repeat(500));
+		assertThat(LimiteurParIp.ipDe(longue)).hasSize(45);
+	}
+
+	@Test
+	void enTeteTransmisVideSansErreur() throws Exception {
+		assertThat(envoyerXff(demande(), ",").statusCode()).isEqualTo(201);
+		assertThat(messages()).isEqualTo(1);
 	}
 }
