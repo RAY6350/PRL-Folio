@@ -1,8 +1,19 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { RESPONSE_INIT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Meta } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { PROFIL } from '../data/profil';
-import { PROJETS } from '../data/projets';
+import { API, ErreurApi, ID_PHOTO, PROFIL, PROJETS, servir } from '../api/fixtures.spec-utils';
 import { Accueil, DESCRIPTION_ACCUEIL } from './accueil';
+
+function configurer(reponse: ResponseInit | null = null) {
+  TestBed.configureTestingModule({
+    imports: [Accueil],
+    providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: RESPONSE_INIT, useValue: reponse }],
+  });
+  return TestBed.createComponent(Accueil);
+}
 
 describe('Accueil', () => {
   let racine: HTMLElement;
@@ -14,40 +25,45 @@ describe('Accueil', () => {
     autre.name = 'description';
     autre.content = "Description d'un projet";
     document.head.appendChild(autre);
-    TestBed.configureTestingModule({ imports: [Accueil], providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(Accueil);
-    await fixture.whenStable();
-    racine = fixture.nativeElement as HTMLElement;
+    racine = await servir(configurer());
   });
 
   const carte = (slug: string) =>
     Array.from(racine.querySelectorAll('app-carte-projet')).find((c) => c.querySelector(`a[href="/projets/${slug}"]`));
 
-  it('le h1 est le nom et le titre de poste est visible', () => {
+  it('le h1 est le nom reçu de /api/public/profil et le titre de poste est visible', () => {
     expect(racine.querySelector('h1')?.textContent).toContain('Pepe Raymond Lamah');
     expect(racine.textContent).toContain('orientation DevOps');
   });
 
-  it('le hero propose CV, email et LinkedIn', () => {
+  it('le hero propose CV (/api/cv), email et LinkedIn, et la photo servie par l\'API', () => {
     const hero = racine.querySelector('app-hero')!;
-    expect(hero.querySelector(`a[download][href="${PROFIL.cv}"]`)).not.toBeNull();
+    expect(hero.querySelector('a[download][href="/api/cv"]')).not.toBeNull();
     expect(hero.querySelector('a[href="mailto:raymondlamah@gmail.com"]')).not.toBeNull();
     expect(hero.querySelector(`a[href="${PROFIL.linkedin}"]`)).not.toBeNull();
+    expect(hero.querySelector('img')?.getAttribute('src')).toBe(`/api/fichiers/${ID_PHOTO}`);
   });
 
-  it('affiche une carte par projet, chacune vers /projets/<slug>', () => {
-    expect(racine.querySelectorAll('app-carte-projet').length).toBe(6);
+  it('une carte par projet reçu, production puis labs', () => {
+    expect(racine.querySelectorAll('app-carte-projet').length).toBe(PROJETS.length);
     PROJETS.forEach((p) => expect(carte(p.slug)).toBeDefined());
+    const ordre = Array.from(racine.querySelectorAll('#projets app-carte-projet h4')).map((h) => h.textContent?.trim());
+    expect(ordre).toEqual(['AGA', 'MyANSG', 'Gestion RH', 'Lab Active Directory']);
   });
 
-  it('Gestion RH et les labs n\'ont pas de lien « Voir le site »', () => {
+  it('les projets sans lien n\'ont pas de « Voir le site »', () => {
     const sansLien = PROJETS.filter((p) => p.lien === null);
     expect(sansLien.map((p) => p.slug)).toContain('gestion-rh');
     sansLien.forEach((p) => expect(carte(p.slug)?.querySelector('a[href^="https://"]')).toBeNull());
     expect(carte('aga')?.querySelector('a[href="https://aga-plus.com"]')).not.toBeNull();
   });
 
-  it('le texte rendu ne contient aucun numéro de téléphone', () => {
+  it('domaines : une preuve par projet connu, les slugs inconnus sont ignorés', () => {
+    const preuves = Array.from(racine.querySelectorAll('#domaines a')).map((a) => a.getAttribute('href'));
+    expect(preuves).toEqual(['/projets/aga', '/projets/lab-active-directory', '/projets/aga']);
+  });
+
+  it('aucun numéro de téléphone dans le rendu', () => {
     expect(racine.textContent).not.toMatch(/\+224|626\s?33/);
     expect(racine.innerHTML).not.toMatch(/\+224|626\s?33/);
   });
@@ -67,23 +83,26 @@ describe('Accueil', () => {
   it('le parcours ne présente aucune formation comme une certification', () => {
     const titres = Array.from(racine.querySelectorAll('#parcours h3')).map((h) => h.textContent?.trim());
     expect(titres).toEqual(['Expériences', 'Formations', 'Formations complémentaires']);
+    expect(racine.querySelectorAll('#parcours h4').length).toBe(3);
   });
 
   it('les groupes de projets ont un intertitre visible, les cartes un h4', () => {
     const titres = Array.from(racine.querySelectorAll('#projets h3')).map((h) => h.textContent?.trim());
     expect(titres).toEqual(['En production', 'Labs']);
-    expect(racine.querySelectorAll('#projets app-carte-projet h4').length).toBe(6);
+    expect(racine.querySelectorAll('#projets app-carte-projet h4').length).toBe(PROJETS.length);
   });
 
   it('les liens de contact ont un texte compréhensible hors contexte', () => {
     const contact = racine.querySelector('#contact')!;
     expect(contact.querySelector(`a[href="${PROFIL.linkedin}"]`)?.textContent?.trim()).toBe('Profil LinkedIn (nouvel onglet)');
-    expect(contact.querySelector(`a[href="${PROFIL.cv}"]`)?.textContent?.trim()).toBe('Télécharger le CV (PDF)');
+    expect(contact.querySelector('a[href="/api/cv"]')?.textContent?.trim()).toBe('Télécharger le CV (PDF)');
   });
 
-  it('remet la description par défaut (après une page projet)', () => {
-    const description = document.querySelector('meta[name="description"]')?.getAttribute('content');
-    expect(description).toBe(DESCRIPTION_ACCUEIL);
+  it('remet la description par défaut (après une page projet) et pose les og:*', () => {
+    const meta = TestBed.inject(Meta);
+    expect(meta.getTag('name="description"')?.content).toBe(DESCRIPTION_ACCUEIL);
+    expect(meta.getTag('property="og:description"')?.content).toBe(DESCRIPTION_ACCUEIL);
+    expect(meta.getTag('property="og:title"')?.content).toBe('Pepe Raymond Lamah — Administrateur Systèmes et Réseaux');
   });
 
   it('« Ce site » : nginx reçoit le HTTPS et transmet au conteneur ; GHCR est tiré par docker compose pull', () => {
@@ -95,5 +114,24 @@ describe('Accueil', () => {
   it('le schéma « Ce site » a un titre accessible', () => {
     const svg = racine.querySelector('#ce-site svg[role="img"]');
     expect(svg?.querySelector('title')?.textContent).toContain('GitHub Actions');
+  });
+});
+
+describe('Accueil sans API', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  it('API en erreur : « Indisponible » et statut 503', async () => {
+    const reponse: ResponseInit = {};
+    const racine = await servir(configurer(reponse), { ...API, '/api/public/projets': new ErreurApi(500) });
+    expect(racine.textContent).toContain('Le site est momentanément indisponible. Réessayez dans quelques minutes.');
+    expect(racine.querySelector('app-carte-projet')).toBeNull();
+    expect(reponse.status).toBe(503);
+  });
+
+  it('pendant le chargement : rien, ni contenu ni erreur', async () => {
+    const fixture = configurer();
+    fixture.detectChanges();
+    const racine = fixture.nativeElement as HTMLElement;
+    expect(racine.textContent?.trim()).toBe('');
   });
 });

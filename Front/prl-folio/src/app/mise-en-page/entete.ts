@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { PROFIL } from '../data/profil';
+import { PROFIL } from '../api/contenu';
 
 @Component({
   selector: 'app-entete',
@@ -17,10 +17,13 @@ import { PROFIL } from '../data/profil';
       >
       <!-- Ordre du DOM = ordre visuel à toutes les largeurs : nom, navigation, CV (pas de classe « order »). -->
       <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 sm:px-6">
-        <a routerLink="/" class="w-full leading-tight md:w-auto">
-          <span class="block text-lg font-semibold tracking-tight">{{ profil.nom }}</span>
-          <span class="hidden text-sm text-discret sm:block">{{ profil.titre }}</span>
-        </a>
+        <!-- Profil absent (chargement, API en erreur) : ni nom ni CV, plutôt qu'un lien vide. -->
+        @if (profil.hasValue()) {
+          <a routerLink="/" class="w-full leading-tight md:w-auto">
+            <span class="block text-lg font-semibold tracking-tight">{{ profil.value().nom }}</span>
+            <span class="hidden text-sm text-discret sm:block">{{ profil.value().titre }}</span>
+          </a>
+        }
         <nav aria-label="Navigation principale" class="flex-1 md:flex-none">
           <ul class="flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem]">
             @for (lien of liens; track lien.fragment) {
@@ -30,15 +33,17 @@ import { PROFIL } from '../data/profil';
             }
           </ul>
         </nav>
-        <a [href]="profil.cv" download class="shrink-0 rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-sur-accent"
-          >CV<span class="sr-only"> au format PDF</span></a
-        >
+        @if (profil.hasValue()) {
+          <a [href]="profil.value().cv" download class="shrink-0 rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-sur-accent"
+            >CV<span class="sr-only"> au format PDF</span></a
+          >
+        }
       </div>
     </header>
   `,
 })
 export class Entete {
-  protected readonly profil = PROFIL;
+  protected readonly profil = inject(PROFIL);
   protected readonly liens = [
     { fragment: 'domaines', libelle: 'Domaines' },
     { fragment: 'projets', libelle: 'Projets' },

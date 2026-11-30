@@ -1,14 +1,16 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { Meta, Title } from '@angular/platform-browser';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { trouverProjet } from '../data/projets';
+import { projetResource } from '../api/contenu';
+import { Indisponible } from '../erreur/indisponible';
 import { Introuvable } from '../introuvable/introuvable';
+import { apercuDePartage } from '../mise-en-page/apercu';
 import { SchemaDeploiement } from './schema-deploiement';
 
 @Component({
   selector: 'app-page-projet',
-  imports: [NgOptimizedImage, RouterLink, Introuvable, SchemaDeploiement],
+  imports: [NgOptimizedImage, RouterLink, Introuvable, Indisponible, SchemaDeploiement],
   template: `
     @if (projet(); as projet) {
       <article class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
@@ -98,23 +100,28 @@ import { SchemaDeploiement } from './schema-deploiement';
           </section>
         }
       </article>
-    } @else {
+    } @else if (ressource.statusCode() === 404) {
+      <!-- Projet inconnu ou non publié : l'API répond 404, la page aussi. -->
       <app-introuvable />
+    } @else if (ressource.error()) {
+      <app-indisponible />
     }
   `,
 })
 export class PageProjet {
   readonly slug = input.required<string>();
-  protected readonly projet = computed(() => trouverProjet(this.slug()));
+  protected readonly ressource = projetResource(this.slug);
+  // Rien pendant le chargement ; en erreur, le gabarit choisit Introuvable (404) ou Indisponible (503).
+  protected readonly projet = computed(() => (this.ressource.hasValue() ? this.ressource.value() : undefined));
 
   constructor() {
     const titre = inject(Title);
-    const meta = inject(Meta);
+    const apercu = apercuDePartage();
     effect(() => {
       const projet = this.projet();
       if (!projet) return;
       titre.setTitle(`${projet.nom} — Pepe Raymond Lamah`);
-      meta.updateTag({ name: 'description', content: projet.resume });
+      apercu(`${projet.nom} — Pepe Raymond Lamah`, projet.resume, projet.captures[0]);
     });
   }
 }

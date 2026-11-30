@@ -1,16 +1,19 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PROFIL } from '../data/profil';
+import { servir } from '../api/fixtures.spec-utils';
 import { Entete } from './entete';
 
 describe('Entete', () => {
   let racine: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [Entete], providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(Entete);
-    await fixture.whenStable();
-    racine = fixture.nativeElement as HTMLElement;
+    TestBed.configureTestingModule({
+      imports: [Entete],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    racine = await servir(TestBed.createComponent(Entete));
   });
 
   it('le premier lien est le lien d\'évitement vers #contenu', () => {
@@ -19,9 +22,13 @@ describe('Entete', () => {
     expect(premier?.textContent?.trim()).toBe('Aller au contenu');
   });
 
-  it('le bouton CV télécharge le PDF', () => {
+  it('bouton CV : href = /api/cv', () => {
     const cv = racine.querySelector('a[download]');
-    expect(cv?.getAttribute('href')).toBe(PROFIL.cv);
+    expect(cv?.getAttribute('href')).toBe('/api/cv');
+  });
+
+  it('le nom vient de /api/public/profil', () => {
+    expect(racine.querySelector('header a[href="/"]')?.textContent).toContain('Pepe Raymond Lamah');
   });
 
   it('propose les 4 ancres de navigation', () => {
@@ -36,7 +43,7 @@ describe('Entete', () => {
 
   it("l'ordre du DOM suit l'ordre visuel : évitement, nom, navigation, CV", () => {
     const liens = Array.from(racine.querySelectorAll('header a')).map((a) => a.getAttribute('href'));
-    expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', PROFIL.cv]);
+    expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', '/api/cv']);
     expect(racine.querySelector('header')?.innerHTML).not.toMatch(/\border-/);
   });
 });

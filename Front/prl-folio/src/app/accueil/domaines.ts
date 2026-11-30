@@ -1,7 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DOMAINES } from '../data/domaines';
-import { trouverProjet } from '../data/projets';
+import { Domaine, Projet } from '../data/types';
 
 @Component({
   selector: 'app-domaines',
@@ -11,7 +10,7 @@ import { trouverProjet } from '../data/projets';
       <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
         <h2 id="titre-domaines" class="text-[1.563rem] font-semibold tracking-tight">Domaines</h2>
         <ul class="mt-6 grid gap-4 md:grid-cols-3">
-          @for (domaine of domaines; track domaine.id) {
+          @for (domaine of avecPreuves(); track domaine.id) {
             <li class="flex flex-col rounded border border-trait bg-surface p-5">
               <h3 class="text-lg font-semibold">{{ domaine.titre }}</h3>
               <p class="mt-2 text-discret">{{ domaine.resume }}</p>
@@ -37,5 +36,11 @@ import { trouverProjet } from '../data/projets';
   `,
 })
 export class Domaines {
-  protected readonly domaines = DOMAINES.map((d) => ({ ...d, preuves: d.preuves.flatMap((s) => trouverProjet(s) ?? []) }));
+  readonly domaines = input.required<Domaine[]>();
+  readonly projets = input.required<Projet[]>();
+
+  // Preuves = slugs : on garde les projets publiés, dans l'ordre donné.
+  protected readonly avecPreuves = computed(() =>
+    this.domaines().map((d) => ({ ...d, preuves: d.preuves.flatMap((s) => this.projets().find((p) => p.slug === s) ?? []) })),
+  );
 }

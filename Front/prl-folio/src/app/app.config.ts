@@ -21,6 +21,9 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),
-    provideClientHydration(withHttpTransferCacheOptions({})),
+    // includeNonCacheableRequests : l'API répond « Cache-Control: no-store » (défaut de Spring Security), ce qui
+    // exclurait son contenu du cache de transfert. Le rendu serveur n'envoie ni cookie ni session à l'API
+    // (l'administration est rendue dans le navigateur) : ces réponses sont publiques.
+    provideClientHydration(withHttpTransferCacheOptions({ includeNonCacheableRequests: true })),
   ],
 };

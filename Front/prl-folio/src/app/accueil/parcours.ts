@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { PARCOURS } from '../data/parcours';
+import { Component, computed, input } from '@angular/core';
 import { EtapeParcours } from '../data/types';
 
 const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
@@ -14,7 +13,7 @@ const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
     <section id="parcours" tabindex="-1" aria-labelledby="titre-parcours" class="border-t border-trait outline-none">
       <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
         <h2 id="titre-parcours" class="text-[1.563rem] font-semibold tracking-tight">Parcours</h2>
-        @for (groupe of groupes; track groupe.categorie) {
+        @for (groupe of groupes(); track groupe.categorie) {
           <h3 class="mt-8 text-lg font-semibold">{{ groupe.titre }}</h3>
           <ol class="mt-4 space-y-6 border-l-2 border-trait">
             @for (etape of groupe.etapes; track etape.titre) {
@@ -37,5 +36,8 @@ const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
   `,
 })
 export class Parcours {
-  protected readonly groupes = GROUPES.map((g) => ({ ...g, etapes: PARCOURS.filter((e) => e.categorie === g.categorie) }));
+  readonly etapes = input.required<EtapeParcours[]>();
+  protected readonly groupes = computed(() =>
+    GROUPES.map((g) => ({ ...g, etapes: this.etapes().filter((e) => e.categorie === g.categorie) })),
+  );
 }

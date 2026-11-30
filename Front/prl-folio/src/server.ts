@@ -23,8 +23,8 @@ app.use((_req, res, next) => {
 
 /**
  * Fichiers du navigateur. Les fichiers produits par Angular ont une empreinte dans leur nom
- * (ils ne changent jamais) : cache d'un an, immuable. Images et CV de public/ n'en ont pas :
- * un même nom peut changer de contenu, donc 7 jours seulement.
+ * (ils ne changent jamais) : cache d'un an, immuable. Le reste de public/ (favicon) n'en a pas :
+ * un même nom peut changer de contenu, donc 7 jours seulement. Images et CV viennent de l'API.
  */
 app.use(
   express.static(browserDistFolder, {
@@ -40,12 +40,17 @@ app.use(
 );
 
 /**
- * Toutes les autres requêtes : rendu de l'application Angular.
+ * Toutes les autres requêtes : rendu de l'application Angular. Le HTML dépend du contenu de l'API,
+ * modifiable à tout moment depuis l'administration : no-cache (le navigateur revalide à chaque visite).
  */
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .then((response) => {
+      if (!response) return next();
+      response.headers.set('Cache-Control', 'no-cache');
+      return writeResponseToNodeResponse(response, res);
+    })
     .catch(next);
 });
 

@@ -1,19 +1,33 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { servir } from './api/fixtures.spec-utils';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
   it('rend une zone principale ciblable par le lien d\'évitement', async () => {
+    const racine = await servir(TestBed.createComponent(App));
+    expect(racine.querySelector('main#contenu')).not.toBeNull();
+  });
+
+  it('en-tête et pied partagent un seul appel au profil', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const main = (fixture.nativeElement as HTMLElement).querySelector('main#contenu');
-    expect(main).not.toBeNull();
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/api/public/profil');
+  });
+
+  it("pied : nom, ville et contacts reçus de l'API, sans numéro de téléphone", async () => {
+    const pied = (await servir(TestBed.createComponent(App))).querySelector('footer')!;
+    expect(pied.textContent).toContain('Pepe Raymond Lamah, Conakry, Guinée');
+    expect(pied.querySelector('a[href="mailto:raymondlamah@gmail.com"]')).not.toBeNull();
+    expect(pied.innerHTML).not.toMatch(/\+224|626\s?33/);
   });
 });

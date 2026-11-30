@@ -1,26 +1,38 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { REQUEST, RESPONSE_INIT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { PROJETS, trouverProjet } from '../data/projets';
+import { API, ErreurApi, ID_CAPTURE_AGA, PROJETS, servir } from '../api/fixtures.spec-utils';
 import { PageProjet } from './page-projet';
 
 describe('PageProjet', () => {
-  async function rendre(slug: string): Promise<HTMLElement> {
-    TestBed.configureTestingModule({ imports: [PageProjet], providers: [provideRouter([])] });
+  function creer(slug: string, providers: unknown[] = []) {
+    TestBed.configureTestingModule({
+      imports: [PageProjet],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), ...(providers as never[])],
+    });
     const fixture = TestBed.createComponent(PageProjet);
     fixture.componentRef.setInput('slug', slug);
-    await fixture.whenStable();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
   }
+  const rendre = (slug: string, reponses = API) => servir(creer(slug), reponses);
 
   const section = (racine: HTMLElement, titre: string) =>
     Array.from(racine.querySelectorAll('section')).find((s) => s.querySelector('h2')?.textContent?.trim() === titre);
 
-  it('affiche le projet AGA avec son lien en ligne', async () => {
+  afterEach(() => {
+    const meta = TestBed.inject(Meta);
+    ['property="og:image"', 'property="og:title"', 'property="og:description"'].forEach((t) => meta.removeTag(t));
+  });
+
+  it('affiche le projet AGA reçu de /api/public/projets/aga, avec son lien en ligne', async () => {
     const racine = await rendre('aga');
     expect(racine.querySelector('h1')?.textContent?.trim()).toBe('AGA');
     expect(racine.querySelector('a[href="https://aga-plus.com"]')).not.toBeNull();
     expect(section(racine, 'Déploiement et exploitation')?.querySelectorAll('li').length).toBeGreaterThan(0);
+    expect(racine.querySelector('img')?.getAttribute('src')).toBe(`/api/fichiers/${ID_CAPTURE_AGA}`);
     expect(TestBed.inject(Title).getTitle()).toBe('AGA — Pepe Raymond Lamah');
   });
 
@@ -32,36 +44,28 @@ describe('PageProjet', () => {
     expect(fil.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('AGA');
   });
 
-  it('Gestion RH : pas de lien en ligne, mention « application interne »', async () => {
+  it('Gestion RH sans capture : pas de lien en ligne, « Application interne, non publiée. »', async () => {
     const racine = await rendre('gestion-rh');
     expect(racine.querySelector('a[href^="http"]')).toBeNull();
-    expect(racine.textContent).toMatch(/application interne/i);
-    expect(racine.textContent).not.toContain('Voir le site');
-  });
-
-  it('Gestion RH sans capture : n\'annonce aucune capture', async () => {
-    const racine = await rendre('gestion-rh');
     expect(racine.querySelector('img')).toBeNull();
     expect(racine.textContent).toContain('Application interne, non publiée.');
     expect(racine.textContent).not.toMatch(/captures?/i);
+    expect(racine.textContent).not.toContain('Voir le site');
   });
 
   it('application interne avec captures : précise qu\'elles utilisent des données fictives', async () => {
-    const rh = trouverProjet('gestion-rh')!;
-    const avant = rh.captures;
-    rh.captures = [{ src: '/images/projets/gestion-rh/1.webp', alt: 'Tableau de bord', largeur: 1440, hauteur: 900 }];
-    try {
-      const racine = await rendre('gestion-rh');
-      expect(racine.textContent).toContain('Application interne, non publiée : captures réalisées avec des données fictives.');
-    } finally {
-      rh.captures = avant;
-    }
+    const rh = PROJETS.find((p) => p.slug === 'gestion-rh')!;
+    const avecCapture = { ...rh, captures: [{ src: '/api/fichiers/x', alt: 'Tableau de bord', largeur: 1440, hauteur: 900 }] };
+    const racine = await rendre('gestion-rh', { '/api/public/projets/gestion-rh': avecCapture });
+    expect(racine.textContent).toContain('Application interne, non publiée : captures réalisées avec des données fictives.');
   });
 
-  it('un lab sans exploitation n\'affiche pas la section « Déploiement et exploitation »', async () => {
+  it('un lab sans exploitation n\'affiche ni exploitation ni schéma', async () => {
     const racine = await rendre('lab-active-directory');
     expect(section(racine, 'Déploiement et exploitation')).toBeUndefined();
+    expect(section(racine, 'Architecture de déploiement')).toBeUndefined();
     expect(section(racine, 'Contexte')).toBeDefined();
+    expect(racine.querySelector('svg')).toBeNull();
   });
 
   it('AGA affiche son schéma « Architecture de déploiement » accessible', async () => {
@@ -72,38 +76,62 @@ describe('PageProjet', () => {
     expect(svg?.textContent).toContain('rclone');
   });
 
-  it("Gestion RH et les labs n'ont ni schéma de déploiement ni section d'exploitation", async () => {
-    for (const slug of ['gestion-rh', 'lab-active-directory']) {
-      TestBed.resetTestingModule();
-      const racine = await rendre(slug);
-      expect(section(racine, 'Architecture de déploiement')).toBeUndefined();
-      expect(section(racine, 'Déploiement et exploitation')).toBeUndefined();
-      expect(racine.querySelector('svg')).toBeNull();
-    }
-  });
-
-  it('la description de la page reprend le résumé du projet', async () => {
+  it('description et og:* reprennent le projet ; pas d\'og:image dans le navigateur', async () => {
     await rendre('ansg');
-    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe(trouverProjet('ansg')!.resume);
-  });
-
-  it("slug inconnu : la page n'est pas indexée, et le redevient en quittant l'erreur", async () => {
-    TestBed.configureTestingModule({ imports: [PageProjet], providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(PageProjet);
     const meta = TestBed.inject(Meta);
-    fixture.componentRef.setInput('slug', 'nimporte-quoi');
-    await fixture.whenStable();
-    expect(meta.getTag('name="robots"')?.content).toBe('noindex');
-    fixture.componentRef.setInput('slug', 'aga');
-    await fixture.whenStable();
-    expect(meta.getTag('name="robots"')).toBeNull();
+    const resume = PROJETS.find((p) => p.slug === 'ansg')!.resume;
+    expect(meta.getTag('name="description"')?.content).toBe(resume);
+    expect(meta.getTag('property="og:title"')?.content).toBe('MyANSG — Pepe Raymond Lamah');
+    expect(meta.getTag('property="og:description"')?.content).toBe(resume);
+    expect(meta.getTag('property="og:image"')).toBeNull();
   });
 
-  it('slug inconnu : message « Page introuvable » et lien vers l\'accueil', async () => {
-    const racine = await rendre('nimporte-quoi');
+  // L'URL de REQUEST porte déjà le protocole (x-forwarded-proto de confiance) et l'hôte vérifié : Angular les y a mis.
+  it('page projet AGA : og:image absolue https://exemple.test/api/fichiers/<id> quand la requête vient de exemple.test', async () => {
+    const requete = new Request('https://exemple.test/projets/aga');
+    await servir(creer('aga', [{ provide: REQUEST, useValue: requete }]));
+    expect(TestBed.inject(Meta).getTag('property="og:image"')?.content).toBe(`https://exemple.test/api/fichiers/${ID_CAPTURE_AGA}`);
+  });
+
+  it('projet sans capture : pas d\'og:image, même côté serveur', async () => {
+    const requete = new Request('https://exemple.test/projets/ansg');
+    await servir(creer('ansg', [{ provide: REQUEST, useValue: requete }]));
+    expect(TestBed.inject(Meta).getTag('property="og:image"')).toBeNull();
+  });
+
+  it('slug inconnu → contenu Introuvable et statut 404', async () => {
+    const reponse: ResponseInit = {};
+    const racine = await servir(creer('nimporte-quoi', [{ provide: RESPONSE_INIT, useValue: reponse }]));
     expect(racine.textContent).toContain('Page introuvable');
     expect(racine.querySelector('a[href="/"]')).not.toBeNull();
     expect(TestBed.inject(Title).getTitle()).toBe('Page introuvable — Pepe Raymond Lamah');
+    expect(reponse.status).toBe(404);
+  });
+
+  it('API en erreur 500 → Indisponible et statut 503', async () => {
+    const reponse: ResponseInit = {};
+    const racine = await servir(creer('aga', [{ provide: RESPONSE_INIT, useValue: reponse }]), {
+      '/api/public/projets/aga': new ErreurApi(500),
+    });
+    expect(racine.textContent).toContain('Le site est momentanément indisponible. Réessayez dans quelques minutes.');
+    expect(racine.textContent).not.toContain('Page introuvable');
+    expect(reponse.status).toBe(503);
+  });
+
+  it('pendant le chargement : rien, ni projet ni erreur', () => {
+    const fixture = creer('aga');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent?.trim()).toBe('');
+  });
+
+  it("slug inconnu : la page n'est pas indexée, et le redevient en quittant l'erreur", async () => {
+    const fixture = creer('nimporte-quoi');
+    const meta = TestBed.inject(Meta);
+    await servir(fixture);
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex');
+    fixture.componentRef.setInput('slug', 'aga');
+    await servir(fixture);
+    expect(meta.getTag('name="robots"')).toBeNull();
   });
 
   it('chaque capture a un texte alternatif', async () => {

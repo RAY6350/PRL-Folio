@@ -1,12 +1,16 @@
-import { Component, inject } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
-import { PROJETS } from '../data/projets';
+import { Component, computed, effect, inject } from '@angular/core';
+import { domainesResource, parcoursResource, PROFIL, projetsResource } from '../api/contenu';
+import { Indisponible } from '../erreur/indisponible';
+import { apercuDePartage } from '../mise-en-page/apercu';
 import { CarteProjet } from './carte-projet';
 import { CeSite } from './ce-site';
 import { Contact } from './contact';
 import { Domaines } from './domaines';
 import { Hero } from './hero';
 import { Parcours } from './parcours';
+
+// Même titre que la route '' (app.routes.ts), pour l'aperçu de partage.
+const TITRE_ACCUEIL = 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux';
 
 // Même texte que la balise de src/index.html : remis en arrivant sur l'accueil, après une page projet.
 export const DESCRIPTION_ACCUEIL =
@@ -15,37 +19,61 @@ export const DESCRIPTION_ACCUEIL =
 
 @Component({
   selector: 'app-accueil',
-  imports: [Hero, Domaines, CarteProjet, Parcours, CeSite, Contact],
+  imports: [Hero, Domaines, CarteProjet, Parcours, CeSite, Contact, Indisponible],
   template: `
-    <app-hero />
-    <app-domaines />
-    <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
-      <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <h2 id="titre-projets" class="text-[1.563rem] font-semibold tracking-tight">Projets</h2>
-        @for (groupe of groupes; track groupe.libelle) {
-          <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
-          <h3 class="mt-8 text-lg font-semibold">{{ groupe.libelle }}</h3>
-          <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            @for (projet of groupe.projets; track projet.slug) {
-              <li><app-carte-projet [projet]="projet" /></li>
-            }
-          </ul>
-        }
-      </div>
-    </section>
-    <app-parcours />
-    <app-ce-site />
-    <app-contact />
+    <!-- Pendant le chargement : rien (dans le navigateur, le cache de transfert fournit déjà les données). -->
+    @if (contenu(); as contenu) {
+      <app-hero [profil]="contenu.profil" />
+      <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
+      <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
+        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+          <h2 id="titre-projets" class="text-[1.563rem] font-semibold tracking-tight">Projets</h2>
+          @for (groupe of groupes(); track groupe.libelle) {
+            <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
+            <h3 class="mt-8 text-lg font-semibold">{{ groupe.libelle }}</h3>
+            <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              @for (projet of groupe.projets; track projet.slug) {
+                <li><app-carte-projet [projet]="projet" /></li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+      <app-parcours [etapes]="contenu.parcours" />
+      <app-ce-site />
+      <app-contact [profil]="contenu.profil" />
+    } @else if (indisponible()) {
+      <app-indisponible />
+    }
   `,
 })
 export class Accueil {
-  constructor() {
-    inject(Meta).updateTag({ name: 'description', content: DESCRIPTION_ACCUEIL });
-  }
+  private readonly profil = inject(PROFIL);
+  private readonly domaines = domainesResource();
+  private readonly projets = projetsResource();
+  private readonly parcours = parcoursResource();
+
+  // L'accueil n'a de sens qu'avec tout son contenu : une seule réponse en erreur (ou 5 s dépassées) → Indisponible (503).
+  protected readonly indisponible = computed(() =>
+    [this.profil, this.domaines, this.projets, this.parcours].some((r) => r.error()),
+  );
+  protected readonly contenu = computed(() =>
+    this.profil.hasValue() && this.domaines.hasValue() && this.projets.hasValue() && this.parcours.hasValue()
+      ? { profil: this.profil.value(), domaines: this.domaines.value(), projets: this.projets.value(), parcours: this.parcours.value() }
+      : undefined,
+  );
 
   // Production d'abord, puis les labs.
-  protected readonly groupes = [
-    { libelle: 'En production', projets: PROJETS.filter((p) => p.type === 'production') },
-    { libelle: 'Labs', projets: PROJETS.filter((p) => p.type === 'lab') },
-  ];
+  protected readonly groupes = computed(() => {
+    const projets = this.contenu()?.projets ?? [];
+    return [
+      { libelle: 'En production', projets: projets.filter((p) => p.type === 'production') },
+      { libelle: 'Labs', projets: projets.filter((p) => p.type === 'lab') },
+    ];
+  });
+
+  constructor() {
+    const apercu = apercuDePartage();
+    effect(() => apercu(TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, this.contenu()?.profil.photo));
+  }
 }

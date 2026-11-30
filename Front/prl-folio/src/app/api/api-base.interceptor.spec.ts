@@ -76,4 +76,18 @@ describe('apiBaseInterceptor dans la configuration serveur', () => {
     const entrees = Object.values(JSON.parse(TestBed.inject(TransferState).toJson()) as Record<string, { u: string }>);
     expect(entrees.map((e) => e.u)).toEqual(['/api/public/profil']);
   });
+
+  // Spring Security pose « Cache-Control: no-cache, no-store » sur toute réponse : sans cette option, le cache
+  // de transfert ignorerait le contenu public et le navigateur referait chaque appel après l'hydratation.
+  it('range aussi les réponses marquées no-store (en-têtes par défaut de Spring Security)', () => {
+    TestBed.configureTestingModule({
+      providers: [...config.providers, provideHttpClientTesting(), { provide: PLATFORM_ID, useValue: 'server' }],
+    });
+    TestBed.inject(HttpClient).get('/api/public/profil').subscribe();
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://api:8080/api/public/profil')
+      .flush({ nom: 'x' }, { headers: { 'Cache-Control': 'no-cache, no-store, max-age=0, must-revalidate' } });
+
+    expect(TestBed.inject(TransferState).isEmpty).toBe(false);
+  });
 });
