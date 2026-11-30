@@ -18,7 +18,7 @@ export const DOMAINES: Domaine[] = [
   {
     id: 'systemes',
     titre: 'Systèmes',
-    resume: 'J\'installe et j\'administre des serveurs Windows et Linux, virtualisés sous VMware.',
+    resume: 'Dans mes labs VMware, j\'installe et j\'administre Windows Server et Ubuntu. En production, j\'exploite le VPS Linux qui héberge mes sites.',
     competences: [
       'Windows Server : Active Directory, GPO, DNS, DHCP',
       'Ubuntu Server',
