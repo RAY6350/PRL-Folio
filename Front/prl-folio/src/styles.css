@@ -11,6 +11,7 @@
   --color-trait: #d3dbe2;
   --color-accent: #1d5c9e;
   --color-sur-accent: #ffffff;
+  --color-erreur: #b42318;
 }
 
 /* Sombre : surcharge hors couche, donc prioritaire sur @layer theme. */
@@ -23,6 +24,7 @@
     --color-trait: #2a3846;
     --color-accent: #79aee6;
     --color-sur-accent: #0f1720;
+    --color-erreur: #f19a8f;
   }
 }
 
