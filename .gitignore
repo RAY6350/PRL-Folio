@@ -3,3 +3,5 @@ dist/
 .angular/
 Thumbs.db
 .superpowers/
+Back/**/target/
+Back/**/fichiers-dev/

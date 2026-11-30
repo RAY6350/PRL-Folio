@@ -1,0 +1,7 @@
+target/
+fichiers-dev/
+.idea/
+*.iml
+.vscode/
+Dockerfile
+.dockerignore
