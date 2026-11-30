@@ -17,7 +17,7 @@ export const PARCOURS: EtapeParcours[] = [
   },
   {
     categorie: 'experience',
-    titre: 'Monitoring des services et du réseau (stage)',
+    titre: 'Monitoring des services et du réseau',
     organisation: 'Orange Guinée',
     lieu: 'Sonfonia, Conakry',
     periode: 'Juil. 2024 – sept. 2024',
@@ -45,14 +45,6 @@ export const PARCOURS: EtapeParcours[] = [
   },
   {
     categorie: 'formation',
-    titre: 'Formation MikroTik MTCNA et MTCRE (préparation)',
-    organisation: 'Alphorm',
-    lieu: 'En ligne',
-    periode: 'Nov. 2025 – janv. 2026',
-    points: [],
-  },
-  {
-    categorie: 'formation',
     titre: 'Mastère Systèmes de Télécommunications et Réseaux',
     organisation: 'Faculté des Sciences de Tunis',
     lieu: 'Tunis, Tunisie',
@@ -65,6 +57,14 @@ export const PARCOURS: EtapeParcours[] = [
     organisation: 'Faculté des Sciences de Tunis',
     lieu: 'Tunis, Tunisie',
     periode: 'Juil. 2020',
+    points: [],
+  },
+  {
+    categorie: 'formation-complementaire',
+    titre: 'Formation MikroTik MTCNA et MTCRE (préparation)',
+    organisation: 'Alphorm',
+    lieu: 'En ligne',
+    periode: 'Nov. 2025 – janv. 2026',
     points: [],
   },
   {

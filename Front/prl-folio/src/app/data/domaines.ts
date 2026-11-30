@@ -24,12 +24,12 @@ export const DOMAINES: Domaine[] = [
       'Ubuntu Server',
       'VMware',
     ],
-    preuves: ['lab-active-directory', 'lab-supervision-linux'],
+    preuves: ['aga', 'lab-active-directory', 'lab-supervision-linux'],
   },
   {
     id: 'devops-web',
     titre: 'DevOps & Web',
-    resume: 'Je conteneurise, déploie et exploite des applications web en production sur mon propre VPS.',
+    resume: 'Je développe des applications web ; celles qui sont en ligne, je les conteneurise, les déploie et les exploite sur mon propre VPS.',
     competences: [
       'Docker, Docker Compose',
       'nginx en reverse proxy, TLS',
