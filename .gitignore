@@ -5,3 +5,9 @@ Thumbs.db
 .superpowers/
 Back/**/target/
 Back/**/fichiers-dev/
+
+# Fichiers de projet Eclipse (propres à chaque poste)
+.project
+.classpath
+.settings/
+.factorypath
