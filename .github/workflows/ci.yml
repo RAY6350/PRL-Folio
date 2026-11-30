@@ -1,4 +1,5 @@
-# Vérifie chaque pull request et chaque push sur main : tests, compilation, puis construction de l'image Docker (sans la pousser).
+# Vérifie chaque pull request et chaque push sur main : tests et build du front et de l'API, puis construction
+# des deux images Docker (sans les pousser).
 # Le workflow de déploiement l'appelle aussi (workflow_call) : rien n'est publié si ces vérifications échouent.
 name: CI
 
@@ -11,15 +12,14 @@ on:
 permissions:
   contents: read
 
-defaults:
-  run:
-    working-directory: Front/prl-folio
-
 jobs:
-  verifier:
+  front:
     runs-on: ubuntu-latest
-    # Le job qui appelle ce workflow ne peut pas porter de timeout-minutes : la limite (20 min) est ici.
+    # Le job qui appelle ce workflow ne peut pas porter de timeout-minutes : la limite est ici.
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Front/prl-folio
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +34,42 @@ jobs:
       - run: npx ng test --watch=false
       - run: npx ng build
 
-      # L'image doit se construire, et la configuration nginx qu'elle contient doit être valide.
-      - run: docker build -t prl-folio:ci .
-      - run: docker run --rm prl-folio:ci nginx -t
+      - run: docker build -t prl-folio-web:ci .
+
+      # Le serveur de l'image doit démarrer et répondre, même sans API : « / » rend la page d'indisponibilité
+      # (503), et /admin porte X-Robots-Tag. L'API pointe vers un port fermé pour échouer tout de suite.
+      - name: Démarrage de l'image sans API
+        run: |
+          docker run -d --name web-ci -p 4000:4000 -e PORT=4000 -e API_INTERNE_URL=http://127.0.0.1:9 prl-folio-web:ci
+          for i in $(seq 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/favicon.ico)" = 200 ] && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://localhost:4000/favicon.ico || { docker logs web-ci; exit 1; }
+          statut="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4000/)"
+          [ "$statut" = 503 ] || { echo "« / » sans API : attendu 503, reçu $statut"; docker logs web-ci; exit 1; }
+          entetes="$(curl -s -o /dev/null -D - http://localhost:4000/admin)"
+          grep -qi '^x-robots-tag:' <<< "$entetes" || { echo "/admin sans en-tête X-Robots-Tag"; exit 1; }
+
+      - name: Arrêt du conteneur
+        if: always()
+        run: docker rm -f web-ci || true
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Back/prl-folio-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # Les tests lancent un PostgreSQL embarqué (embedded-postgres) : pas de service à déclarer.
+      - run: ./mvnw -B verify
+      - run: docker build -t prl-folio-api:ci .

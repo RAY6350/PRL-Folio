@@ -1,5 +1,5 @@
-# À chaque push sur main (ou à la main) : lance les tests (workflow CI), puis construit l'image, la pousse sur GHCR
-# et la met en ligne sur le VPS. Image et VPS : seulement depuis main ; le VPS seulement si la variable
+# À chaque push sur main (ou à la main) : lance les tests (workflow CI), puis construit les deux images (front et API),
+# les pousse sur GHCR et les met en ligne sur le VPS. Images et VPS : seulement depuis main ; le VPS seulement si la variable
 # DEPLOIEMENT_ACTIF vaut « true » (voir deploiement/LISEZ-MOI-DEPLOIEMENT.md).
 name: Déploiement
 
@@ -31,12 +31,10 @@ jobs:
     permissions:
       contents: read
       packages: write
-    outputs:
-      image: ${{ steps.nom.outputs.image }}
     steps:
       # GHCR exige un nom en minuscules ; le propriétaire du dépôt peut en contenir.
       - id: nom
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/prl-folio" >> "$GITHUB_OUTPUT"
+        run: echo "prefixe=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -46,13 +44,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v6
+      - name: Image du front
+        uses: docker/build-push-action@v6
         with:
           context: Front/prl-folio
           push: true
           tags: |
-            ${{ steps.nom.outputs.image }}:${{ github.sha }}
-            ${{ steps.nom.outputs.image }}:latest
+            ${{ steps.nom.outputs.prefixe }}/prl-folio-web:${{ github.sha }}
+            ${{ steps.nom.outputs.prefixe }}/prl-folio-web:latest
+
+      - name: Image de l'API
+        uses: docker/build-push-action@v6
+        with:
+          context: Back/prl-folio-api
+          push: true
+          tags: |
+            ${{ steps.nom.outputs.prefixe }}/prl-folio-api:${{ github.sha }}
+            ${{ steps.nom.outputs.prefixe }}/prl-folio-api:latest
 
   vps:
     needs: image
@@ -77,11 +85,12 @@ jobs:
         env:
           VPS_HOTE: ${{ secrets.VPS_HOTE }}
           VPS_UTILISATEUR: ${{ secrets.VPS_UTILISATEUR }}
-          IMAGE: ${{ needs.image.outputs.image }}:${{ github.sha }}
-        # Sur le VPS, la clé est limitée à deployer-depuis-ci.sh (authorized_keys) : on n'envoie que la référence de l'image.
+          SHA: ${{ github.sha }}
+        # Sur le VPS, la clé est limitée à deployer-depuis-ci.sh (authorized_keys) : on n'envoie que le sha du commit,
+        # le script en déduit les deux images (le propriétaire GHCR est lu dans le .env du serveur).
         run: |
           ssh -i ~/.ssh/cle-deploiement -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
-            "$VPS_UTILISATEUR@$VPS_HOTE" "$IMAGE"
+            "$VPS_UTILISATEUR@$VPS_HOTE" "$SHA"
 
       - name: Suppression de la clé
         if: always()

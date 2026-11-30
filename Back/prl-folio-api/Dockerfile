@@ -3,6 +3,8 @@ FROM eclipse-temurin:21-jdk-alpine AS construction
 WORKDIR /src
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
+# Dépendances dans une couche à part : tant que pom.xml ne change pas, Docker la réutilise.
+RUN ./mvnw -q dependency:go-offline
 COPY src/ src/
 RUN ./mvnw -q -DskipTests package
 

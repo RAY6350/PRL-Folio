@@ -105,15 +105,22 @@ describe('Accueil', () => {
     expect(meta.getTag('property="og:title"')?.content).toBe('Pepe Raymond Lamah — Administrateur Systèmes et Réseaux');
   });
 
-  it('« Ce site » : nginx reçoit le HTTPS et transmet au conteneur ; GHCR est tiré par docker compose pull', () => {
-    const ceSite = racine.querySelector('#ce-site')!;
-    expect(ceSite.textContent).toContain('reçoit le trafic HTTPS et le transmet au conteneur');
-    expect(ceSite.querySelector('svg')?.textContent).toContain('docker compose pull');
+  it("Ce site décrit le rendu serveur, l'API et PostgreSQL", () => {
+    const texte = racine.querySelector('#ce-site')!.textContent;
+    expect(texte).toContain('rendu serveur');
+    expect(texte).toContain('Spring Boot');
+    expect(texte).toContain('PostgreSQL');
+    expect(texte).toContain('sauvegard');
+    expect(texte).not.toContain('statique');
   });
 
-  it('le schéma « Ce site » a un titre accessible', () => {
-    const svg = racine.querySelector('#ce-site svg[role="img"]');
-    expect(svg?.querySelector('title')?.textContent).toContain('GitHub Actions');
+  it('le schéma « Ce site » a un titre et une description accessibles', () => {
+    const svg = racine.querySelector('#ce-site svg[role="img"]')!;
+    expect(svg.getAttribute('aria-labelledby')).toBe('schema-ce-site');
+    expect(svg.getAttribute('aria-describedby')).toBe('schema-ce-site-desc');
+    expect(svg.querySelector('title')?.textContent).toContain('GitHub Actions');
+    expect(svg.querySelector('title')?.textContent).toContain('PostgreSQL');
+    expect(svg.querySelector('desc')?.textContent).toContain('Spring Boot');
   });
 });
 
