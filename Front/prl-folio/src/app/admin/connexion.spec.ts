@@ -102,7 +102,8 @@ describe('Connexion', () => {
     await fixture.whenStable();
     expect(motDePasse.type).toBe('text');
     expect(bascule.getAttribute('aria-pressed')).toBe('true');
-    expect(bascule.textContent?.trim()).toBe('Masquer le mot de passe');
+    // Nom fixe : l'état est porté par aria-pressed seul.
+    expect(bascule.textContent?.trim()).toBe('Afficher le mot de passe');
     expect(motDePasse.autocomplete).toBe('current-password');
     http.expectNone('/api/admin/connexion');
     const { violations } = await axe.run(racine);
@@ -112,6 +113,16 @@ describe('Connexion', () => {
     await fixture.whenStable();
     expect(motDePasse.type).toBe('password');
     expect(bascule.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('mot de passe affiché → remis masqué à l’envoi (gestionnaires de mots de passe)', async () => {
+    racine.querySelector<HTMLButtonElement>('button[aria-pressed]')!.click();
+    await fixture.whenStable();
+    expect(champ('connexion-mot-de-passe').type).toBe('text');
+    await seConnecter();
+    expect(champ('connexion-mot-de-passe').type).toBe('password');
+    expect(racine.querySelector('button[aria-pressed]')!.getAttribute('aria-pressed')).toBe('false');
+    await repondre(401);
   });
 
   it('pages admin en noindex (connexion), retiré en quittant la page', () => {

@@ -269,13 +269,14 @@ export class EditeurProjet {
       const { id, src, largeur, hauteur } = await this.api.televerser(fichier, 'image');
       const captures = this.modele().captures;
       this.f.captures().value.set([...captures, { fichierId: id, alt: '', ordre: captures.length, src: src ?? '', largeur: largeur ?? 0, hauteur: hauteur ?? 0 }]);
-      entree.value = '';
       // Le texte alternatif est obligatoire : on y va directement.
       focaliserApresRendu(this.injector, () => this.hote.nativeElement, `#capture-alt-${captures.length}`);
     } catch (e) {
       this.erreurCapture.set((e instanceof HttpErrorResponse && e.error?.erreurs?.fichier) || "Le téléversement n'a pas abouti. Réessayez.");
     } finally {
       this.envoiCapture.set(false);
+      // Permet de choisir à nouveau le même fichier (sinon aucun événement change).
+      entree.value = '';
     }
   }
 

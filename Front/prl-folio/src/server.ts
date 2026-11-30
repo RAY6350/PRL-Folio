@@ -21,6 +21,13 @@ app.use((_req, res, next) => {
   next();
 });
 
+// Administration : jamais indexée, même par un robot qui n'exécute pas le JavaScript (la balise meta robots
+// n'est posée que côté navigateur).
+app.use('/admin', (_req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
 /**
  * Fichiers du navigateur. Les fichiers produits par Angular ont une empreinte dans leur nom
  * (ils ne changent jamais) : cache d'un an, immuable. Le reste de public/ (favicon) n'en a pas :

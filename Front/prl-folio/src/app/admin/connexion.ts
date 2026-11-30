@@ -33,7 +33,8 @@ const CHAMP = 'mt-1 block w-full rounded border border-trait bg-surface px-3 py-
               [attr.aria-describedby]="eMotDePasse ? 'erreur-connexion-mot-de-passe' : null" />
             <button type="button" [attr.aria-pressed]="visible()" (click)="visible.set(!visible())"
               class="absolute inset-y-0 right-0 mt-1 flex items-center rounded px-3 text-discret hover:text-encre">
-              <span class="sr-only">{{ visible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe' }}</span>
+              <!-- Nom fixe : c'est aria-pressed qui dit l'état (un nom changeant ferait dire « Masquer…, activé »). -->
+              <span class="sr-only">Afficher le mot de passe</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 @if (visible()) {
@@ -91,6 +92,8 @@ export class Connexion {
   protected async connecter(evenement: Event) {
     evenement.preventDefault();
     this.statut.set('');
+    // Champ remis en « password » avant l'envoi : les gestionnaires de mots de passe le reconnaissent.
+    this.visible.set(false);
     await submit(this.f, () => this.envoyer());
     // Erreur de saisie ou refus du serveur : retour au premier champ à corriger (ou à l'email).
     if (this.statut() || this.f().invalid()) {

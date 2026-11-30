@@ -101,7 +101,8 @@ export class EditeurProfil {
 
   /** La photo est d'abord téléversée ; son id part ensuite avec le profil (« Enregistrer »). */
   protected async televerser(evenement: Event) {
-    const fichier = (evenement.target as HTMLInputElement).files?.[0];
+    const entree = evenement.target as HTMLInputElement;
+    const fichier = entree.files?.[0];
     if (!fichier) return;
     this.erreurPhoto.set('');
     this.envoiPhoto.set(true);
@@ -114,6 +115,8 @@ export class EditeurProfil {
       );
     } finally {
       this.envoiPhoto.set(false);
+      // Permet de choisir à nouveau le même fichier (sinon aucun événement change).
+      entree.value = '';
     }
   }
 

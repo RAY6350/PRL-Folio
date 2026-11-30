@@ -56,8 +56,10 @@ export class FichiersAdmin {
     const fichier = entree.files?.[0];
     // Le champ reste actif (et garde le focus) pendant l'envoi : un second choix pendant l'envoi est ignoré.
     if (!fichier || this.envoi()) return;
-    if (fichier.type !== 'application/pdf' || !fichier.name.toLowerCase().endsWith('.pdf')) {
+    // Extension seulement : certains systèmes ne donnent aucun type MIME.
+    if (!fichier.name.toLowerCase().endsWith('.pdf')) {
       this.annoncer('Choisissez un fichier PDF.', true);
+      entree.value = '';
       return;
     }
     this.annoncer('Envoi…');
@@ -71,6 +73,8 @@ export class FichiersAdmin {
       this.annoncer(erreurs?.fichier || erreurs?.fichierId || "Le remplacement n'a pas abouti. Réessayez.", true);
     } finally {
       this.envoi.set(false);
+      // Permet de choisir à nouveau le même fichier (sinon aucun événement change).
+      entree.value = '';
     }
   }
 }

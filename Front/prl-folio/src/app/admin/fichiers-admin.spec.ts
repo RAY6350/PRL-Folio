@@ -61,6 +61,11 @@ describe('FichiersAdmin', () => {
     expect(entree().getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('type MIME vide mais extension .pdf → accepté (le serveur vérifie les premiers octets)', () => {
+    choisir(new File(['%PDF'], 'cv.pdf'));
+    expect((http.expectOne('/api/admin/fichiers').request.body as FormData).get('usage')).toBe('cv');
+  });
+
   it('remplacer le CV : téléversement (usage=cv) puis PUT /api/admin/cv ; axe', async () => {
     const fichier = new File(['%PDF'], 'CV.PDF', { type: 'application/pdf' });
     choisir(fichier);
@@ -79,12 +84,14 @@ describe('FichiersAdmin', () => {
     expect(violations.map((v) => v.id)).toEqual([]);
   });
 
-  it('fichier refusé (413) → message de l’API ; axe avec l’erreur affichée', async () => {
+  it('fichier refusé (413) → message de l’API, champ vidé ; axe avec l’erreur affichée', async () => {
+    const vider = vi.spyOn(entree(), 'value', 'set');
     choisir(new File(['x'], 'gros.pdf', { type: 'application/pdf' }));
     http.expectOne('/api/admin/fichiers').flush({ erreurs: { fichier: 'Le fichier dépasse 5 Mo.' } }, { status: 413, statusText: 'Too Large' });
     await stable();
     http.expectNone('/api/admin/cv');
     expect(statut()).toBe('Le fichier dépasse 5 Mo.');
+    expect(vider).toHaveBeenCalledWith('');
     const { violations } = await axe.run(racine);
     expect(violations.map((v) => v.id)).toEqual([]);
   });
