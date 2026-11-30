@@ -29,4 +29,8 @@ class Profil {
 	Fichier photo;
 
 	String photoAlt;
+
+	@ManyToOne
+	@JoinColumn(name = "cv_id")
+	Fichier cv;
 }
