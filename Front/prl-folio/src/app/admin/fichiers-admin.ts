@@ -23,7 +23,7 @@ const JOURS = 30;
       }
       <div>
         <label for="fichier-cv" class="block font-medium">Remplacer le CV (PDF, 5 Mo au plus)</label>
-        <input id="fichier-cv" type="file" accept="application/pdf,.pdf" (change)="remplacer($event)" [disabled]="envoi()"
+        <input id="fichier-cv" type="file" accept="application/pdf,.pdf" (change)="remplacer($event)"
           class="mt-1 block w-full text-sm" [attr.aria-invalid]="enErreur() ? 'true' : null" aria-describedby="statut-cv" />
         <p id="statut-cv" aria-live="polite" class="mt-1 text-sm font-medium" [class.text-erreur]="enErreur()">{{ statut() }}</p>
       </div>
@@ -54,7 +54,8 @@ export class FichiersAdmin {
   protected async remplacer(evenement: Event) {
     const entree = evenement.target as HTMLInputElement;
     const fichier = entree.files?.[0];
-    if (!fichier) return;
+    // Le champ reste actif (et garde le focus) pendant l'envoi : un second choix pendant l'envoi est ignoré.
+    if (!fichier || this.envoi()) return;
     if (fichier.type !== 'application/pdf' || !fichier.name.toLowerCase().endsWith('.pdf')) {
       this.annoncer('Choisissez un fichier PDF.', true);
       return;
@@ -70,7 +71,6 @@ export class FichiersAdmin {
       this.annoncer(erreurs?.fichier || erreurs?.fichierId || "Le remplacement n'a pas abouti. Réessayez.", true);
     } finally {
       this.envoi.set(false);
-      entree.focus();
     }
   }
 }
