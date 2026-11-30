@@ -10,6 +10,7 @@ export const PARCOURS: EtapeParcours[] = [
     periode: 'Depuis juil. 2025',
     points: [
       'Exploitation et supervision du réseau d\'un fournisseur d\'accès Internet (FAI).',
+      'Réseau de production 100 % MikroTik (RouterOS v7).',
       'Configuration et maintenance des équipements MikroTik et Ubiquiti.',
       'Gestion des VLAN, de l\'adressage IP et du routage (statique, OSPF).',
       'Supervision proactive avec LibreNMS, Zabbix et Monitoror.',
@@ -45,6 +46,14 @@ export const PARCOURS: EtapeParcours[] = [
   },
   {
     categorie: 'formation',
+    titre: 'Formation MikroTik MTCNA et MTCRE (préparation)',
+    organisation: 'Alphorm',
+    lieu: 'En ligne',
+    periode: 'Nov. 2025 – janv. 2026',
+    points: [],
+  },
+  {
+    categorie: 'formation',
     titre: 'Mastère Systèmes de Télécommunications et Réseaux',
     organisation: 'Faculté des Sciences de Tunis',
     lieu: 'Tunis, Tunisie',
@@ -57,14 +66,6 @@ export const PARCOURS: EtapeParcours[] = [
     organisation: 'Faculté des Sciences de Tunis',
     lieu: 'Tunis, Tunisie',
     periode: 'Juil. 2020',
-    points: [],
-  },
-  {
-    categorie: 'certification',
-    titre: 'MikroTik MTCNA et MTCRE',
-    organisation: 'Alphorm',
-    lieu: 'En ligne',
-    periode: 'Nov. 2025 – janv. 2026',
     points: [],
   },
   {

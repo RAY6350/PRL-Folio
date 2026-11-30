@@ -33,6 +33,12 @@ describe('Données du portfolio', () => {
     });
   });
 
+  it('MTCNA et MTCRE ne sont jamais présentés comme des certifications obtenues', () => {
+    PARCOURS.filter(e => e.categorie === 'certification').forEach(e =>
+      expect(JSON.stringify(e)).not.toMatch(/MTCNA|MTCRE/),
+    );
+  });
+
   it('aucun numéro de téléphone dans les données', () => {
     const tout = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS });
     expect(tout).not.toMatch(/\+224|626\s?33/);

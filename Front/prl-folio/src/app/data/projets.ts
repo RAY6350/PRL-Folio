@@ -56,7 +56,7 @@ export const PROJETS: Projet[] = [
     type: 'production',
     resume: 'SIRH interne : personnel, contrats, présence, paie et bulletins.',
     contexte:
-      'Gestion RH est un SIRH interne développé pour LNS. Il n\'est pas publié en ligne : les captures utilisent '
+      'Gestion RH est un SIRH interne développé pour Leadernet Service (LNS). Il n\'est pas publié en ligne : les captures utilisent '
       + 'uniquement des données fictives.',
     realisations: [
       'Gestion du personnel et des contrats (CDI, CDD).',
