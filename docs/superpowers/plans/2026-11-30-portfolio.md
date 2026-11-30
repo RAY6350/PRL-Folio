@@ -214,7 +214,7 @@ it('chaque capture a un texte alternatif', ...
 ### Task 6: Médias — photo, CV, captures
 
 **Files:**
-- Create: `Front/prl-folio/public/cv-pepe-raymond-lamah.pdf` (copie de `C:\Users\PepeRaymondLamah\Downloads\Documents\CV-PEPE RAYMOND_LAMAH.pdf`)
+- Create: `Front/prl-folio/public/cv-pepe-raymond-lamah.pdf` (copie du CV de Pepe, fourni hors dépôt)
 - Create: `Front/prl-folio/public/images/pepe-raymond-lamah.webp` (photo recadrée 480×480 ; extraite du CV si Pepe n'en fournit pas d'autre)
 - Create: `Front/prl-folio/public/images/projets/aga/*.webp`, `.../ansg/*.webp`, `.../gestion-rh/*.webp`
 - Modify: `src/app/data/projets.ts` (dimensions réelles et `alt` des captures)
@@ -270,7 +270,7 @@ it('chaque fichier référencé existe dans public/', () => {
 - [ ] **Step 3:** `deploiement/docker-compose.yml` sur le modèle de `Auto-AGA/deploiement/docker-compose.yml` : un service `web`, `image: ${IMAGE}`, `restart: unless-stopped`, `mem_limit: 64m`, journaux plafonnés (`max-size: "10m"`, `max-file: "3"`), aucun `ports:`, réseau `scout` externe `name: scout-card_internal` avec alias `prl-folio-web`.
 - [ ] **Step 4:** `scout-nginx-portfolio.conf.exemple` : copie de la structure de `scout-nginx-aga-plus.conf.exemple` (bloc 80 d'abord, blocs 443 après le certificat) avec `DOMAINE_PORTFOLIO` en clair à remplacer et `set $cible http://prl-folio-web;`.
 - [ ] **Step 5:** `LISEZ-MOI-DEPLOIEMENT.md` : mêmes règles de prudence que celui d'AGA (sauvegarder `default.conf`, `nginx -t`, `nginx -s reload`, ne jamais arrêter `scout-card-*` ni `agaplus-*`, attention au `git status` de scout-card), étapes DNS → bloc 80 → certbot → blocs 443 → premier lancement, et la liste des secrets GitHub de la Task 9. Écrire l'adresse IP comme `<IP du VPS>`, jamais en clair.
-- [ ] **Step 6:** Vérifier qu'aucun secret ni IP n'est versionné : `git grep -nE "155\.133|BEGIN OPENSSH|password\s*=" -- .` → aucune sortie.
+- [ ] **Step 6:** Vérifier qu'aucun secret ni IP n'est versionné : `git grep -nE "BEGIN OPENSSH|password\s*=" -- .` → aucune sortie ; `git grep -nE "\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b" -- .` → aucune adresse IP de VPS (seuls des numéros de version ou des adresses d'exemple).
 - [ ] **Step 7: Commit** — `git add -A && git commit -m "feat: image Docker et fichiers de déploiement"`
 
 ---
