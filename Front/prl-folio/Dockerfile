@@ -1,4 +1,4 @@
-# Étape 1 : compilation du site (pages pré-rendues) avec Node.
+# Étape 1 : compilation du site (rendu serveur) avec Node.
 # Angular 22.3 demande Node ^22.22.3 : la 22.23 (même version que sur le PC de développement) convient.
 FROM node:22.23-alpine AS compilation
 WORKDIR /app
@@ -8,7 +8,15 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npx ng build
 
-# Étape 2 : un nginx minimal qui sert les fichiers produits (ni Node ni sources dans l'image finale).
-FROM nginx:1.28-alpine
-COPY nginx/site.conf /etc/nginx/conf.d/default.conf
-COPY --from=compilation /app/dist/prl-folio/browser /usr/share/nginx/html
+# Étape 2 : le serveur Node qui rend les pages. Seul dist/ est copié : le serveur produit par Angular
+# embarque ses dépendances (express compris), ni node_modules ni sources dans l'image finale.
+FROM node:22.23-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=4000
+COPY --from=compilation --chown=node:node /app/dist ./dist
+USER node
+EXPOSE 4000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q --spider http://localhost:4000/ || exit 1
+CMD ["node","dist/prl-folio/server/server.mjs"]

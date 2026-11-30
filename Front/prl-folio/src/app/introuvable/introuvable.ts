@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject } from '@angular/core';
+import { Component, DestroyRef, inject, RESPONSE_INIT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
@@ -22,5 +22,8 @@ export class Introuvable {
     const meta = inject(Meta);
     meta.updateTag({ name: 'robots', content: 'noindex' });
     inject(DestroyRef).onDestroy(() => meta.removeTag('name="robots"'));
+    // Rendu serveur : répondre 404 (adresse inconnue ou projet inexistant), comme le faisait nginx en v1.
+    const reponse = inject(RESPONSE_INIT, { optional: true });
+    if (reponse) reponse.status = 404;
   }
 }
