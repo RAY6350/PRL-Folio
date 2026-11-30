@@ -26,6 +26,13 @@ describe('Données du portfolio', () => {
     DOMAINES.flatMap(d => d.preuves).forEach(s => expect(trouverProjet(s)).toBeDefined());
   });
 
+  it('chaque étape du parcours a un lieu et une période', () => {
+    PARCOURS.forEach(e => {
+      expect(e.lieu.trim()).not.toBe('');
+      expect(e.periode.trim()).not.toBe('');
+    });
+  });
+
   it('aucun numéro de téléphone dans les données', () => {
     const tout = JSON.stringify({ PROFIL, DOMAINES, PROJETS, PARCOURS });
     expect(tout).not.toMatch(/\+224|626\s?33/);
