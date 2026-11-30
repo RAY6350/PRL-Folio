@@ -1,3 +1,8 @@
-<app-entete />
+<!-- Administration : sa propre barre (CadreAdmin), sans en-tête ni pied publics. -->
+@if (!admin()) {
+  <app-entete />
+}
 <main id="contenu" tabindex="-1" class="flex-1 outline-none"><router-outlet /></main>
-<app-pied />
+@if (!admin()) {
+  <app-pied />
+}
