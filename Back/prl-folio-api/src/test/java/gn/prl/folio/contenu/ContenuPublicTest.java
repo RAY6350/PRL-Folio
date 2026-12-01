@@ -174,6 +174,8 @@ class ContenuPublicTest {
 
 		Map<String, Object> ansg = lire("/api/public/projets/ansg");
 		assertThat((Map<String, Object>) ansg.get("architecture")).containsOnlyKeys("etapes");
+		assertThat((String) ansg.get("probleme")).contains("Canva").contains("500");
+		assertThat((List<String>) ansg.get("fonctionnalites")).element(1).asString().startsWith("Carte de membre générée");
 
 		assertThat(rh).containsKey("lien").doesNotContainKey("architecture");
 		assertThat(rh.get("lien")).isNull();
