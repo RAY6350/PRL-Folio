@@ -78,9 +78,10 @@ const LAB_AD: Projet = {
 export const PROJETS: Projet[] = [AGA, LAB_AD, ANSG, GESTION_RH];
 
 export const DOMAINES: Domaine[] = [
-  { id: 'reseau', titre: 'Réseau & Télécom', resume: 'Réseau d\'un FAI.', competences: ['MikroTik RouterOS v7'], preuves: [] },
-  { id: 'systemes', titre: 'Systèmes', resume: 'Windows Server et Ubuntu.', competences: ['Ubuntu Server'], preuves: ['aga', 'lab-active-directory'] },
-  { id: 'devops-web', titre: 'DevOps & Web', resume: 'Applications conteneurisées.', competences: ['Docker'], preuves: ['aga', 'inconnu'] },
+  { id: 'reseau', titre: 'Réseau & Télécom', resume: 'Réseau d\'un FAI.', competences: [{ texte: 'MikroTik RouterOS v7', statut: 'production' }], preuves: [] },
+  { id: 'systemes', titre: 'Systèmes', resume: 'Windows Server et Ubuntu.', competences: [{ texte: 'Ubuntu Server', statut: 'production' }, { texte: 'VMware', statut: 'lab' }], preuves: ['aga', 'lab-active-directory'] },
+  { id: 'devops-web', titre: 'DevOps & Web', resume: 'Applications conteneurisées.', competences: [{ texte: 'Docker', statut: 'production' }], preuves: ['aga', 'inconnu'] },
+  { id: 'supervision', titre: 'Supervision & Observabilité', resume: "Supervision du réseau d'un FAI.", competences: [{ texte: 'Zabbix', statut: 'production' }], preuves: ['lab-supervision-linux'] },
 ];
 
 export const PARCOURS: EtapeParcours[] = [

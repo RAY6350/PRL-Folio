@@ -49,7 +49,7 @@ class AdminDomainesTest {
 	void listeAvecLesPreuvesNonPubliees() throws Exception {
 		jdbc.update("update projet set publie = false where slug = 'aga'");
 		List<Map<String, Object>> domaines = admin.lire("/api/admin/domaines");
-		assertThat(domaines).extracting(d -> d.get("id")).containsExactly("reseau", "systemes", "devops-web");
+		assertThat(domaines).extracting(d -> d.get("id")).containsExactly("reseau", "systemes", "devops-web", "supervision");
 		assertThat(domaines.get(2)).containsOnlyKeys("id", "titre", "resume", "competences", "preuves");
 		assertThat((List<String>) domaines.get(2).get("preuves")).contains("aga");
 		assertThat(domaine("devops-web")).isEqualTo(domaines.get(2));
@@ -60,7 +60,8 @@ class AdminDomainesTest {
 		var original = domaine("devops-web");
 		var modifie = new HashMap<>(original);
 		modifie.put("titre", "DevOps");
-		modifie.put("competences", List.of("Docker", "nginx"));
+		modifie.put("competences", List.of(Map.of("texte", "Docker", "statut", "production"),
+				Map.of("texte", "Kubernetes", "statut", "apprentissage")));
 		var preuves = new ArrayList<>((List<String>) original.get("preuves"));
 		preuves.add(preuves.removeFirst());
 		modifie.put("preuves", preuves);
@@ -92,9 +93,10 @@ class AdminDomainesTest {
 	void champsInvalides400() throws Exception {
 		var d = domaine("reseau");
 		d.put("titre", "");
-		d.put("competences", List.of("Cisco", " "));
+		d.put("competences", List.of(Map.of("texte", "Cisco", "statut", "lab"), Map.of("texte", " ", "statut", "production"),
+				Map.of("texte", "VMware", "statut", "expert")));
 		Map<String, Map<String, String>> r = admin.lire(admin.envoyer("PUT", "/api/admin/domaines/reseau", d), 400);
-		assertThat(r.get("erreurs")).containsOnlyKeys("titre", "competences[1]");
+		assertThat(r.get("erreurs")).containsOnlyKeys("titre", "competences[1].texte", "competences[2].statut");
 	}
 
 	@Test

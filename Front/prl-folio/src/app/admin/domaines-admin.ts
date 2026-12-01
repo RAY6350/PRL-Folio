@@ -2,13 +2,14 @@ import { Component, ElementRef, inject, Injector, input, linkedSignal, resource,
 import { FieldTree, form, FormField, required, submit, validate } from '@angular/forms/signals';
 import { AdminApi } from '../api/admin';
 import { Domaine } from '../data/types';
+import { ChampCompetences } from './champ-competences';
 import { ChampListe } from './champ-liste';
-import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, sansElementVide, TITRE } from './formulaire';
+import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, TITRE } from './formulaire';
 
 /** Un domaine (titre, résumé, compétences, preuves) avec son propre bouton « Enregistrer ». */
 @Component({
   selector: 'app-formulaire-domaine',
-  imports: [FormField, ChampListe],
+  imports: [FormField, ChampListe, ChampCompetences],
   template: `
     @let id = domaine().id;
     <form novalidate (submit)="enregistrer($event)" class="space-y-5 rounded border border-trait bg-surface p-4 sm:p-6"
@@ -31,7 +32,7 @@ import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErre
         @if (eResume) { <p [id]="'domaine-' + id + '-erreur-resume'" class="mt-1 text-sm text-erreur">{{ eResume }}</p> }
       </div>
 
-      <app-champ-liste [id]="'domaine-' + id + '-competences'" libelle="Compétences" [valeurs]="modele().competences"
+      <app-champ-competences [id]="'domaine-' + id + '-competences'" [valeurs]="modele().competences"
         (valeursChange)="f.competences().value.set($event)" [erreur]="erreur(f.competences, true)" />
       <app-champ-liste [id]="'domaine-' + id + '-preuves'" libelle="Preuves (projets, dans l'ordre d'affichage)"
         [valeurs]="modele().preuves" (valeursChange)="f.preuves().value.set($event)" [choix]="slugs()" [erreur]="erreur(f.preuves, true)" />
@@ -55,7 +56,9 @@ export class FormulaireDomaine {
   protected readonly f = form(this.modele, (c) => {
     required(c.titre, OBLIGATOIRE);
     required(c.resume, OBLIGATOIRE);
-    validate(c.competences, sansElementVide);
+    validate(c.competences, ({ value }) =>
+      value().some((x) => !x.texte.trim()) ? { kind: 'vide', message: 'Aucune compétence ne peut être vide.' } : undefined,
+    );
   });
   protected readonly statut = signal('');
   protected readonly enregistre = ENREGISTRE;
@@ -84,7 +87,7 @@ export class FormulaireDomaine {
   }
 }
 
-/** Les 3 domaines fixes du site (ni ajout ni suppression). */
+/** Les 4 domaines fixes du site (ni ajout ni suppression). */
 @Component({
   selector: 'app-domaines-admin',
   imports: [FormulaireDomaine],

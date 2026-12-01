@@ -1,33 +1,66 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Domaine, Projet } from '../data/types';
+import { Domaine, IdDomaine, LIBELLES_STATUT, Projet, StatutCompetence } from '../data/types';
+import { Icone, NomIcone } from '../mise-en-page/icone';
+
+const ICONES: Record<IdDomaine, NomIcone> = {
+  reseau: 'reseau',
+  systemes: 'serveur',
+  'devops-web': 'branche',
+  supervision: 'activite',
+};
+
+/** Pastille de statut : la forme (pleine, creuse, pointillée) porte l'info en plus de la couleur. */
+const PASTILLES: Record<StatutCompetence, string> = {
+  production: 'bg-accent',
+  lab: 'border-2 border-accent bg-surface',
+  apprentissage: 'border-2 border-dashed border-discret bg-surface',
+};
 
 @Component({
   selector: 'app-domaines',
-  imports: [RouterLink],
+  imports: [RouterLink, Icone],
   template: `
     <section id="domaines" tabindex="-1" aria-labelledby="titre-domaines" class="border-t border-trait outline-none">
-      <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <h2 id="titre-domaines" class="text-[1.563rem] font-semibold tracking-tight">Domaines</h2>
-        <ul class="mt-6 grid gap-4 md:grid-cols-3">
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <p class="surtitre">01 — Expertise</p>
+        <h2 id="titre-domaines" class="mt-2 text-3xl font-bold sm:text-4xl">Domaines d'expertise</h2>
+
+        <!-- Légende des statuts : la même pastille est reprise devant chaque compétence. -->
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-discret" aria-label="Légende des statuts">
+          @for (s of statuts; track s) {
+            <li class="inline-flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2.5 rounded-full ' + pastilles[s]"></span>{{ libelles[s] }}</li>
+          }
+        </ul>
+
+        <ul class="mt-8 grid gap-5 md:grid-cols-2">
           @for (domaine of avecPreuves(); track domaine.id) {
-            <li class="flex flex-col rounded border border-trait bg-surface p-5">
-              <h3 class="text-lg font-semibold">{{ domaine.titre }}</h3>
-              <p class="mt-2 text-discret">{{ domaine.resume }}</p>
-              <ul class="mt-4 list-disc space-y-1 pl-5 text-sm">
-                @for (competence of domaine.competences; track competence) {
-                  <li>{{ competence }}</li>
-                }
-              </ul>
-              <ul class="mt-auto space-y-1 pt-4 text-sm">
-                @for (projet of domaine.preuves; track projet.slug) {
-                  <li>
-                    <a [routerLink]="['/projets', projet.slug]" class="text-accent underline underline-offset-4"
-                      >Voir la preuve : {{ projet.nom }}</a
-                    >
+            <li class="carte carte-interactive apparition flex flex-col p-6">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex size-11 items-center justify-center rounded-xl bg-nuit text-cyan">
+                  <app-icone [nom]="icones[domaine.id] ?? 'reseau'" [taille]="22" />
+                </span>
+                <h3 class="text-xl font-semibold">{{ domaine.titre }}</h3>
+              </div>
+              <p class="mt-4 text-discret">{{ domaine.resume }}</p>
+              <ul class="mb-6 mt-5 flex flex-wrap gap-2">
+                @for (c of domaine.competences; track c.texte) {
+                  <li class="badge">
+                    <span aria-hidden="true" [class]="'inline-block size-2 shrink-0 rounded-full ' + pastilles[c.statut]"></span>
+                    {{ c.texte }}<span class="sr-only"> ({{ libelles[c.statut].toLowerCase() }})</span>
                   </li>
                 }
               </ul>
+              @if (domaine.preuves.length) {
+                <ul class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-trait pt-4 text-sm">
+                  @for (projet of domaine.preuves; track projet.slug) {
+                    <li>
+                      <a [routerLink]="['/projets', projet.slug]" class="inline-flex items-center gap-1 font-medium text-accent hover:underline underline-offset-4"
+                        ><span class="sr-only">Voir la preuve : </span>{{ projet.nom }}<app-icone nom="fleche" [taille]="15" /></a>
+                    </li>
+                  }
+                </ul>
+              }
             </li>
           }
         </ul>
@@ -38,6 +71,11 @@ import { Domaine, Projet } from '../data/types';
 export class Domaines {
   readonly domaines = input.required<Domaine[]>();
   readonly projets = input.required<Projet[]>();
+
+  protected readonly icones = ICONES;
+  protected readonly pastilles = PASTILLES;
+  protected readonly libelles = LIBELLES_STATUT;
+  protected readonly statuts = Object.keys(LIBELLES_STATUT) as StatutCompetence[];
 
   // Preuves = slugs : on garde les projets publiés, dans l'ordre donné.
   protected readonly avecPreuves = computed(() =>

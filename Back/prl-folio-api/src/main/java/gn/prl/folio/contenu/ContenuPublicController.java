@@ -38,7 +38,8 @@ public class ContenuPublicController {
 	@GetMapping("/domaines")
 	public List<DomaineDto> domaines() {
 		return domaines.findAllByOrderByOrdre().stream()
-			.map(d -> new DomaineDto(d.id, d.titre, d.resume, List.copyOf(d.competences),
+			.map(d -> new DomaineDto(d.id, d.titre, d.resume,
+					d.competences.stream().map(c -> new DomaineDto.CompetenceDto(c.texte, c.statut)).toList(),
 					d.preuves.stream().filter(p -> p.publie).map(p -> p.slug).toList()))
 			.toList();
 	}

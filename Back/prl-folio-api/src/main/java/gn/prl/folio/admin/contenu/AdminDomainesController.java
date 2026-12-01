@@ -1,6 +1,7 @@
 package gn.prl.folio.admin.contenu;
 
 import gn.prl.folio.admin.ErreurSaisie;
+import gn.prl.folio.contenu.Competence;
 import gn.prl.folio.contenu.Domaine;
 import gn.prl.folio.contenu.DomaineRepository;
 import gn.prl.folio.contenu.Projet;
@@ -8,6 +9,7 @@ import gn.prl.folio.contenu.ProjetRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -29,8 +31,13 @@ class AdminDomainesController {
 	/** « id » est ignoré en écriture : c'est celui du chemin. Preuves : slugs de projets, publiés ou non. */
 	record DomaineAdmin(String id, @NotBlank(message = Contenu.OBLIGATOIRE) String titre,
 			@NotBlank(message = Contenu.OBLIGATOIRE) String resume,
-			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotBlank(message = Contenu.OBLIGATOIRE) String> competences,
+			@NotNull(message = Contenu.OBLIGATOIRE) List<@Valid @NotNull(message = Contenu.OBLIGATOIRE) CompetenceSaisie> competences,
 			@NotNull(message = Contenu.OBLIGATOIRE) List<String> preuves) {
+	}
+
+	record CompetenceSaisie(@NotBlank(message = Contenu.OBLIGATOIRE) String texte,
+			@NotNull(message = Contenu.OBLIGATOIRE)
+			@Pattern(regexp = Competence.STATUTS, message = "Statut attendu : production, lab ou apprentissage.") String statut) {
 	}
 
 	private final DomaineRepository domaines;
@@ -66,7 +73,7 @@ class AdminDomainesController {
 		d.titre = s.titre().strip();
 		d.resume = s.resume().strip();
 		// Nouvelles listes (pas clear/addAll) : Hibernate réécrit toutes les lignes, sans conflit d'« ordre ».
-		d.competences = new ArrayList<>(s.competences().stream().map(String::strip).toList());
+		d.competences = new ArrayList<>(s.competences().stream().map(c -> new Competence(c.texte().strip(), c.statut())).toList());
 		d.preuves = preuves;
 		return dto(d);
 	}
@@ -76,7 +83,8 @@ class AdminDomainesController {
 	}
 
 	private static DomaineAdmin dto(Domaine d) {
-		return new DomaineAdmin(d.id, d.titre, d.resume, List.copyOf(d.competences),
+		return new DomaineAdmin(d.id, d.titre, d.resume,
+				d.competences.stream().map(c -> new CompetenceSaisie(c.texte, c.statut)).toList(),
 				d.preuves.stream().map(p -> p.slug).toList());
 	}
 }

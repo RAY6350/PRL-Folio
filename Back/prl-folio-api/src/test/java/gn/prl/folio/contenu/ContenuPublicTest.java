@@ -83,9 +83,28 @@ class ContenuPublicTest {
 	void preuvesSansProjetDepublie() throws Exception {
 		jdbc.update("update projet set publie = false where slug = 'aga'");
 		List<Map<String, Object>> domaines = lire("/api/public/domaines");
-		assertThat(domaines).hasSize(3);
+		assertThat(domaines).hasSize(4);
 		assertThat(domaines).allSatisfy(d -> assertThat((List<String>) d.get("preuves")).doesNotContain("aga"));
 		assertThat((List<String>) domaines.get(2).get("preuves")).containsExactly("ansg", "gestion-rh");
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void quatreDomainesAvecLeStatutDeChaqueCompetence() throws Exception {
+		List<Map<String, Object>> domaines = lire("/api/public/domaines");
+		assertThat(domaines).extracting(d -> d.get("titre")).containsExactly("Réseaux & Télécom",
+				"Systèmes & Virtualisation", "DevOps & CI/CD", "Supervision & Observabilité");
+		var competences = domaines.stream().flatMap(d -> ((List<Map<String, String>>) d.get("competences")).stream()).toList();
+		assertThat(competences).allSatisfy(c -> {
+			assertThat(c).containsOnlyKeys("texte", "statut");
+			assertThat(c.get("statut")).isIn("production", "lab", "apprentissage");
+		});
+		assertThat(competences).filteredOn(c -> c.get("texte").startsWith("Cisco IOS")).extracting(c -> c.get("statut"))
+			.containsExactly("lab");
+		assertThat((List<String>) domaines.get(3).get("preuves")).containsExactly("lab-supervision-linux");
+		// La supervision a quitté la carte Réseau.
+		assertThat((List<Map<String, String>>) domaines.get(0).get("competences")).extracting(c -> c.get("texte"))
+			.noneMatch(t -> t.startsWith("Supervision"));
 	}
 
 	@Test

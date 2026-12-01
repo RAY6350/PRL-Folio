@@ -51,7 +51,7 @@ Sans jeton : **403** `{"erreur":"Accès refusé."}`.
 `GET /api/admin/domaines` → 200, les 3 domaines dans l'ordre du site :
 
 ```json
-[ { "id": "reseau", "titre": "…", "resume": "…", "competences": ["…"], "preuves": ["aga", "lab-mikrotik-cisco"] } ]
+[ { "id": "reseau", "titre": "…", "resume": "…", "competences": [{ "texte": "…", "statut": "production" }], "preuves": ["aga", "lab-mikrotik-cisco"] } ]
 ```
 
 `preuves` : slugs des projets, **publiés ou non** (le site public masque les non publiés).
@@ -60,6 +60,8 @@ Sans jeton : **403** `{"erreur":"Accès refusé."}`.
 `reseau`, `systemes` ou `devops-web`.
 
 `PUT /api/admin/domaines/{id}` — corps `{titre, resume, competences[], preuves[]}` (`id` du corps ignoré) → 200
+(4 domaines fixes : `reseau`, `systemes`, `devops-web`, `supervision`. Chaque compétence est `{texte, statut}`,
+`statut` ∈ `production` | `lab` | `apprentissage` ; erreurs indexées `competences[1].texte`, `competences[2].statut`.)
 avec le domaine enregistré. `preuves` dans l'ordre voulu ; slug inconnu ou en double → 400 sur `preuves`.
 
 ## Projets

@@ -1,7 +1,6 @@
 package gn.prl.folio.contenu;
 
 import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -26,9 +25,8 @@ public class Domaine {
 
 	@ElementCollection
 	@CollectionTable(name = "competence", joinColumns = @JoinColumn(name = "domaine_id"))
-	@Column(name = "texte")
 	@OrderColumn(name = "ordre")
-	public List<String> competences = new ArrayList<>();
+	public List<Competence> competences = new ArrayList<>();
 
 	@ManyToMany
 	@JoinTable(name = "preuve", joinColumns = @JoinColumn(name = "domaine_id"),

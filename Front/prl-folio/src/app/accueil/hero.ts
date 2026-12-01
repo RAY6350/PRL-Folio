@@ -1,43 +1,67 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { Profil } from '../data/types';
+import { Icone } from '../mise-en-page/icone';
 
 @Component({
   selector: 'app-hero',
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, Icone],
   template: `
-    <div class="mx-auto flex max-w-5xl flex-col-reverse gap-8 px-4 py-12 sm:flex-row sm:items-center sm:px-6 sm:py-16">
-      <div class="flex-1">
-        <h1 class="text-[1.953rem] font-semibold leading-tight tracking-tight sm:text-[2.441rem]">{{ profil().nom }}</h1>
-        <p class="mt-2 text-xl text-accent">{{ profil().titre }}</p>
-        <p class="mt-4 max-w-prose text-discret">{{ profil().accroche }}</p>
-        <ul class="mt-6 flex flex-wrap gap-3">
-          <li>
-            <a [href]="profil().cv" download class="inline-block rounded border border-accent bg-accent px-4 py-2.5 font-medium text-sur-accent"
-              >Télécharger le CV<span class="sr-only"> au format PDF</span></a
-            >
-          </li>
-          <li>
-            <a [href]="'mailto:' + profil().email" class="inline-block rounded border border-accent px-4 py-2.5 font-medium text-accent">M'écrire</a>
-          </li>
-          <li>
-            <a [href]="profil().linkedin" target="_blank" rel="me noopener" class="inline-block rounded border border-accent px-4 py-2.5 font-medium text-accent"
-              >LinkedIn<span class="sr-only"> (nouvel onglet)</span></a
-            >
-          </li>
-        </ul>
+    <div class="relative overflow-hidden">
+      <!-- Trame discrète « plan réseau » en fond, purement décorative. -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(16_29_53/0.07)_1px,transparent_0)] bg-[size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"></div>
+      <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.35fr_1fr] md:py-20 lg:gap-16">
+        <div class="order-2 md:order-1">
+          <p class="surtitre inline-flex items-center gap-1.5">
+            <app-icone nom="lieu" [taille]="15" />{{ profil().ville }}
+          </p>
+          <h1 class="mt-3 text-[2.25rem] font-bold leading-[1.1] sm:text-5xl">{{ profil().nom }}</h1>
+          <p class="mt-3 text-xl font-medium text-accent sm:text-2xl">{{ profil().titre }}</p>
+          <p class="mt-1 font-mono text-sm text-discret">Infrastructure · Automatisation · CI/CD</p>
+          <p class="mt-5 max-w-prose text-[1.05rem] text-discret">{{ profil().accroche }}</p>
+
+          <ul class="mt-7 flex flex-wrap gap-3">
+            <li>
+              <a [href]="profil().cv" download class="bouton bouton-primaire">
+                <app-icone nom="telecharger" [taille]="18" />Télécharger le CV<span class="sr-only"> au format PDF</span></a>
+            </li>
+            <li>
+              <a [href]="'mailto:' + profil().email" class="bouton bouton-secondaire"><app-icone nom="courriel" [taille]="18" />Me contacter</a>
+            </li>
+            <li>
+              <a [href]="profil().linkedin" target="_blank" rel="me noopener" class="bouton bouton-secondaire">
+                LinkedIn<app-icone nom="lienExterne" [taille]="16" /><span class="sr-only"> (nouvel onglet)</span></a>
+            </li>
+          </ul>
+
+          <h2 class="sr-only">Spécialités</h2>
+          <ul class="mt-8 flex flex-wrap gap-2">
+            @for (s of specialites; track s) {
+              <li class="badge font-mono text-[0.78rem]">{{ s }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="order-1 justify-self-center md:order-2 md:justify-self-end">
+          <div class="relative">
+            <!-- Cadre décalé : seul ornement de la photo. -->
+            <div aria-hidden="true" class="absolute -bottom-3 -right-3 h-full w-full rounded-2xl border-2 border-cyan/60"></div>
+            <img
+              [ngSrc]="profil().photo.src"
+              [width]="profil().photo.largeur"
+              [height]="profil().photo.hauteur"
+              [alt]="profil().photo.alt"
+              priority
+              class="relative size-56 rounded-2xl border border-trait bg-surface object-cover shadow-[0_20px_40px_-20px_rgb(16_29_53/0.45)] sm:size-72"
+            />
+          </div>
+        </div>
       </div>
-      <img
-        [ngSrc]="profil().photo.src"
-        [width]="profil().photo.largeur"
-        [height]="profil().photo.hauteur"
-        [alt]="profil().photo.alt"
-        priority
-        class="size-40 rounded border border-trait object-cover sm:size-48"
-      />
     </div>
   `,
 })
 export class Hero {
   readonly profil = input.required<Profil>();
+  // Domaines réellement pratiqués (voir les cartes « Domaines » pour le détail et le statut de chaque compétence).
+  protected readonly specialites = ['Linux', 'Docker', 'Réseaux', 'Virtualisation', 'CI/CD', 'Supervision'];
 }

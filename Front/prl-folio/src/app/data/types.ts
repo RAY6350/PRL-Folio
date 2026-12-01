@@ -1,7 +1,15 @@
 export interface Profil { nom: string; titre: string; accroche: string; ville: string; email: string; linkedin: string; cv: string; photo: Image; }
 export interface Image { src: string; alt: string; largeur: number; hauteur: number; }
-export type IdDomaine = 'reseau' | 'systemes' | 'devops-web';
-export interface Domaine { id: IdDomaine; titre: string; resume: string; competences: string[]; preuves: string[]; } // preuves = slugs de projets
+export type IdDomaine = 'reseau' | 'systemes' | 'devops-web' | 'supervision';
+/** Comment la compétence est pratiquée : en production, en laboratoire, ou en cours d'apprentissage. */
+export type StatutCompetence = 'production' | 'lab' | 'apprentissage';
+export const LIBELLES_STATUT: Record<StatutCompetence, string> = {
+  production: 'En production',
+  lab: 'En laboratoire',
+  apprentissage: 'En apprentissage',
+};
+export interface Competence { texte: string; statut: StatutCompetence; }
+export interface Domaine { id: IdDomaine; titre: string; resume: string; competences: Competence[]; preuves: string[]; } // preuves = slugs de projets
 export interface Projet {
   slug: string; nom: string; type: 'production' | 'lab'; resume: string;
   contexte: string; realisations: string[]; exploitation: string[]; stack: string[];
