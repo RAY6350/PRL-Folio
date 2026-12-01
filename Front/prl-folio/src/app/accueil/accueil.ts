@@ -74,7 +74,8 @@ export class Accueil {
 
   constructor() {
     const apercu = apercuDePartage();
-    effect(() => apercu(TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, this.contenu()?.profil.photo));
+    // Image de partage 1200×630 (format LinkedIn), composée à partir de la vraie photo : public/partage.jpg.
+    apercu(TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, { src: '/partage.jpg', alt: '', largeur: 1200, hauteur: 630 });
     const personne = donneesStructurees();
     effect(() => {
       const contenu = this.contenu();

@@ -75,45 +75,63 @@ const MANUEL = [
             </ul>
           </div>
 
-          <svg viewBox="0 0 520 230" role="img" aria-labelledby="schema-ce-site" aria-describedby="schema-ce-site-desc"
+          <svg viewBox="0 0 520 330" role="img" aria-labelledby="schema-ce-site" aria-describedby="schema-ce-site-desc"
             class="w-full text-[14px]" xmlns="http://www.w3.org/2000/svg">
-            <title id="schema-ce-site">En service sur le VPS : GitHub Actions publie sur GHCR ; nginx, le front, l'API et PostgreSQL.</title>
-            <desc id="schema-ce-site-desc">GitHub Actions teste le front et l'API et construit deux images, publiées sur GHCR ; le VPS les récupère par docker compose pull. Sur le VPS, nginx (TLS) transmet les pages au front Node (rendu serveur) et /api à l'API Spring Boot ; le front interroge aussi l'API, qui utilise PostgreSQL. La base est sauvegardée avant chaque mise à jour et chaque nuit.</desc>
+            <title id="schema-ce-site">Chaîne complète : de mon PC à GitHub, GitHub Actions et GHCR, puis le VPS : nginx, le front, l'API, PostgreSQL et les sauvegardes.</title>
+            <desc id="schema-ce-site-desc">Je pousse le code de mon PC vers GitHub. GitHub Actions teste le front et l'API et construit deux images, publiées sur GHCR. Le VPS les récupère par docker compose pull. Sur le VPS, nginx (TLS) transmet les pages au front Node (rendu serveur) et /api à l'API Spring Boot ; le front interroge aussi l'API, qui utilise PostgreSQL. La base est sauvegardée avant chaque mise à jour et chaque nuit, et se restaure par script.</desc>
             <defs>
               <marker id="fleche-ce-site" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
                 <path d="M0 0L10 5L0 10z" fill="#06b6d4" />
               </marker>
             </defs>
-            <rect x="2" y="2" width="516" height="226" rx="12" fill="none" stroke="rgb(255 255 255 / 0.15)" stroke-dasharray="5 4" />
-            <text x="18" y="26" fill="#94a3b8" font-size="12" font-weight="600">VPS · Docker Compose</text>
             <g fill="rgb(255 255 255 / 0.06)" stroke="rgb(255 255 255 / 0.25)" stroke-width="1.5">
-              <rect x="18" y="88" width="110" height="52" rx="8" />
-              <rect x="168" y="44" width="150" height="52" rx="8" />
-              <rect x="168" y="134" width="150" height="52" rx="8" />
-              <rect x="362" y="134" width="140" height="52" rx="8" />
-              <rect x="362" y="44" width="140" height="52" rx="8" />
+              <rect x="4" y="8" width="104" height="52" rx="8" />
+              <rect x="140" y="8" width="104" height="52" rx="8" />
+              <rect x="276" y="8" width="104" height="52" rx="8" />
+              <rect x="412" y="8" width="104" height="52" rx="8" />
+            </g>
+            <rect x="2" y="102" width="516" height="226" rx="12" fill="none" stroke="rgb(255 255 255 / 0.15)" stroke-dasharray="5 4" />
+            <text x="18" y="126" fill="#94a3b8" font-size="12" font-weight="600">VPS · Docker Compose</text>
+            <g fill="rgb(255 255 255 / 0.06)" stroke="rgb(255 255 255 / 0.25)" stroke-width="1.5">
+              <rect x="18" y="194" width="110" height="52" rx="8" />
+              <rect x="168" y="150" width="150" height="52" rx="8" />
+              <rect x="168" y="240" width="150" height="52" rx="8" />
+              <rect x="362" y="240" width="140" height="52" rx="8" />
+              <rect x="362" y="150" width="140" height="52" rx="8" />
             </g>
             <g stroke="#06b6d4" stroke-width="2" fill="none" marker-end="url(#fleche-ce-site)">
-              <path d="M128 106L166 76" />
-              <path d="M128 122L166 154" />
-              <path d="M243 96V132" />
-              <path d="M318 160H360" />
-              <path d="M432 134V98" />
+              <path d="M108 34H138" />
+              <path d="M244 34H274" />
+              <path d="M380 34H410" />
+              <path d="M464 60V100" />
+              <path d="M128 212L166 182" />
+              <path d="M128 228L166 260" />
+              <path d="M243 202V238" />
+              <path d="M318 266H360" />
+              <path d="M432 240V204" />
             </g>
             <g fill="#ffffff" text-anchor="middle" font-weight="600">
-              <text x="73" y="112">nginx</text>
-              <text x="243" y="68">Front Node</text>
-              <text x="243" y="158">API</text>
-              <text x="432" y="158">PostgreSQL</text>
-              <text x="432" y="68">Sauvegardes</text>
+              <text x="56" y="31">Mon PC</text>
+              <text x="192" y="31">GitHub</text>
+              <text x="328" y="31">Actions</text>
+              <text x="464" y="31">GHCR</text>
+              <text x="73" y="218">nginx</text>
+              <text x="243" y="174">Front Node</text>
+              <text x="243" y="264">API</text>
+              <text x="432" y="264">PostgreSQL</text>
+              <text x="432" y="174">Sauvegardes</text>
             </g>
             <g fill="#94a3b8" font-size="12" text-anchor="middle">
-              <text x="73" y="128">TLS</text>
-              <text x="243" y="84">rendu serveur</text>
-              <text x="243" y="174">Spring Boot</text>
-              <text x="432" y="174">base de données</text>
-              <text x="432" y="84">mise à jour + nuit</text>
-              <text x="260" y="214">les images arrivent de GHCR (docker compose pull)</text>
+              <text x="56" y="48">git push</text>
+              <text x="192" y="48">dépôt</text>
+              <text x="328" y="48">tests + build</text>
+              <text x="464" y="48">2 images</text>
+              <text x="73" y="234">TLS</text>
+              <text x="243" y="190">rendu serveur</text>
+              <text x="243" y="280">Spring Boot</text>
+              <text x="432" y="280">base de données</text>
+              <text x="432" y="190">+ restauration</text>
+              <text x="452" y="86" text-anchor="end">docker compose pull</text>
             </g>
           </svg>
         </div>
