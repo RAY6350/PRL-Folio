@@ -11,6 +11,9 @@ export const BOUTON_DANGER = 'rounded border border-erreur px-3 py-1.5 font-medi
 export const BOUTON_LISTE = 'rounded border border-trait px-2 py-1 text-sm aria-disabled:opacity-50';
 export const TITRE = 'text-[1.953rem] font-semibold leading-tight tracking-tight';
 export const ENREGISTRE = 'Modifications enregistrées.';
+/** Bloc « Version anglaise » des éditeurs (pages /en du site). */
+export const BLOC_ANGLAIS = 'space-y-4 rounded border border-dashed border-trait p-4';
+export const AIDE_ANGLAIS = 'Affichée sur les pages /en du site. Un champ laissé vide y affiche le texte français.';
 
 export const OBLIGATOIRE = { message: 'Champ obligatoire.' };
 /** Même motif que l'API : aucun numéro de téléphone dans le profil public. */

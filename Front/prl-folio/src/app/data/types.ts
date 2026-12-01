@@ -1,4 +1,6 @@
-export interface Profil { nom: string; titre: string; accroche: string; ville: string; email: string; linkedin: string; cv: string; photo: Image; }
+export interface Profil { nom: string; titre: string; accroche: string; ville: string; email: string; linkedin: string; cv: string;
+  /** Langue du CV servi : « fr » sur une page anglaise s'il n'y a pas encore de CV anglais. */
+  cvLangue: 'fr' | 'en'; photo: Image; }
 export interface Image { src: string; alt: string; largeur: number; hauteur: number; }
 export type IdDomaine = 'reseau' | 'systemes' | 'devops-web' | 'supervision';
 /** Comment la compétence est pratiquée : en production, en laboratoire, ou en cours d'apprentissage. */

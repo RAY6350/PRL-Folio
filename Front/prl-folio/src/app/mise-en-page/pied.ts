@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PROFIL } from '../api/contenu';
+import { textes } from '../i18n/textes';
 
 @Component({
   selector: 'app-pied',
@@ -16,9 +17,9 @@ import { PROFIL } from '../api/contenu';
           </div>
           <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
             <li><a [href]="'mailto:' + profil.email" class="text-discret hover:text-accent">{{ profil.email }}</a></li>
-            <li><a [href]="profil.linkedin" rel="me noopener" target="_blank" class="text-discret hover:text-accent">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>
-            <li><a [href]="profil.cv" download class="text-discret hover:text-accent">CV<span class="sr-only"> au format PDF</span></a></li>
-            <li><a routerLink="/admin" class="text-discret hover:text-accent">Administration</a></li>
+            <li><a [href]="profil.linkedin" rel="me noopener" target="_blank" class="text-discret hover:text-accent">LinkedIn<span class="sr-only">{{ t().nouvelOnglet }}</span></a></li>
+            <li><a [href]="profil.cv" download class="text-discret hover:text-accent">CV<span class="sr-only">{{ t().pdf }}{{ profil.cvLangue === t().lang ? '' : t().cvAutreLangue }}</span></a></li>
+            <li><a routerLink="/admin" class="text-discret hover:text-accent">{{ t().pied.administration }}</a></li>
           </ul>
         </div>
         <p class="border-t border-trait py-4 text-center text-xs text-discret">© {{ annee }} {{ profil.nom }}</p>
@@ -29,4 +30,5 @@ import { PROFIL } from '../api/contenu';
 export class Pied {
   protected readonly ressource = inject(PROFIL);
   protected readonly annee = new Date().getFullYear();
+  protected readonly t = textes();
 }

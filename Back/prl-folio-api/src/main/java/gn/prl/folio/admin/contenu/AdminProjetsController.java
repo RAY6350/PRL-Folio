@@ -185,7 +185,9 @@ class AdminProjetsController {
 		p.architecture = nettoyer(etapes);
 		p.architectureNote = etapes.isEmpty() || note.isEmpty() ? null : note;
 		p.captures = captures;
-		p.en = s.en() == null ? null : s.en().normaliser();
+		if (s.en() != null) {
+			p.en = s.en().normaliser();
+		}
 	}
 
 	private static List<String> nettoyer(List<String> textes) {

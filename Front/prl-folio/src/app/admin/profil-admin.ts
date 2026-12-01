@@ -2,9 +2,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, Injector, resource, signal } from '@angular/core';
 import { email, FieldTree, form, FormField, pattern, required, submit, validate } from '@angular/forms/signals';
 import { AdminApi, ProfilAdmin } from '../api/admin';
-import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, pasDeTelephone, TITRE } from './formulaire';
+import { AIDE_ANGLAIS, BLOC_ANGLAIS, BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, pasDeTelephone, TITRE } from './formulaire';
 
 const TEXTES = ['nom', 'titre', 'accroche', 'ville', 'email', 'linkedin'] as const;
+const TEXTES_EN = ['titre', 'accroche', 'ville'] as const;
+
+/** Formulaire : textes anglais toujours présents ('' = non traduit). photoAlt n'est pas modifiable ici : renvoyé tel quel. */
+interface ModeleProfil extends Omit<ProfilAdmin, 'en'> {
+  en: { titre: string; accroche: string; ville: string; photoAlt: string };
+}
+const versModele = (p: ProfilAdmin): ModeleProfil => ({
+  ...p,
+  en: { titre: p.en?.titre ?? '', accroche: p.en?.accroche ?? '', ville: p.en?.ville ?? '', photoAlt: p.en?.photoAlt ?? '' },
+});
 const LIBELLES: Record<(typeof TEXTES)[number], string> = {
   nom: 'Nom',
   titre: 'Titre',
@@ -35,6 +45,25 @@ const LIBELLES: Record<(typeof TEXTES)[number], string> = {
             @if (e) { <p [id]="'erreur-profil-' + cle" class="mt-1 text-sm text-erreur">{{ e }}</p> }
           </div>
         }
+
+        <fieldset [class]="blocAnglais">
+          <legend class="px-1 font-medium">Version anglaise (facultatif)</legend>
+          <p class="text-sm text-discret">{{ aideAnglais }}</p>
+          @for (cle of textesEn; track cle) {
+            @let e = erreur(f.en[cle]);
+            <div>
+              <label [for]="'profil-en-' + cle" class="block font-medium">{{ libelles[cle] }} (anglais)</label>
+              @if (cle === 'accroche') {
+                <textarea [id]="'profil-en-' + cle" rows="3" lang="en" [formField]="f.en.accroche" [class]="champ"
+                  [attr.aria-invalid]="e ? 'true' : null" [attr.aria-describedby]="e ? 'erreur-profil-en-' + cle : null"></textarea>
+              } @else {
+                <input [id]="'profil-en-' + cle" type="text" lang="en" [formField]="f.en[cle]" [class]="champ"
+                  [attr.aria-invalid]="e ? 'true' : null" [attr.aria-describedby]="e ? 'erreur-profil-en-' + cle : null" />
+              }
+              @if (e) { <p [id]="'erreur-profil-en-' + cle" class="mt-1 text-sm text-erreur">{{ e }}</p> }
+            </div>
+          }
+        </fieldset>
 
         @let ePhoto = erreurPhoto() || erreur(f.photoId);
         <div>
@@ -70,11 +99,11 @@ export class EditeurProfil {
   private readonly api = inject(AdminApi);
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  protected readonly modele = signal<ProfilAdmin>({ nom: '', titre: '', accroche: '', ville: '', email: '', linkedin: '', photoId: '' });
+  protected readonly modele = signal<ModeleProfil>(versModele({ nom: '', titre: '', accroche: '', ville: '', email: '', linkedin: '', photoId: '', en: null }));
   /** Le profil chargé remplit le formulaire (valeur : true une fois prêt). */
   protected readonly charge = resource({
     loader: async () => {
-      this.modele.set(await this.api.profil());
+      this.modele.set(versModele(await this.api.profil()));
       return true;
     },
   });
@@ -83,11 +112,15 @@ export class EditeurProfil {
       required(c[cle], OBLIGATOIRE);
       validate(c[cle], pasDeTelephone);
     }
+    for (const cle of TEXTES_EN) validate(c.en[cle], pasDeTelephone);
     email(c.email, { message: 'Adresse email invalide.' });
     pattern(c.linkedin, /^https:\/\/\S+$/, { message: 'Adresse https:// attendue.' });
     required(c.photoId, { message: 'Choisissez une photo.' });
   });
   protected readonly textes = TEXTES;
+  protected readonly textesEn = TEXTES_EN;
+  protected readonly blocAnglais = BLOC_ANGLAIS;
+  protected readonly aideAnglais = AIDE_ANGLAIS;
   protected readonly libelles = LIBELLES;
   protected readonly statut = signal('');
   protected readonly erreurPhoto = signal('');
@@ -141,7 +174,7 @@ export class EditeurProfil {
     this.statut.set('');
     await submit(this.f, async () => {
       try {
-        this.modele.set(await this.api.enregistrerProfil(this.modele()));
+        this.modele.set(versModele(await this.api.enregistrerProfil(this.modele())));
         this.statut.set(ENREGISTRE);
         return undefined;
       } catch (e) {

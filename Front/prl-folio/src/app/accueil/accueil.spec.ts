@@ -5,7 +5,11 @@ import { TestBed } from '@angular/core/testing';
 import { Meta } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { API, ErreurApi, ID_PHOTO, PROFIL, PROJETS, servir } from '../api/fixtures.spec-utils';
-import { Accueil, DESCRIPTION_ACCUEIL } from './accueil';
+import { Accueil } from './accueil';
+
+const DESCRIPTION_ACCUEIL =
+  'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
+  + 'Linux, Windows Server, Docker et sites en production.';
 
 function configurer(reponse: ResponseInit | null = null) {
   TestBed.configureTestingModule({

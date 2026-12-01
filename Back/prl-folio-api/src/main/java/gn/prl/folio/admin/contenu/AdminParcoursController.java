@@ -90,7 +90,9 @@ class AdminParcoursController {
 		e.lieu = s.lieu().strip();
 		e.periode = s.periode().strip();
 		e.points = new ArrayList<>(s.points().stream().map(String::strip).toList());
-		e.en = s.en() == null ? null : s.en().normaliser();
+		if (s.en() != null) {
+			e.en = s.en().normaliser();
+		}
 	}
 
 	private EtapeParcours trouver(Long id) {

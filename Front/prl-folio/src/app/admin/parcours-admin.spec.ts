@@ -6,8 +6,8 @@ import { EtapeAdmin } from '../api/admin';
 import { ParcoursAdmin } from './parcours-admin';
 
 const ETAPES: EtapeAdmin[] = [
-  { id: 1, ordre: 1, categorie: 'experience', titre: 'Administrateur réseau', organisation: 'Opérateur', lieu: 'Conakry', periode: '2023 — aujourd’hui', points: ['Supervision'] },
-  { id: 2, ordre: 1, categorie: 'formation', titre: 'Licence', organisation: 'Université', lieu: 'Conakry', periode: '2019 — 2022', points: [] },
+  { id: 1, ordre: 1, categorie: 'experience', titre: 'Administrateur réseau', organisation: 'Opérateur', lieu: 'Conakry', periode: '2023 — aujourd’hui', points: ['Supervision'], en: null },
+  { id: 2, ordre: 1, categorie: 'formation', titre: 'Licence', organisation: 'Université', lieu: 'Conakry', periode: '2019 — 2022', points: [], en: null },
 ];
 
 describe('ParcoursAdmin', () => {
@@ -65,8 +65,9 @@ describe('ParcoursAdmin', () => {
     bouton('Ajouter à Points').click();
     await enregistrer();
     const requete = http.expectOne({ method: 'POST', url: '/api/admin/parcours' });
-    expect(requete.request.body).toEqual({
+    expect(JSON.parse(JSON.stringify(requete.request.body))).toEqual({
       categorie: 'formation-complementaire', titre: 'CCNA', organisation: 'Cisco', lieu: 'En ligne', periode: '2024', points: ['Routage'],
+      en: { titre: '', organisation: '', lieu: '', periode: '', points: [] },
     });
     requete.flush({ ...requete.request.body, id: 3, ordre: 1 }, { status: 201, statusText: 'Created' });
     await stable();

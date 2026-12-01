@@ -3,9 +3,11 @@ import { Component, effect, ElementRef, inject, Injector, input, signal, untrack
 import { applyEach, FieldTree, form, FormField, pattern, required, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AdminApi, CaptureAdmin, ProjetAdmin, ProjetSaisi } from '../api/admin';
-import { StatutProjet } from '../data/types';
+import { Extrait, StatutProjet } from '../data/types';
 import { ChampListe } from './champ-liste';
 import {
+  AIDE_ANGLAIS,
+  BLOC_ANGLAIS,
   BOUTON,
   BOUTON_DANGER,
   BOUTON_LISTE,
@@ -21,27 +23,49 @@ import {
 } from './formulaire';
 
 /** Modèle du formulaire : mêmes clés que l'API (les erreurs « architecture.etapes[0] » trouvent leur champ). */
-interface ModeleProjet extends Omit<ProjetSaisi, 'statut' | 'probleme' | 'lien' | 'architecture' | 'captures'> {
+interface ModeleProjet extends Omit<ProjetSaisi, 'statut' | 'probleme' | 'lien' | 'architecture' | 'captures' | 'extraits' | 'en'> {
   statut: StatutProjet | '';
   probleme: string;
   lien: string;
   architecture: { etapes: string[]; note: string };
-  captures: CaptureAdmin[];
+  // Texte anglais rangé avec son élément : il le suit quand on déplace ou retire l'élément ('' = non traduit).
+  captures: (CaptureAdmin & { altEn: string })[];
+  extraits: (Extrait & { titreEn: string })[];
+  en: {
+    nom: string; resume: string; probleme: string; contexte: string; architectureNote: string;
+    fonctionnalites: string[]; realisations: string[]; exploitation: string[]; architecture: string[];
+  };
 }
+
+const EN_VIDE: ModeleProjet['en'] = {
+  nom: '', resume: '', probleme: '', contexte: '', architectureNote: '',
+  fonctionnalites: [], realisations: [], exploitation: [], architecture: [],
+};
 
 const VIDE: ModeleProjet = {
   slug: '', nom: '', type: 'production', statut: '', resume: '', probleme: '', contexte: '', fonctionnalites: [],
   realisations: [], exploitation: [], stack: [], extraits: [],
-  lien: '', architecture: { etapes: [], note: '' }, publie: false, captures: [],
+  lien: '', architecture: { etapes: [], note: '' }, publie: false, captures: [], en: EN_VIDE,
 };
 
-function versModele({ id: _id, ordre: _ordre, statut, probleme, lien, architecture, ...reste }: ProjetAdmin): ModeleProjet {
-  return { ...reste, statut: statut ?? '', probleme: probleme ?? '', lien: lien ?? '', architecture: { etapes: architecture?.etapes ?? [], note: architecture?.note ?? '' } };
-}
-
-function versSaisie({ statut, probleme, lien, architecture: { etapes, note }, captures, ...reste }: ModeleProjet): ProjetSaisi {
+function versModele({ id: _id, ordre: _ordre, statut, probleme, lien, architecture, captures, extraits, en, ...reste }: ProjetAdmin): ModeleProjet {
   return {
     ...reste,
+    captures: captures.map((c, i) => ({ ...c, altEn: en?.captures[i] ?? '' })),
+    extraits: extraits.map((e, i) => ({ ...e, titreEn: en?.extraits[i] ?? '' })),
+    en: {
+      nom: en?.nom ?? '', resume: en?.resume ?? '', probleme: en?.probleme ?? '', contexte: en?.contexte ?? '',
+      architectureNote: en?.architectureNote ?? '', fonctionnalites: en?.fonctionnalites ?? [],
+      realisations: en?.realisations ?? [], exploitation: en?.exploitation ?? [], architecture: en?.architecture ?? [],
+    },
+    statut: statut ?? '', probleme: probleme ?? '', lien: lien ?? '', architecture: { etapes: architecture?.etapes ?? [], note: architecture?.note ?? '' } };
+}
+
+function versSaisie({ statut, probleme, lien, architecture: { etapes, note }, captures, extraits, en, ...reste }: ModeleProjet): ProjetSaisi {
+  return {
+    ...reste,
+    extraits: extraits.map(({ titre, code }) => ({ titre, code })),
+    en: { ...en, captures: captures.map((c) => c.altEn), extraits: extraits.map((e) => e.titreEn) },
     statut: statut || null,
     probleme: probleme.trim() || null,
     lien: lien.trim() || null,
@@ -50,6 +74,21 @@ function versSaisie({ statut, probleme, lien, architecture: { etapes, note }, ca
     captures: captures.map(({ fichierId, alt }, ordre) => ({ fichierId, alt, ordre })),
   };
 }
+
+const TEXTES_EN = [
+  { cle: 'nom', libelle: 'Nom', long: false },
+  { cle: 'resume', libelle: 'Résumé', long: true },
+  { cle: 'probleme', libelle: 'Problème traité', long: true },
+  { cle: 'contexte', libelle: 'Contexte', long: true },
+  { cle: 'architectureNote', libelle: 'Note du schéma', long: false },
+] as const;
+
+const LISTES_EN = [
+  { cle: 'fonctionnalites', libelle: 'Fonctionnalités principales' },
+  { cle: 'realisations', libelle: 'Réalisations' },
+  { cle: 'exploitation', libelle: 'Déploiement et exploitation' },
+  { cle: 'architecture', libelle: 'Schéma de déploiement : étapes' },
+] as const;
 
 const LISTES = [
   { cle: 'fonctionnalites', libelle: 'Fonctionnalités principales' },
@@ -173,6 +212,10 @@ const LISTES = [
                       [attr.aria-invalid]="eCode ? 'true' : null" [attr.aria-describedby]="eCode ? 'erreur-extrait-code-' + i : null"></textarea>
                     @if (eCode) { <p [id]="'erreur-extrait-code-' + i" class="mt-1 text-sm text-erreur">{{ eCode }}</p> }
                   </div>
+                  <div>
+                    <label [for]="'extrait-titre-en-' + i" class="block">Titre anglais de l'extrait {{ i + 1 }} (facultatif)</label>
+                    <input [id]="'extrait-titre-en-' + i" type="text" lang="en" [formField]="f.extraits[i].titreEn" [class]="champ" />
+                  </div>
                   <button type="button" [class]="boutonListe" [attr.aria-label]="'Retirer l’extrait ' + (i + 1)" (click)="retirerExtrait(i)">Retirer</button>
                 </li>
               } @empty {
@@ -180,6 +223,26 @@ const LISTES = [
               }
             </ol>
             <button type="button" [class]="boutonListe + ' mt-3'" (click)="ajouterExtrait()">Ajouter un extrait</button>
+          </fieldset>
+
+          <fieldset [class]="blocAnglais">
+            <legend class="px-1 font-medium">Version anglaise (facultatif)</legend>
+            <p class="text-sm text-discret">{{ aideAnglais }} Une liste anglaise remplace toute la liste française ;
+              captures et extraits se traduisent à côté de chacun.</p>
+            @for (texte of textesEn; track texte.cle) {
+              <div>
+                <label [for]="'projet-en-' + texte.cle" class="block font-medium">{{ texte.libelle }} (anglais)</label>
+                @if (texte.long) {
+                  <textarea [id]="'projet-en-' + texte.cle" rows="3" lang="en" [formField]="f.en[texte.cle]" [class]="champ"></textarea>
+                } @else {
+                  <input [id]="'projet-en-' + texte.cle" type="text" lang="en" [formField]="f.en[texte.cle]" [class]="champ" />
+                }
+              </div>
+            }
+            @for (liste of listesEn; track liste.cle) {
+              <app-champ-liste [id]="'projet-en-' + liste.cle" [libelle]="liste.libelle + ' (anglais)'" [valeurs]="modele().en[liste.cle]"
+                (valeursChange)="f.en[liste.cle]().value.set($event)" />
+            }
           </fieldset>
 
           @let eCaptures = erreurCapture() || erreur(f.captures);
@@ -196,6 +259,8 @@ const LISTES = [
                     <input [id]="'capture-alt-' + i" type="text" [formField]="f.captures[i].alt" [class]="champ"
                       [attr.aria-invalid]="eAlt ? 'true' : null" [attr.aria-describedby]="eAlt ? 'erreur-capture-alt-' + i : null" />
                     @if (eAlt) { <p [id]="'erreur-capture-alt-' + i" class="mt-1 text-sm text-erreur">{{ eAlt }}</p> }
+                    <label [for]="'capture-alt-en-' + i" class="mt-2 block">Texte alternatif anglais de la capture {{ i + 1 }} (facultatif)</label>
+                    <input [id]="'capture-alt-en-' + i" type="text" lang="en" [formField]="f.captures[i].altEn" [class]="champ" />
                     <span class="mt-2 flex flex-wrap gap-2">
                       <button type="button" [class]="boutonListe" data-action="monter" [attr.aria-disabled]="premier ? 'true' : null"
                         [attr.aria-label]="'Monter la capture ' + (i + 1)" (click)="bougerCapture(i, -1)">Monter</button>
@@ -270,6 +335,10 @@ export class EditeurProjet {
   protected readonly erreurCapture = signal('');
   protected readonly envoiCapture = signal(false);
   protected readonly listes = LISTES;
+  protected readonly textesEn = TEXTES_EN;
+  protected readonly listesEn = LISTES_EN;
+  protected readonly blocAnglais = BLOC_ANGLAIS;
+  protected readonly aideAnglais = AIDE_ANGLAIS;
   protected readonly enregistre = ENREGISTRE;
   protected readonly titre = TITRE;
   protected readonly champ = CHAMP;
@@ -323,7 +392,7 @@ export class EditeurProjet {
     try {
       const { id, src, largeur, hauteur } = await this.api.televerser(fichier, 'image');
       const captures = this.modele().captures;
-      this.f.captures().value.set([...captures, { fichierId: id, alt: '', ordre: captures.length, src: src ?? '', largeur: largeur ?? 0, hauteur: hauteur ?? 0 }]);
+      this.f.captures().value.set([...captures, { fichierId: id, alt: '', altEn: '', ordre: captures.length, src: src ?? '', largeur: largeur ?? 0, hauteur: hauteur ?? 0 }]);
       // Le texte alternatif est obligatoire : on y va directement.
       focaliserApresRendu(this.injector, () => this.hote.nativeElement, `#capture-alt-${captures.length}`);
     } catch (e) {
@@ -337,7 +406,7 @@ export class EditeurProjet {
 
   protected ajouterExtrait() {
     const n = this.modele().extraits.length;
-    this.f.extraits().value.update((extraits) => [...extraits, { titre: '', code: '' }]);
+    this.f.extraits().value.update((extraits) => [...extraits, { titre: '', code: '', titreEn: '' }]);
     focaliserApresRendu(this.injector, () => this.hote.nativeElement, `#extrait-titre-${n}`);
   }
 

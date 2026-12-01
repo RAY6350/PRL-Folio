@@ -77,6 +77,11 @@ describe('EditeurProjet', () => {
       realisations: ['API Spring Boot', 'Front Angular'], exploitation: ['Docker Compose'], stack: ['Docker', 'Angular'],
       lien: null, architecture: { etapes: ['nginx', 'Visiteur'], note: 'Un seul VPS.' },
       captures: [{ fichierId: 'cap-1', alt: 'Accueil AGA', ordre: 0 }],
+      // Pas de traduction : textes anglais vides, un par capture (liste alignée).
+      en: {
+        nom: '', resume: '', probleme: '', contexte: '', architectureNote: '',
+        fonctionnalites: [], realisations: [], exploitation: [], architecture: [], captures: [''], extraits: [],
+      },
     });
     requete.flush({ ...PROJETS_ADMIN[0], lien: null });
     await stable();

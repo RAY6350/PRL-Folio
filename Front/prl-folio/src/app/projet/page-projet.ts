@@ -3,6 +3,7 @@ import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { projetResource } from '../api/contenu';
+import { textes } from '../i18n/textes';
 import { Indisponible } from '../erreur/indisponible';
 import { Introuvable } from '../introuvable/introuvable';
 import { apercuDePartage } from '../mise-en-page/apercu';
@@ -14,49 +15,49 @@ import { SchemaDeploiement } from './schema-deploiement';
   template: `
     @if (projet(); as projet) {
       <article class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-        <nav aria-label="Fil d'Ariane" class="text-sm text-discret">
+        <nav [attr.aria-label]="t().projet.filAriane" class="text-sm text-discret">
           <ol class="flex flex-wrap gap-x-2">
-            <li><a routerLink="/" class="underline underline-offset-4 hover:text-accent">Accueil</a> <span aria-hidden="true">/</span></li>
+            <li><a [routerLink]="t().chemins.accueil" class="underline underline-offset-4 hover:text-accent">{{ t().projet.accueil }}</a> <span aria-hidden="true">/</span></li>
             <li>
-              <a routerLink="/" fragment="projets" class="underline underline-offset-4 hover:text-accent">Projets</a>
+              <a [routerLink]="t().chemins.accueil" fragment="projets" class="underline underline-offset-4 hover:text-accent">{{ t().projets.titre }}</a>
               <span aria-hidden="true">/</span>
             </li>
             <li aria-current="page" class="text-encre">{{ projet.nom }}</li>
           </ol>
         </nav>
 
-        <p class="surtitre mt-10">{{ projet.type === 'lab' ? 'Laboratoire technique' : 'Projet professionnel' }}</p>
+        <p class="surtitre mt-10">{{ projet.type === 'lab' ? t().projet.labo : t().projet.professionnel }}</p>
         <h1 class="mt-2 text-4xl font-bold leading-tight sm:text-5xl">{{ projet.nom }}</h1>
         <p class="mt-4 max-w-prose text-lg text-discret">
-          @if (projet.type === 'lab') { <span class="font-semibold text-encre">Objectif : </span> }{{ projet.resume }}
+          @if (projet.type === 'lab') { <span class="font-semibold text-encre">{{ t().projet.objectif }}</span> }{{ projet.resume }}
         </p>
         @if (projet.lien; as lien) {
           <p class="mt-6">
             <a [href]="lien" target="_blank" rel="noopener" class="bouton bouton-primaire"
-              >Voir le site<span class="sr-only"> {{ projet.nom }} (nouvel onglet)</span></a
+              >{{ t().projets.voirSite }}<span class="sr-only"> {{ projet.nom }}{{ t().nouvelOnglet }}</span></a
             >
           </p>
         } @else if (projet.type === 'production') {
           <p class="mt-6 max-w-prose text-sm text-discret">
-            {{ projet.captures.length ? 'Application interne, non publiée : captures réalisées avec des données fictives.' : 'Application interne, non publiée.' }}
+            {{ projet.captures.length ? t().projet.interneCaptures : t().projet.interne }}
           </p>
         }
 
         <section aria-labelledby="titre-contexte" class="mt-10">
-          <h2 id="titre-contexte" class="text-2xl font-semibold">@if (projet.type === 'lab') { Environnement } @else { Contexte }</h2>
+          <h2 id="titre-contexte" class="text-2xl font-semibold">{{ projet.type === 'lab' ? t().projet.environnement : t().projet.contexte }}</h2>
           <p class="mt-4 max-w-prose">{{ projet.contexte }}</p>
         </section>
 
         @if (projet.probleme; as probleme) {
           <section aria-labelledby="titre-probleme" class="mt-10">
-            <h2 id="titre-probleme" class="text-2xl font-semibold">Problème traité</h2>
+            <h2 id="titre-probleme" class="text-2xl font-semibold">{{ t().projet.probleme }}</h2>
             <p class="mt-4 max-w-prose">{{ probleme }}</p>
           </section>
         }
 
         @if (projet.fonctionnalites.length) {
           <section aria-labelledby="titre-fonctionnalites" class="mt-10">
-            <h2 id="titre-fonctionnalites" class="text-2xl font-semibold">Fonctionnalités principales</h2>
+            <h2 id="titre-fonctionnalites" class="text-2xl font-semibold">{{ t().projet.fonctionnalites }}</h2>
             <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
               @for (point of projet.fonctionnalites; track point) {
                 <li>{{ point }}</li>
@@ -66,7 +67,7 @@ import { SchemaDeploiement } from './schema-deploiement';
         }
 
         <section aria-labelledby="titre-realisations" class="mt-10">
-          <h2 id="titre-realisations" class="text-2xl font-semibold">@if (projet.type === 'lab') { Mis en place } @else { Ce que j'ai fait }</h2>
+          <h2 id="titre-realisations" class="text-2xl font-semibold">{{ projet.type === 'lab' ? t().projet.labRealisations : t().projet.realisations }}</h2>
           <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
             @for (point of projet.realisations; track point) {
               <li>{{ point }}</li>
@@ -76,7 +77,7 @@ import { SchemaDeploiement } from './schema-deploiement';
 
         @if (projet.extraits.length) {
           <section aria-labelledby="titre-extraits" class="mt-10">
-            <h2 id="titre-extraits" class="text-2xl font-semibold">Extraits de configuration</h2>
+            <h2 id="titre-extraits" class="text-2xl font-semibold">{{ t().projet.extraits }}</h2>
             @for (extrait of projet.extraits; track $index) {
               <figure class="mt-4">
                 <figcaption class="font-medium">{{ extrait.titre }}</figcaption>
@@ -89,7 +90,7 @@ import { SchemaDeploiement } from './schema-deploiement';
 
         @if (projet.exploitation.length) {
           <section aria-labelledby="titre-exploitation" class="mt-10">
-            <h2 id="titre-exploitation" class="text-2xl font-semibold">Déploiement et exploitation</h2>
+            <h2 id="titre-exploitation" class="text-2xl font-semibold">{{ t().projet.exploitation }}</h2>
             <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
               @for (point of projet.exploitation; track point) {
                 <li>{{ point }}</li>
@@ -100,13 +101,13 @@ import { SchemaDeploiement } from './schema-deploiement';
 
         @if (projet.architecture; as architecture) {
           <section aria-labelledby="titre-architecture" class="mt-10">
-            <h2 id="titre-architecture" class="text-2xl font-semibold">Architecture de déploiement</h2>
+            <h2 id="titre-architecture" class="text-2xl font-semibold">{{ t().projet.architecture }}</h2>
             <app-schema-deploiement [etapes]="architecture.etapes" [note]="architecture.note" />
           </section>
         }
 
         <section aria-labelledby="titre-stack" class="mt-10">
-          <h2 id="titre-stack" class="text-2xl font-semibold">Technologies</h2>
+          <h2 id="titre-stack" class="text-2xl font-semibold">{{ t().projets.technologies }}</h2>
           <ul class="mt-4 flex flex-wrap gap-1.5 text-sm">
             @for (techno of projet.stack; track techno) {
               <li class="rounded border border-trait px-2 py-0.5">{{ techno }}</li>
@@ -116,7 +117,7 @@ import { SchemaDeploiement } from './schema-deploiement';
 
         @if (projet.captures.length) {
           <section aria-labelledby="titre-captures" class="mt-10">
-            <h2 id="titre-captures" class="text-2xl font-semibold">Captures d'écran</h2>
+            <h2 id="titre-captures" class="text-2xl font-semibold">{{ t().projet.captures }}</h2>
             <ul class="mt-4 grid gap-4">
               @for (capture of projet.captures; track capture.src) {
                 <li>
@@ -144,6 +145,7 @@ import { SchemaDeploiement } from './schema-deploiement';
 export class PageProjet {
   readonly slug = input.required<string>();
   protected readonly ressource = projetResource(this.slug);
+  protected readonly t = textes();
   // Rien pendant le chargement ; en erreur, le gabarit choisit Introuvable (404) ou Indisponible (503).
   protected readonly projet = computed(() => (this.ressource.hasValue() ? this.ressource.value() : undefined));
 

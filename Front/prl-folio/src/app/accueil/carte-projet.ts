@@ -3,12 +3,13 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Projet } from '../data/types';
 import { Icone } from '../mise-en-page/icone';
+import { textes } from '../i18n/textes';
 
-const STATUTS = {
-  'en-ligne': { libelle: 'En production', pastille: 'bg-succes' },
-  'en-developpement': { libelle: 'En développement', pastille: 'bg-amber-500' },
-  interne: { libelle: 'Projet interne', pastille: 'bg-discret' },
-  lab: { libelle: 'Laboratoire', pastille: 'border-2 border-accent bg-surface' },
+const PASTILLES = {
+  'en-ligne': 'bg-succes',
+  'en-developpement': 'bg-amber-500',
+  interne: 'bg-discret',
+  lab: 'border-2 border-accent bg-surface',
 };
 
 /**
@@ -41,23 +42,23 @@ const STATUTS = {
 
       <div class="flex flex-1 flex-col p-5">
         <h4 class="text-lg font-semibold">
-          <a [routerLink]="['/projets', p.slug]" class="underline-offset-4 hover:text-accent hover:underline">{{ p.nom }}</a>
+          <a [routerLink]="[t().chemins.projets, p.slug]" class="underline-offset-4 hover:text-accent hover:underline">{{ p.nom }}</a>
         </h4>
         <p class="mt-2 text-discret">{{ p.resume }}</p>
         @if (p.realisations[0]; as contribution) {
-          <p class="mt-3 text-sm"><span class="font-semibold">{{ estLab() ? 'Mis en place' : 'Ma contribution' }} :</span> {{ contribution }}</p>
+          <p class="mt-3 text-sm"><span class="font-semibold">{{ estLab() ? t().projets.misEnPlace : t().projets.contribution }}{{ t().lang === 'fr' ? ' :' : ':' }}</span> {{ contribution }}</p>
         }
-        <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+        <ul class="mt-4 flex flex-wrap gap-1.5" [attr.aria-label]="t().projets.technologies">
           @for (techno of p.stack; track techno) {
             <li class="badge font-mono text-[0.72rem]">{{ techno }}</li>
           }
         </ul>
         <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 text-sm font-medium">
-          <a [routerLink]="['/projets', p.slug]" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
-            >Détails<span class="sr-only"> : {{ p.nom }}</span><app-icone nom="fleche" [taille]="15" /></a>
+          <a [routerLink]="[t().chemins.projets, p.slug]" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
+            >{{ t().projets.details }}<span class="sr-only">{{ t().lang === 'fr' ? ' :' : ':' }} {{ p.nom }}</span><app-icone nom="fleche" [taille]="15" /></a>
           @if (p.lien; as lien) {
             <a [href]="lien" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
-              >Voir le site<span class="sr-only"> {{ p.nom }} (nouvel onglet)</span><app-icone nom="lienExterne" [taille]="14" /></a>
+              >{{ t().projets.voirSite }}<span class="sr-only"> {{ p.nom }}{{ t().nouvelOnglet }}</span><app-icone nom="lienExterne" [taille]="14" /></a>
           }
         </div>
       </div>
@@ -72,6 +73,7 @@ export class CarteProjet {
   private readonly code = computed(() =>
     this.estLab() ? 'lab' : (this.projet().statut ?? (this.projet().lien ? 'en-ligne' : 'interne')),
   );
-  protected readonly statut = computed(() => STATUTS[this.code()].libelle);
-  protected readonly pastille = computed(() => STATUTS[this.code()].pastille);
+  protected readonly t = textes();
+  protected readonly statut = computed(() => this.t().projets.statuts[this.code()]);
+  protected readonly pastille = computed(() => PASTILLES[this.code()]);
 }

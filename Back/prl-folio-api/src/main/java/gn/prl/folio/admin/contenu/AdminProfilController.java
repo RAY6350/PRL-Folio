@@ -85,7 +85,9 @@ class AdminProfilController {
 		p.email = s.email().strip();
 		p.linkedin = s.linkedin().strip();
 		p.photo = photo;
-		p.en = en;
+		if (s.en() != null) {
+			p.en = en;
+		}
 		if (ancienne != null && !ancienne.getId().equals(photo.getId())) {
 			stockage.supprimerOrphelins(List.of(ancienne.getId()));
 		}

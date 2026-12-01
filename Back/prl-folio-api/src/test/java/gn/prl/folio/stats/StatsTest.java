@@ -71,13 +71,18 @@ class StatsTest {
 		assertThat(vue("/projets/aga")).isEqualTo(204);
 		assertThat(total("/")).isEqualTo(2);
 		assertThat(total("/projets/aga")).isEqualTo(1);
+		// Pages anglaises, comptées à part.
+		assertThat(vue("/en")).isEqualTo(204);
+		assertThat(vue("/en/projects/aga")).isEqualTo(204);
+		assertThat(total("/en")).isEqualTo(1);
+		assertThat(total("/en/projects/aga")).isEqualTo(1);
 	}
 
 	@Test
 	void cheminInconnuOuDepublieIgnore() throws Exception {
 		jdbc.update("update projet set publie = false where slug = 'ansg'");
 		for (var chemin : new String[] { "/admin", "/projets/inconnu", "/xyz", "/projets/ansg", "/projets/aga/",
-				"/projets/", "/" + "a".repeat(250) }) {
+				"/projets/", "/en/projets/aga", "/en/projects/ansg", "/en/", "/" + "a".repeat(250) }) {
 			assertThat(vue(chemin)).isEqualTo(204);
 		}
 		assertThat(jdbc.queryForObject("select count(*) from vue_jour", Integer.class)).isZero();

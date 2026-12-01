@@ -1,9 +1,10 @@
 import { Component, ElementRef, inject, Injector, resource, signal } from '@angular/core';
 import { FieldTree, form, FormField, required, submit, validate } from '@angular/forms/signals';
-import { AdminApi, EtapeAdmin } from '../api/admin';
-import { EtapeParcours } from '../data/types';
+import { AdminApi, EtapeAdmin, EtapeSaisie } from '../api/admin';
 import { ChampListe } from './champ-liste';
 import {
+  AIDE_ANGLAIS,
+  BLOC_ANGLAIS,
   BOUTON,
   BOUTON_DANGER,
   BOUTON_SECONDAIRE,
@@ -28,7 +29,21 @@ const TEXTES = [
   { cle: 'lieu', libelle: 'Lieu' },
   { cle: 'periode', libelle: 'Période' },
 ] as const;
-const VIDE: EtapeParcours = { categorie: 'experience', titre: '', organisation: '', lieu: '', periode: '', points: [] };
+/** Formulaire : textes anglais toujours présents ('' = non traduit). */
+interface ModeleEtape extends Omit<EtapeSaisie, 'en'> {
+  en: { titre: string; organisation: string; lieu: string; periode: string; points: string[] };
+}
+const VIDE: ModeleEtape = {
+  categorie: 'experience', titre: '', organisation: '', lieu: '', periode: '', points: [],
+  en: { titre: '', organisation: '', lieu: '', periode: '', points: [] },
+};
+const versModele = ({ id: _id, ordre: _ordre, en, ...reste }: EtapeAdmin): ModeleEtape => ({
+  ...reste,
+  en: {
+    titre: en?.titre ?? '', organisation: en?.organisation ?? '', lieu: en?.lieu ?? '', periode: en?.periode ?? '',
+    points: en?.points ?? [],
+  },
+});
 
 @Component({
   selector: 'app-parcours-admin',
@@ -90,6 +105,19 @@ const VIDE: EtapeParcours = { categorie: 'experience', titre: '', organisation: 
         <app-champ-liste id="etape-points" libelle="Points" [valeurs]="modele().points" (valeursChange)="f.points().value.set($event)"
           [erreur]="erreur(f.points, true)" />
 
+        <fieldset [class]="blocAnglais">
+          <legend class="px-1 font-medium">Version anglaise (facultatif)</legend>
+          <p class="text-sm text-discret">{{ aideAnglais }}</p>
+          @for (texte of textes; track texte.cle) {
+            <div>
+              <label [for]="'etape-en-' + texte.cle" class="block font-medium">{{ texte.libelle }} (anglais)</label>
+              <input [id]="'etape-en-' + texte.cle" type="text" lang="en" [formField]="f.en[texte.cle]" [class]="champ" />
+            </div>
+          }
+          <app-champ-liste id="etape-points-en" libelle="Points (anglais : remplacent tous les points français)"
+            [valeurs]="modele().en.points" (valeursChange)="f.en.points().value.set($event)" />
+        </fieldset>
+
         <div class="flex flex-wrap gap-3">
           <button type="submit" [disabled]="f().submitting()" [class]="bouton">
             {{ f().submitting() ? 'Enregistrement…' : 'Enregistrer' }}
@@ -114,7 +142,7 @@ export class ParcoursAdmin {
   protected readonly etapes = resource({ loader: () => this.api.parcours() });
   /** Étape en cours de modification (null : nouvelle étape). */
   protected readonly edition = signal<EtapeAdmin | null>(null);
-  protected readonly modele = signal<EtapeParcours>({ ...VIDE });
+  protected readonly modele = signal<ModeleEtape>(structuredClone(VIDE));
   protected readonly f = form(this.modele, (c) => {
     for (const { cle } of TEXTES) required(c[cle], OBLIGATOIRE);
     validate(c.points, sansElementVide);
@@ -124,6 +152,8 @@ export class ParcoursAdmin {
   protected readonly statut = signal('');
   protected readonly annonce = signal('');
   protected readonly enregistre = ENREGISTRE;
+  protected readonly blocAnglais = BLOC_ANGLAIS;
+  protected readonly aideAnglais = AIDE_ANGLAIS;
   protected readonly titre = TITRE;
   protected readonly champ = CHAMP;
   protected readonly bouton = BOUTON;
@@ -139,15 +169,14 @@ export class ParcoursAdmin {
   }
 
   protected modifier(etape: EtapeAdmin) {
-    const { id: _id, ordre: _ordre, ...saisie } = etape;
-    this.ouvrir(etape, saisie);
+    this.ouvrir(etape, versModele(etape));
   }
 
   protected nouvelle() {
-    this.ouvrir(null, { ...VIDE });
+    this.ouvrir(null, structuredClone(VIDE));
   }
 
-  private ouvrir(etape: EtapeAdmin | null, saisie: EtapeParcours) {
+  private ouvrir(etape: EtapeAdmin | null, saisie: ModeleEtape) {
     this.edition.set(etape);
     this.f().reset(saisie);
     this.statut.set('');

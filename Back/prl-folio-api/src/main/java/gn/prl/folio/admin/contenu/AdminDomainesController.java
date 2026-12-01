@@ -77,7 +77,10 @@ class AdminDomainesController {
 		// Nouvelles listes (pas clear/addAll) : Hibernate réécrit toutes les lignes, sans conflit d'« ordre ».
 		d.competences = new ArrayList<>(s.competences().stream().map(c -> new Competence(c.texte().strip(), c.statut())).toList());
 		d.preuves = preuves;
-		d.en = s.en() == null ? null : s.en().normaliser();
+		// « en » absent : traduction inchangée ; présent mais vide : traduction effacée.
+		if (s.en() != null) {
+			d.en = s.en().normaliser();
+		}
 		return dto(d);
 	}
 

@@ -53,7 +53,9 @@ app.get('/sitemap.xml', async (req, res) => {
     const reponse = await fetch(`${API}/api/public/projets`, { signal: AbortSignal.timeout(5000) });
     if (!reponse.ok) throw new Error(String(reponse.status));
     const projets = (await reponse.json()) as { slug: string }[];
-    const adresses = ['/', ...projets.map((p) => `/projets/${encodeURIComponent(p.slug)}`)];
+    const slugs = projets.map((p) => encodeURIComponent(p.slug));
+    // Pages françaises puis leurs versions anglaises (/en).
+    const adresses = ['/', ...slugs.map((s) => `/projets/${s}`), '/en', ...slugs.map((s) => `/en/projects/${s}`)];
     const lignes = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

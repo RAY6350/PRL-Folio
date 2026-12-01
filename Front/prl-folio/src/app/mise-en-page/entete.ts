@@ -1,6 +1,8 @@
-import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PROFIL } from '../api/contenu';
+import { equivalent, LangueCourante } from '../i18n/langue';
+import { textes } from '../i18n/textes';
 import { Icone } from './icone';
 import { Theme } from './theme';
 
@@ -16,36 +18,41 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
         [routerLink]="[]"
         fragment="contenu"
         class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:font-medium focus:text-accent"
-        >Aller au contenu</a
+        >{{ t().entete.allerAuContenu }}</a
       >
       <!-- Ordre du DOM = ordre visuel à toutes les largeurs : nom, navigation, actions (pas de classe « order »). -->
       <div class="mx-auto flex max-w-6xl items-center gap-x-3 px-4 py-3 sm:gap-x-6 sm:px-6">
         <!-- Profil absent (chargement, API en erreur) : ni nom ni CV, plutôt qu'un lien vide. -->
         @if (profil.hasValue()) {
-          <a routerLink="/" class="mr-auto min-w-0 leading-tight">
+          <a [routerLink]="t().chemins.accueil" class="mr-auto min-w-0 leading-tight">
             <span class="block truncate font-titre text-base font-bold tracking-tight sm:text-lg">{{ profil.value().nom }}</span>
             <span class="hidden truncate text-xs text-discret sm:block">{{ profil.value().titre }}</span>
           </a>
         }
         <!-- Mobile : panneau déroulant sous l'en-tête (position absolue, l'ordre du DOM ne change pas). -->
-        <nav id="navigation-principale" aria-label="Navigation principale"
+        <nav id="navigation-principale" [attr.aria-label]="t().entete.navigation"
           class="absolute inset-x-0 top-full border-b border-trait bg-surface px-4 py-3 shadow-lg md:static md:block md:border-0 md:bg-transparent md:p-0 md:shadow-none"
           [class.hidden]="!menuOuvert()">
           <ul class="mx-auto flex max-w-6xl flex-col gap-1 md:flex-row">
             @for (lien of liens; track lien.fragment) {
               <li>
-                <a routerLink="/" [fragment]="lien.fragment" (click)="menuOuvert.set(false)"
+                <a [routerLink]="t().chemins.accueil" [fragment]="lien.fragment" (click)="menuOuvert.set(false)"
                   [attr.aria-current]="active() === lien.fragment ? 'location' : null"
                   class="block rounded-lg px-3 py-2 text-[0.95rem] font-medium text-discret transition-colors hover:bg-fond hover:text-encre aria-[current=location]:bg-fond aria-[current=location]:text-accent"
-                  >{{ lien.libelle }}</a>
+                  >{{ t().entete.liens[lien.fragment] }}</a>
               </li>
             }
           </ul>
         </nav>
         <div class="flex shrink-0 items-center gap-2" [class.mr-auto]="!profil.hasValue()">
+          <!-- Même page dans l'autre langue (sinon son accueil). Libellé lu dans la langue visée. -->
+          <a [routerLink]="autreAdresse()" [attr.hreflang]="t().autreLangue.lang" [attr.lang]="t().autreLangue.lang"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-trait px-3 text-sm font-semibold text-discret transition-colors hover:text-encre"
+            >{{ t().autreLangue.code }}<span class="sr-only"> — {{ t().autreLangue.libelle }}</span></a
+          >
           <button type="button" (click)="theme.basculer()" [attr.aria-pressed]="theme.actuel() === 'sombre'"
             class="inline-flex size-10 items-center justify-center rounded-lg border border-trait text-discret transition-colors hover:text-encre">
-            <span class="sr-only">Thème nuit</span>
+            <span class="sr-only">{{ t().entete.themeNuit }}</span>
             @if (theme.actuel() === 'sombre') {
               <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
             } @else {
@@ -54,12 +61,12 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
           </button>
           @if (profil.hasValue()) {
             <a [href]="profil.value().cv" download class="bouton bouton-primaire px-3.5 py-2 text-sm"
-              ><app-icone nom="telecharger" [taille]="16" />CV<span class="sr-only"> au format PDF</span></a
+              ><app-icone nom="telecharger" [taille]="16" />CV<span class="sr-only">{{ t().pdf }}{{ profil.value().cvLangue === t().lang ? '' : t().cvAutreLangue }}</span></a
             >
           }
           <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg border border-trait md:hidden"
             [attr.aria-expanded]="menuOuvert()" aria-controls="navigation-principale" (click)="menuOuvert.set(!menuOuvert())">
-            <span class="sr-only">Menu</span>
+            <span class="sr-only">{{ t().entete.menu }}</span>
             <app-icone [nom]="menuOuvert() ? 'fermer' : 'menu'" [taille]="20" />
           </button>
         </div>
@@ -73,12 +80,14 @@ export class Entete {
   protected readonly menuOuvert = signal(false);
   /** Section de l'accueil actuellement à l'écran (navigateur seulement). */
   protected readonly active = signal<string | null>(null);
-  protected readonly liens = [
-    { fragment: 'domaines', libelle: 'Domaines' },
-    { fragment: 'projets', libelle: 'Projets' },
-    { fragment: 'parcours', libelle: 'Parcours' },
-    { fragment: 'contact', libelle: 'Contact' },
-  ];
+  protected readonly liens = SECTIONS.map((fragment) => ({ fragment }));
+  protected readonly t = textes();
+  private readonly langue = inject(LangueCourante);
+  protected readonly autreAdresse = computed(() => {
+    const versions = equivalent(this.langue.url());
+    const autre = this.langue.actuelle() === 'en' ? 'fr' : 'en';
+    return versions?.[autre] ?? (autre === 'en' ? '/en' : '/');
+  });
 
   constructor() {
     const detruire = inject(DestroyRef);

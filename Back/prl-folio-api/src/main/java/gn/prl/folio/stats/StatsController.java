@@ -22,6 +22,8 @@ class StatsController {
 
 	private static final String PREFIXE_PROJET = "/projets/";
 
+	private static final String PREFIXE_PROJET_EN = "/en/projects/";
+
 	record Vue(String chemin) {
 	}
 
@@ -47,16 +49,17 @@ class StatsController {
 				LocalDate.ofInstant(horloge.instant(), ZONE), vue.chemin());
 	}
 
-	/** « / » ou « /projets/<slug d'un projet publié> », 200 caractères au plus. */
+	/** « / », « /en », ou « /projets/<slug> » et « /en/projects/<slug> » d'un projet publié ; 200 caractères au plus. */
 	private boolean pageConnue(String chemin) {
 		if (chemin == null || chemin.length() > 200) {
 			return false;
 		}
-		if (chemin.equals("/")) {
+		if (chemin.equals("/") || chemin.equals("/en")) {
 			return true;
 		}
-		return chemin.startsWith(PREFIXE_PROJET) && jdbc.queryForObject(
-				"select exists (select 1 from projet where slug = ? and publie)", Boolean.class,
-				chemin.substring(PREFIXE_PROJET.length()));
+		var prefixe = chemin.startsWith(PREFIXE_PROJET) ? PREFIXE_PROJET
+				: chemin.startsWith(PREFIXE_PROJET_EN) ? PREFIXE_PROJET_EN : null;
+		return prefixe != null && jdbc.queryForObject("select exists (select 1 from projet where slug = ? and publie)",
+				Boolean.class, chemin.substring(prefixe.length()));
 	}
 }

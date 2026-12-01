@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Domaine, IdDomaine, LIBELLES_STATUT, Projet, StatutCompetence } from '../data/types';
+import { textes } from '../i18n/textes';
 import { Icone, NomIcone } from '../mise-en-page/icone';
 
 const ICONES: Record<IdDomaine, NomIcone> = {
@@ -23,12 +24,12 @@ const PASTILLES: Record<StatutCompetence, string> = {
   template: `
     <section id="domaines" tabindex="-1" aria-labelledby="titre-domaines" class="border-t border-trait outline-none">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <h2 id="titre-domaines" class="text-3xl font-bold sm:text-4xl">Compétences</h2>
+        <h2 id="titre-domaines" class="text-3xl font-bold sm:text-4xl">{{ t().domaines.titre }}</h2>
 
         <!-- Légende des statuts : la même pastille est reprise devant chaque compétence. -->
-        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-discret" aria-label="Légende des statuts">
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-discret" [attr.aria-label]="t().domaines.legende">
           @for (s of statuts; track s) {
-            <li class="inline-flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2.5 rounded-full ' + pastilles[s]"></span>{{ libelles[s] }}</li>
+            <li class="inline-flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2.5 rounded-full ' + pastilles[s]"></span>{{ t().domaines.statuts[s] }}</li>
           }
         </ul>
 
@@ -46,7 +47,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                 @for (c of domaine.competences; track c.texte) {
                   <li class="badge">
                     <span aria-hidden="true" [class]="'inline-block size-2 shrink-0 rounded-full ' + pastilles[c.statut]"></span>
-                    {{ c.texte }}<span class="sr-only"> ({{ libelles[c.statut].toLowerCase() }})</span>
+                    {{ c.texte }}<span class="sr-only"> ({{ t().domaines.statuts[c.statut].toLowerCase() }})</span>
                   </li>
                 }
               </ul>
@@ -54,8 +55,8 @@ const PASTILLES: Record<StatutCompetence, string> = {
                 <ul class="mt-auto flex flex-wrap gap-x-5 gap-y-1 border-t border-trait pt-4 text-sm">
                   @for (projet of domaine.preuves; track projet.slug) {
                     <li>
-                      <a [routerLink]="['/projets', projet.slug]" class="inline-flex items-center gap-1 font-medium text-accent hover:underline underline-offset-4"
-                        ><span class="sr-only">Voir la preuve : </span>{{ projet.nom }}<app-icone nom="fleche" [taille]="15" /></a>
+                      <a [routerLink]="[t().chemins.projets, projet.slug]" class="inline-flex items-center gap-1 font-medium text-accent hover:underline underline-offset-4"
+                        ><span class="sr-only">{{ t().domaines.voirPreuve }}</span>{{ projet.nom }}<app-icone nom="fleche" [taille]="15" /></a>
                     </li>
                   }
                 </ul>
@@ -73,7 +74,7 @@ export class Domaines {
 
   protected readonly icones = ICONES;
   protected readonly pastilles = PASTILLES;
-  protected readonly libelles = LIBELLES_STATUT;
+  protected readonly t = textes();
   protected readonly statuts = Object.keys(LIBELLES_STATUT) as StatutCompetence[];
 
   // Preuves = slugs : on garde les projets publiés, dans l'ordre donné.

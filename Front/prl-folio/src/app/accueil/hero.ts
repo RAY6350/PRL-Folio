@@ -2,6 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { Profil } from '../data/types';
 import { Icone } from '../mise-en-page/icone';
+import { textes } from '../i18n/textes';
 
 @Component({
   selector: 'app-hero',
@@ -22,18 +23,18 @@ import { Icone } from '../mise-en-page/icone';
           <ul class="mt-7 flex flex-wrap gap-3">
             <li>
               <a [href]="profil().cv" download class="bouton bouton-primaire">
-                <app-icone nom="telecharger" [taille]="18" />Télécharger le CV<span class="sr-only"> au format PDF</span></a>
+                <app-icone nom="telecharger" [taille]="18" />{{ t().hero.telechargerCv }}{{ profil().cvLangue === t().lang ? '' : t().cvAutreLangue }}<span class="sr-only">{{ t().pdf }}</span></a>
             </li>
             <li>
-              <a [href]="'mailto:' + profil().email" class="bouton bouton-secondaire"><app-icone nom="courriel" [taille]="18" />Me contacter</a>
+              <a [href]="'mailto:' + profil().email" class="bouton bouton-secondaire"><app-icone nom="courriel" [taille]="18" />{{ t().hero.contacter }}</a>
             </li>
             <li>
               <a [href]="profil().linkedin" target="_blank" rel="me noopener" class="bouton bouton-secondaire">
-                LinkedIn<app-icone nom="lienExterne" [taille]="16" /><span class="sr-only"> (nouvel onglet)</span></a>
+                LinkedIn<app-icone nom="lienExterne" [taille]="16" /><span class="sr-only">{{ t().nouvelOnglet }}</span></a>
             </li>
           </ul>
 
-          <h2 class="sr-only">Spécialités</h2>
+          <h2 class="sr-only">{{ t().hero.specialites }}</h2>
           <ul class="mt-8 flex flex-wrap gap-2">
             @for (s of specialites; track s) {
               <li class="badge font-mono text-[0.78rem]">{{ s }}</li>
@@ -61,6 +62,7 @@ import { Icone } from '../mise-en-page/icone';
 })
 export class Hero {
   readonly profil = input.required<Profil>();
+  protected readonly t = textes();
   // Domaines réellement pratiqués (voir les cartes « Domaines » pour le détail et le statut de chaque compétence).
   protected readonly specialites = ['MikroTik', 'Linux', 'Docker', 'Windows Server', 'Zabbix', 'GitHub Actions'];
 }

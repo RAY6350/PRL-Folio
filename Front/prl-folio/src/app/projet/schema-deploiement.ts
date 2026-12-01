@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { textes } from '../i18n/textes';
 
 // Le SVG ne coupe pas le texte : on coupe nous-mêmes, mot par mot, pour rester lisible à 375 px.
 const CARACTERES_PAR_LIGNE = 30;
@@ -69,6 +70,7 @@ export class SchemaDeploiement {
   readonly note = input<string>();
 
   protected readonly ECART = ECART;
+  private readonly t = textes();
   protected readonly INTERLIGNE = INTERLIGNE;
 
   protected readonly schema = computed(() => {
@@ -83,7 +85,7 @@ export class SchemaDeploiement {
       y += boite.hauteur + ECART;
       return boite;
     });
-    const titre = `Architecture de déploiement : ${this.etapes().join(', puis ')}.` + (note ? ` À part : ${note}.` : '');
+    const titre = this.t().projet.schema(this.etapes(), note);
     return { boites, hauteur: y - ECART + 8, titre };
   });
 }

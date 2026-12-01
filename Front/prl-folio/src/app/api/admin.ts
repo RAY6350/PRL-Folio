@@ -19,7 +19,25 @@ export interface Stats {
   messagesNonLus: number;
 }
 
-export type ProfilAdmin = Omit<Profil, 'cv' | 'photo'> & { photoId: string };
+/**
+ * Version anglaise (colonne « en » de l'API) : tout est facultatif, un texte vide affiche le français.
+ * Listes alignées (competences, extraits, captures) : l'élément i traduit l'élément i du français.
+ * « en » absent d'un envoi : traduction inchangée.
+ */
+export interface ProfilEn { titre: string | null; accroche: string | null; ville: string | null; photoAlt: string | null; }
+export interface DomaineEn { titre: string | null; resume: string | null; competences: string[]; }
+export interface ProjetEn {
+  nom: string | null; resume: string | null; probleme: string | null; contexte: string | null;
+  fonctionnalites: string[]; realisations: string[]; exploitation: string[]; architecture: string[];
+  architectureNote: string | null; extraits: string[]; captures: string[];
+}
+export interface EtapeEn { titre: string | null; organisation: string | null; lieu: string | null; periode: string | null; points: string[]; }
+
+export type ProfilAdmin = Omit<Profil, 'cv' | 'cvLangue' | 'photo'> & { photoId: string; en: ProfilEn | null };
+
+export interface DomaineAdmin extends Domaine {
+  en: DomaineEn | null;
+}
 
 export interface CaptureAdmin {
   fichierId: string;
@@ -35,6 +53,7 @@ export interface ProjetSaisi extends Omit<Projet, 'captures' | 'architecture'> {
   architecture: { etapes: string[]; note?: string } | null;
   publie: boolean;
   captures: { fichierId: string; alt: string; ordre: number }[];
+  en: ProjetEn | null;
 }
 
 export interface ProjetAdmin extends Omit<ProjetSaisi, 'captures'> {
@@ -43,7 +62,11 @@ export interface ProjetAdmin extends Omit<ProjetSaisi, 'captures'> {
   captures: CaptureAdmin[];
 }
 
-export interface EtapeAdmin extends EtapeParcours {
+export interface EtapeSaisie extends EtapeParcours {
+  en: EtapeEn | null;
+}
+
+export interface EtapeAdmin extends EtapeSaisie {
   id: number;
   ordre: number;
 }
@@ -107,12 +130,12 @@ export class AdminApi {
     return firstValueFrom(this.http.put<ProfilAdmin>('/api/admin/profil', profil));
   }
 
-  domaines(): Promise<Domaine[]> {
-    return firstValueFrom(this.http.get<Domaine[]>('/api/admin/domaines'));
+  domaines(): Promise<DomaineAdmin[]> {
+    return firstValueFrom(this.http.get<DomaineAdmin[]>('/api/admin/domaines'));
   }
 
-  enregistrerDomaine({ id, titre, resume, competences, preuves }: Domaine): Promise<Domaine> {
-    return firstValueFrom(this.http.put<Domaine>(`/api/admin/domaines/${id}`, { titre, resume, competences, preuves }));
+  enregistrerDomaine({ id, titre, resume, competences, preuves, en }: DomaineAdmin): Promise<DomaineAdmin> {
+    return firstValueFrom(this.http.put<DomaineAdmin>(`/api/admin/domaines/${id}`, { titre, resume, competences, preuves, en }));
   }
 
   projets(): Promise<ProjetAdmin[]> {
@@ -140,11 +163,11 @@ export class AdminApi {
     return firstValueFrom(this.http.get<EtapeAdmin[]>('/api/admin/parcours'));
   }
 
-  creerEtape(etape: EtapeParcours): Promise<EtapeAdmin> {
+  creerEtape(etape: EtapeSaisie): Promise<EtapeAdmin> {
     return firstValueFrom(this.http.post<EtapeAdmin>('/api/admin/parcours', etape));
   }
 
-  enregistrerEtape(id: number, etape: EtapeParcours): Promise<EtapeAdmin> {
+  enregistrerEtape(id: number, etape: EtapeSaisie): Promise<EtapeAdmin> {
     return firstValueFrom(this.http.put<EtapeAdmin>(`/api/admin/parcours/${id}`, etape));
   }
 
@@ -165,9 +188,15 @@ export class AdminApi {
     return firstValueFrom(this.http.post<Televerse>('/api/admin/fichiers/photo-origine', null));
   }
 
-  /** PDF déjà téléversé (`usage=cv`) ; l'ancien CV est supprimé s'il ne sert plus. */
-  remplacerCv(fichierId: string): Promise<unknown> {
-    return firstValueFrom(this.http.put('/api/admin/cv', { fichierId }));
+  /** Vrai si un CV anglais est en ligne (le profil anglais pointe alors vers /api/cv/en). */
+  async cvAnglaisPresent(): Promise<boolean> {
+    const profil = await firstValueFrom(this.http.get<Profil>('/api/public/profil', { params: { lang: 'en' } }));
+    return profil.cvLangue === 'en';
+  }
+
+  /** PDF déjà téléversé (`usage=cv`) ; l'ancien CV de cette langue est supprimé s'il ne sert plus. */
+  remplacerCv(fichierId: string, langue: 'fr' | 'en' = 'fr'): Promise<unknown> {
+    return firstValueFrom(this.http.put('/api/admin/cv', langue === 'en' ? { fichierId, langue } : { fichierId }));
   }
 
   /** Du plus récent au plus ancien ; `nonLus` : seulement les non lus. */

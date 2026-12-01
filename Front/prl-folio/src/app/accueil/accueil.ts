@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { domainesResource, parcoursResource, PROFIL, projetsResource } from '../api/contenu';
 import { Indisponible } from '../erreur/indisponible';
+import { textes } from '../i18n/textes';
 import { apercuDePartage, donneesStructurees } from '../mise-en-page/apercu';
 import { CarteProjet } from './carte-projet';
 import { CeSite } from './ce-site';
@@ -9,13 +10,6 @@ import { Domaines } from './domaines';
 import { Hero } from './hero';
 import { Parcours } from './parcours';
 
-// Même titre que la route '' (app.routes.ts), pour l'aperçu de partage.
-const TITRE_ACCUEIL = 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux';
-
-// Même texte que la balise de src/index.html : remis en arrivant sur l'accueil, après une page projet.
-export const DESCRIPTION_ACCUEIL =
-  'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
-  + 'Linux, Windows Server, Docker et sites en production.';
 
 @Component({
   selector: 'app-accueil',
@@ -27,7 +21,7 @@ export const DESCRIPTION_ACCUEIL =
       <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
       <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <h2 id="titre-projets" class="text-3xl font-bold sm:text-4xl">Projets</h2>
+          <h2 id="titre-projets" class="text-3xl font-bold sm:text-4xl">{{ t().projets.titre }}</h2>
           @for (groupe of groupes(); track groupe.libelle) {
             <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
             <h3 class="mt-10 text-xl font-semibold">{{ groupe.libelle }}</h3>
@@ -52,6 +46,7 @@ export class Accueil {
   private readonly domaines = domainesResource();
   private readonly projets = projetsResource();
   private readonly parcours = parcoursResource();
+  protected readonly t = textes();
 
   // L'accueil n'a de sens qu'avec tout son contenu : une seule réponse en erreur (ou 5 s dépassées) → Indisponible (503).
   protected readonly indisponible = computed(() =>
@@ -67,15 +62,16 @@ export class Accueil {
   protected readonly groupes = computed(() => {
     const projets = this.contenu()?.projets ?? [];
     return [
-      { libelle: 'Projets professionnels', projets: projets.filter((p) => p.type === 'production') },
-      { libelle: 'Laboratoires techniques', projets: projets.filter((p) => p.type === 'lab') },
+      { libelle: this.t().projets.professionnels, projets: projets.filter((p) => p.type === 'production') },
+      { libelle: this.t().projets.labs, projets: projets.filter((p) => p.type === 'lab') },
     ];
   });
 
   constructor() {
     const apercu = apercuDePartage();
     // Image de partage 1200×630 (format LinkedIn), composée à partir de la vraie photo : public/partage.jpg.
-    apercu(TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, { src: '/partage.jpg', alt: '', largeur: 1200, hauteur: 630 });
+    // Titre et description : ceux de la route et de src/index.html, dans la langue de la page.
+    apercu(this.t().titreAccueil, this.t().descriptionAccueil, { src: '/partage.jpg', alt: '', largeur: 1200, hauteur: 630 });
     const personne = donneesStructurees();
     effect(() => {
       const contenu = this.contenu();

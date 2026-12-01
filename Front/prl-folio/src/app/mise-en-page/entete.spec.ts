@@ -44,7 +44,7 @@ describe('Entete', () => {
 
   it("l'ordre du DOM suit l'ordre visuel : évitement, nom, navigation, CV", () => {
     const liens = Array.from(racine.querySelectorAll('header a')).map((a) => a.getAttribute('href'));
-    expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', '/api/cv']);
+    expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', '/en', '/api/cv']);
     expect(racine.querySelector('header')?.innerHTML).not.toMatch(/\border-/);
   });
 

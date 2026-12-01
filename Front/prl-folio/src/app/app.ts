@@ -1,9 +1,10 @@
-import { Location } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { DOCUMENT, Location } from '@angular/common';
+import { Component, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { mesurerLesVues } from './api/mesure-vues';
+import { LangueCourante } from './i18n/langue';
 import { Entete } from './mise-en-page/entete';
 import { Pied } from './mise-en-page/pied';
 
@@ -27,5 +28,9 @@ export class App {
 
   constructor() {
     mesurerLesVues();
+    // <html lang> suit la page (fr, ou en sous /en), dès le rendu serveur.
+    const racine = inject(DOCUMENT).documentElement;
+    const langue = inject(LangueCourante).actuelle;
+    effect(() => racine.setAttribute('lang', langue()));
   }
 }

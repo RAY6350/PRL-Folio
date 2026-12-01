@@ -34,6 +34,8 @@ describe('FichiersAdmin', () => {
     fixture.detectChanges();
     await new Promise((fin) => setTimeout(fin));
     http.expectOne('/api/admin/stats?jours=30').flush(STATS);
+    // Pas encore de CV anglais : le profil anglais renvoie le CV français.
+    http.expectOne('/api/public/profil?lang=en').flush({ cvLangue: 'fr' });
     await stable();
   });
   afterEach(() => fixture.destroy());
@@ -47,7 +49,7 @@ describe('FichiersAdmin', () => {
 
   it('CV actuel, téléchargements sur 30 jours, lien vers le Profil pour la photo', () => {
     expect(racine.querySelector('a[href="/api/cv"]')?.textContent?.trim()).toBe('Voir le CV actuel (compte un téléchargement)');
-    expect(racine.textContent).toContain('Téléchargements du CV sur 30 jours : 5');
+    expect(racine.textContent).toContain('Téléchargements des CV sur 30 jours : 5');
     expect(racine.querySelector('a[href="/admin/profil"]')).toBeTruthy();
   });
 

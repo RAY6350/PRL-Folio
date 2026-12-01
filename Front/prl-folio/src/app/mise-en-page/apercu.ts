@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { inject, REQUEST } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { Domaine, Image, Profil } from '../data/types';
+import { equivalent } from '../i18n/langue';
+import { textes } from '../i18n/textes';
 
 /**
  * Description de la page et aperçu de partage (og:*), adresse canonique.
@@ -17,19 +19,27 @@ export function apercuDePartage() {
   const requete = inject(REQUEST, { optional: true });
   const url = requete && new URL(requete.url);
   const origine = url?.origin;
+  const t = textes();
 
   return (titre: string, description: string, image?: Image) => {
     meta.updateTag({ name: 'description', content: description });
     meta.updateTag({ property: 'og:title', content: titre });
     meta.updateTag({ property: 'og:description', content: description });
     meta.updateTag({ property: 'og:type', content: 'website' });
-    meta.updateTag({ property: 'og:locale', content: 'fr_FR' });
+    meta.updateTag({ property: 'og:locale', content: t().ogLocale });
     if (!image) meta.removeTag('property="og:image"');
     else if (origine) meta.updateTag({ property: 'og:image', content: origine + image.src });
     if (url) {
       const canonique = url.origin + url.pathname;
       meta.updateTag({ property: 'og:url', content: canonique });
       lien(document, 'canonical').href = canonique;
+      // Versions française et anglaise de la même page, pour les moteurs de recherche (x-default : le français).
+      const versions = equivalent(url.pathname);
+      if (versions) {
+        for (const [hreflang, chemin] of [['fr', versions.fr], ['en', versions.en], ['x-default', versions.fr]]) {
+          lien(document, 'alternate', hreflang).href = url.origin + chemin;
+        }
+      }
     }
   };
 }
@@ -66,11 +76,14 @@ export function donneesStructurees() {
   };
 }
 
-function lien(document: Document, rel: string): HTMLLinkElement {
-  let l = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+function lien(document: Document, rel: string, hreflang?: string): HTMLLinkElement {
+  const selecteur = hreflang ? `link[rel="${rel}"][hreflang="${hreflang}"]` : `link[rel="${rel}"]`;
+  let l = document.head.querySelector<HTMLLinkElement>(selecteur);
   if (!l) {
     l = document.createElement('link');
     l.rel = rel;
+    // setAttribute : le DOM du rendu serveur n'a pas toutes les propriétés (comme dataset pour le thème).
+    if (hreflang) l.setAttribute('hreflang', hreflang);
     document.head.appendChild(l);
   }
   return l;

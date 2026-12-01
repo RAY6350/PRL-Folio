@@ -2,6 +2,11 @@ import { Component, ElementRef, inject, Injector, input, model, signal } from '@
 import { Competence, LIBELLES_STATUT, StatutCompetence } from '../data/types';
 import { BOUTON_LISTE, BOUTON_SECONDAIRE, CHAMP, deplacer, focaliserApresRendu } from './formulaire';
 
+/** Compétence en cours d'édition : son texte anglais la suit quand on la déplace ('' = non traduit). */
+export interface CompetenceEditee extends Competence {
+  texteEn: string;
+}
+
 /**
  * Compétences d'un domaine : texte + statut (production, lab, apprentissage), dans l'ordre d'affichage.
  * Même comportement que ChampListe (boutons nommés, focus qui suit l'élément déplacé).
@@ -18,6 +23,9 @@ import { BOUTON_LISTE, BOUTON_SECONDAIRE, CHAMP, deplacer, focaliserApresRendu }
               <input type="text" [id]="id() + '-' + i" [value]="c.texte" (change)="modifier(i, { texte: $any($event.target).value })"
                 [attr.aria-label]="'Compétence ' + (i + 1)" [attr.aria-invalid]="erreur() ? 'true' : null"
                 [attr.aria-describedby]="erreur() ? id() + '-erreur' : null" [class]="champ + ' mt-0 min-w-0 flex-1 basis-52'" />
+              <input type="text" lang="en" [id]="id() + '-' + i + '-en'" [value]="c.texteEn" (change)="modifier(i, { texteEn: $any($event.target).value })"
+                [attr.aria-label]="'Compétence ' + (i + 1) + ' en anglais (facultatif)'" placeholder="EN"
+                [class]="champ + ' mt-0 min-w-0 flex-1 basis-52'" />
               <select [id]="id() + '-' + i + '-statut'" [value]="c.statut" [class]="champ + ' mt-0 w-auto'"
                 (change)="modifier(i, { statut: $any($event.target).value })" [attr.aria-label]="'Statut de ' + nom(c, i)">
                 @for (s of statuts; track s) { <option [value]="s" [selected]="s === c.statut">{{ libelles[s] }}</option> }
@@ -56,7 +64,7 @@ import { BOUTON_LISTE, BOUTON_SECONDAIRE, CHAMP, deplacer, focaliserApresRendu }
   `,
 })
 export class ChampCompetences {
-  readonly valeurs = model<Competence[]>([]);
+  readonly valeurs = model<CompetenceEditee[]>([]);
   /** Préfixe des id (unique dans la page). */
   readonly id = input.required<string>();
   readonly erreur = input<string | null>(null);
@@ -74,7 +82,7 @@ export class ChampCompetences {
     return c.texte.trim() ? `« ${c.texte.trim()} »` : `la compétence ${i + 1}`;
   }
 
-  protected modifier(i: number, changement: Partial<Competence>) {
+  protected modifier(i: number, changement: Partial<CompetenceEditee>) {
     this.valeurs.update((v) => v.map((c, j) => (j === i ? { ...c, ...changement } : c)));
   }
 
@@ -83,7 +91,7 @@ export class ChampCompetences {
     const statut = this.hote.nativeElement.querySelector<HTMLSelectElement>(`[id="${this.id()}-ajout-statut"]`);
     const valeur = texte?.value.trim();
     if (!texte || !statut || !valeur) return;
-    this.valeurs.update((v) => [...v, { texte: valeur, statut: statut.value as StatutCompetence }]);
+    this.valeurs.update((v) => [...v, { texte: valeur, statut: statut.value as StatutCompetence, texteEn: '' }]);
     texte.value = '';
     this.annonce.set(`« ${valeur} » ajoutée.`);
   }

@@ -1,10 +1,25 @@
-import { Component, ElementRef, inject, Injector, input, linkedSignal, resource, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, Injector, input, linkedSignal, resource, signal } from '@angular/core';
 import { FieldTree, form, FormField, required, submit, validate } from '@angular/forms/signals';
-import { AdminApi } from '../api/admin';
-import { Domaine } from '../data/types';
-import { ChampCompetences } from './champ-competences';
+import { AdminApi, DomaineAdmin } from '../api/admin';
+import { ChampCompetences, CompetenceEditee } from './champ-competences';
 import { ChampListe } from './champ-liste';
-import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, TITRE } from './formulaire';
+import { AIDE_ANGLAIS, BLOC_ANGLAIS, BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErreur, OBLIGATOIRE, TITRE } from './formulaire';
+
+/** Formulaire : textes anglais toujours présents ('' = non traduit) ; celui de chaque compétence la suit. */
+interface ModeleDomaine extends Omit<DomaineAdmin, 'competences' | 'en'> {
+  competences: CompetenceEditee[];
+  en: { titre: string; resume: string };
+}
+const versModele = (d: DomaineAdmin): ModeleDomaine => ({
+  ...d,
+  competences: d.competences.map((c, i) => ({ ...c, texteEn: d.en?.competences[i] ?? '' })),
+  en: { titre: d.en?.titre ?? '', resume: d.en?.resume ?? '' },
+});
+const versSaisie = ({ competences, en, ...reste }: ModeleDomaine): DomaineAdmin => ({
+  ...reste,
+  competences: competences.map(({ texte, statut }) => ({ texte, statut })),
+  en: { ...en, competences: competences.map((c) => c.texteEn) },
+});
 
 /** Un domaine (titre, résumé, compétences, preuves) avec son propre bouton « Enregistrer ». */
 @Component({
@@ -32,6 +47,19 @@ import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErre
         @if (eResume) { <p [id]="'domaine-' + id + '-erreur-resume'" class="mt-1 text-sm text-erreur">{{ eResume }}</p> }
       </div>
 
+      <fieldset [class]="blocAnglais">
+        <legend class="px-1 font-medium">Version anglaise (facultatif)</legend>
+        <p class="text-sm text-discret">{{ aideAnglais }} Les compétences se traduisent ci-dessous, à côté de chacune.</p>
+        <div>
+          <label [for]="'domaine-' + id + '-titre-en'" class="block font-medium">Titre (anglais)</label>
+          <input [id]="'domaine-' + id + '-titre-en'" type="text" lang="en" [formField]="f.en.titre" [class]="champ" />
+        </div>
+        <div>
+          <label [for]="'domaine-' + id + '-resume-en'" class="block font-medium">Résumé (anglais)</label>
+          <textarea [id]="'domaine-' + id + '-resume-en'" rows="3" lang="en" [formField]="f.en.resume" [class]="champ"></textarea>
+        </div>
+      </fieldset>
+
       <app-champ-competences [id]="'domaine-' + id + '-competences'" [valeurs]="modele().competences"
         (valeursChange)="f.competences().value.set($event)" [erreur]="erreur(f.competences, true)" />
       <app-champ-liste [id]="'domaine-' + id + '-preuves'" libelle="Preuves (projets, dans l'ordre d'affichage)"
@@ -45,14 +73,15 @@ import { BOUTON, CHAMP, ENREGISTRE, erreursApi, focaliserApresRendu, messageErre
   `,
 })
 export class FormulaireDomaine {
-  readonly domaine = input.required<Domaine>();
+  readonly domaine = input.required<DomaineAdmin>();
   /** Slugs de tous les projets (publiés ou non). */
   readonly slugs = input.required<string[]>();
 
   private readonly api = inject(AdminApi);
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  protected readonly modele = linkedSignal(() => this.domaine());
+  protected readonly modele = linkedSignal(() => versModele(this.domaine()));
+  protected readonly titreAffiche = computed(() => this.domaine().titre);
   protected readonly f = form(this.modele, (c) => {
     required(c.titre, OBLIGATOIRE);
     required(c.resume, OBLIGATOIRE);
@@ -62,6 +91,8 @@ export class FormulaireDomaine {
   });
   protected readonly statut = signal('');
   protected readonly enregistre = ENREGISTRE;
+  protected readonly blocAnglais = BLOC_ANGLAIS;
+  protected readonly aideAnglais = AIDE_ANGLAIS;
   protected readonly champ = CHAMP;
   protected readonly bouton = BOUTON;
 
@@ -74,7 +105,7 @@ export class FormulaireDomaine {
     this.statut.set('');
     await submit(this.f, async () => {
       try {
-        this.modele.set(await this.api.enregistrerDomaine(this.modele()));
+        this.modele.set(versModele(await this.api.enregistrerDomaine(versSaisie(this.modele()))));
         this.statut.set(ENREGISTRE);
         return undefined;
       } catch (e) {

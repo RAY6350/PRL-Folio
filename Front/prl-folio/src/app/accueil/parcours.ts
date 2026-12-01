@@ -1,11 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { EtapeParcours } from '../data/types';
+import { textes } from '../i18n/textes';
 
-const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
-  { categorie: 'experience', titre: 'Expériences' },
-  { categorie: 'formation', titre: 'Formations' },
-  { categorie: 'formation-complementaire', titre: 'Formations complémentaires' },
-];
+const GROUPES: EtapeParcours['categorie'][] = ['experience', 'formation', 'formation-complementaire'];
 
 /** Parcours : intitulés, dates et missions repris tels quels ; seule la présentation change. */
 @Component({
@@ -13,7 +10,7 @@ const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
   template: `
     <section id="parcours" tabindex="-1" aria-labelledby="titre-parcours" class="border-t border-trait outline-none">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <h2 id="titre-parcours" class="text-3xl font-bold sm:text-4xl">Parcours</h2>
+        <h2 id="titre-parcours" class="text-3xl font-bold sm:text-4xl">{{ t().parcours.titre }}</h2>
 
         @for (groupe of groupes(); track groupe.categorie) {
           <h3 class="mt-10 text-xl font-semibold">{{ groupe.titre }}</h3>
@@ -61,7 +58,12 @@ const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
 })
 export class Parcours {
   readonly etapes = input.required<EtapeParcours[]>();
+  protected readonly t = textes();
   protected readonly groupes = computed(() =>
-    GROUPES.map((g) => ({ ...g, etapes: this.etapes().filter((e) => e.categorie === g.categorie) })),
+    GROUPES.map((categorie) => ({
+      categorie,
+      titre: this.t().parcours.groupes[categorie],
+      etapes: this.etapes().filter((e) => e.categorie === categorie),
+    })),
   );
 }

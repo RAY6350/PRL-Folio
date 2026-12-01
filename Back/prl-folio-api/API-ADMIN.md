@@ -20,6 +20,24 @@ Sans jeton : **403** `{"erreur":"Accès refusé."}`.
 - Les listes (`competences`, `realisations`…) sont obligatoires : envoyer `[]` plutôt que `null`. Les textes sont
   enregistrés sans espaces de début et de fin.
 
+## Version anglaise (`en`)
+
+Profil, domaines, projets et étapes du parcours portent un objet `en` (ou `null`) : leur traduction, servie par
+l'API publique avec `?lang=en` (`/api/public/profil?lang=en`, etc.). Tout y est facultatif : un texte vide ou une liste
+vide retombe sur le français.
+
+- Profil : `{ "titre", "accroche", "ville", "photoAlt" }` (même refus des numéros de téléphone, sur `en.titre`, etc.).
+- Domaine : `{ "titre", "resume", "competences": ["…"] }`.
+- Projet : `{ "nom", "resume", "probleme", "contexte", "fonctionnalites", "realisations", "exploitation",
+  "architecture", "architectureNote", "extraits", "captures" }`.
+- Étape : `{ "titre", "organisation", "lieu", "periode", "points" }`.
+
+Listes **alignées** (`competences`, `extraits` = titres, `captures` = textes alternatifs) : l'élément i traduit
+l'élément i du français, qui garde le reste (statut, code, image). Les autres listes remplacent la liste française.
+
+À l'envoi : `en` **absent ou `null` = traduction inchangée** ; un objet tout vide l'efface. L'API rogne les textes,
+remplace les vides par `null` et retire les vides en fin de liste alignée.
+
 ## Session
 
 | Méthode | Route | Corps | Réponse |
@@ -157,6 +175,10 @@ photo d'origine (celle du CV) comme nouveau fichier. Le profil n'est pas modifi�
 
 `PUT /api/admin/cv` — `{"fichierId": "…"}` (un PDF téléversé, sinon 400 sur `fichierId`) → 204. L'ancien CV,
 s'il n'est plus utilisé, est supprimé.
+
+CV anglais : `PUT /api/admin/cv` avec `{ "fichierId": "…", "langue": "en" }` (sans `langue` : CV français). Servi par
+`GET /api/cv/en` (404 s'il n'y en a pas) et compté avec le français ; `GET /api/public/profil?lang=en` renvoie alors
+`"cv": "/api/cv/en", "cvLangue": "en"`, sinon `"cv": "/api/cv", "cvLangue": "fr"`.
 
 ## Messages
 

@@ -2,14 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
-import { Domaine } from '../data/types';
+import { DomaineAdmin } from '../api/admin';
 import { DomainesAdmin } from './domaines-admin';
 
-const DOMAINES: Domaine[] = [
-  { id: 'reseau', titre: 'Réseau', resume: 'Routage et commutation.', competences: [{ texte: 'OSPF', statut: 'production' }, { texte: 'VLAN', statut: 'lab' }], preuves: ['aga'] },
-  { id: 'systemes', titre: 'Systèmes', resume: 'Linux.', competences: [{ texte: 'Debian', statut: 'production' }], preuves: [] },
-  { id: 'devops-web', titre: 'DevOps et web', resume: 'Docker.', competences: [{ texte: 'Docker', statut: 'production' }], preuves: [] },
-  { id: 'supervision', titre: 'Supervision', resume: 'Zabbix.', competences: [{ texte: 'Zabbix', statut: 'production' }], preuves: [] },
+const DOMAINES: DomaineAdmin[] = [
+  { id: 'reseau', titre: 'Réseau', resume: 'Routage et commutation.', competences: [{ texte: 'OSPF', statut: 'production' }, { texte: 'VLAN', statut: 'lab' }], preuves: ['aga'], en: null },
+  { id: 'systemes', titre: 'Systèmes', resume: 'Linux.', competences: [{ texte: 'Debian', statut: 'production' }], preuves: [], en: null },
+  { id: 'devops-web', titre: 'DevOps et web', resume: 'Docker.', competences: [{ texte: 'Docker', statut: 'production' }], preuves: [], en: null },
+  { id: 'supervision', titre: 'Supervision', resume: 'Zabbix.', competences: [{ texte: 'Zabbix', statut: 'production' }], preuves: [], en: null },
 ];
 
 describe('DomainesAdmin', () => {
@@ -38,6 +38,26 @@ describe('DomainesAdmin', () => {
   const formulaire = (id: string) => racine.querySelector<HTMLFormElement>(`form[aria-labelledby="domaine-${id}-nom"]`)!;
   const bouton = (nom: string) => racine.querySelector<HTMLButtonElement>(`button[aria-label="${nom}"]`)!;
 
+  it('version anglaise : le texte anglais suit sa compétence quand on la déplace', async () => {
+    const en = (i: number) => racine.querySelector<HTMLInputElement>(`#domaine-reseau-competences-${i}-en`)!;
+    en(1).value = 'VLANs';
+    en(1).dispatchEvent(new Event('change'));
+    const titreEn = racine.querySelector<HTMLInputElement>('#domaine-reseau-titre-en')!;
+    titreEn.value = 'Networks';
+    titreEn.dispatchEvent(new Event('input'));
+    bouton('Monter « VLAN »').click();
+    await stable();
+    expect(en(0).value).toBe('VLANs');
+    formulaire('reseau').querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await stable();
+    const requete = http.expectOne({ method: 'PUT', url: '/api/admin/domaines/reseau' });
+    const corps = JSON.parse(JSON.stringify(requete.request.body));
+    expect(corps.competences).toEqual([{ texte: 'VLAN', statut: 'lab' }, { texte: 'OSPF', statut: 'production' }]);
+    expect(corps.en).toEqual({ titre: 'Networks', resume: '', competences: ['VLANs', ''] });
+    requete.flush({ ...DOMAINES[0], en: corps.en, competences: corps.competences });
+    await stable();
+  });
+
   it('4 domaines fixes, chacun avec son formulaire', () => {
     expect(racine.querySelectorAll('form').length).toBe(4);
     expect(racine.querySelector('button[aria-label^="Supprimer le domaine"]')).toBeNull();
@@ -63,6 +83,7 @@ describe('DomainesAdmin', () => {
       resume: 'Routage et commutation.',
       competences: [{ texte: 'VLAN', statut: 'lab' }, { texte: 'OSPF', statut: 'production' }],
       preuves: ['lab-reseau', 'aga'],
+      en: { titre: '', resume: '', competences: ['', ''] },
     });
     requete.flush({ ...DOMAINES[0], competences: [{ texte: 'VLAN', statut: 'lab' }, { texte: 'OSPF', statut: 'production' }], preuves: ['lab-reseau', 'aga'] });
     await stable();

@@ -13,7 +13,10 @@ const PROFIL: ProfilAdmin = {
   email: 'contact@exemple.gn',
   linkedin: 'https://www.linkedin.com/in/exemple',
   photoId: '00000000-0000-4000-8000-000000000001',
+  en: null,
 };
+/** Ce que l'éditeur renvoie : textes anglais vides (non traduits). */
+const ENVOYE = { ...PROFIL, en: { titre: '', accroche: '', ville: '', photoAlt: '' } };
 
 describe('EditeurProfil', () => {
   let fixture: ComponentFixture<EditeurProfil>;
@@ -53,7 +56,7 @@ describe('EditeurProfil', () => {
     expect(champ('profil-nom').value).toBe('Pepe Raymond Lamah');
     await enregistrer();
     const requete = http.expectOne({ method: 'PUT', url: '/api/admin/profil' });
-    expect(requete.request.body).toEqual(PROFIL);
+    expect(JSON.parse(JSON.stringify(requete.request.body))).toEqual(ENVOYE);
     requete.flush(
       { erreurs: { accroche: 'Le profil public ne doit pas contenir de numéro de téléphone.' } },
       { status: 400, statusText: 'Bad Request' },

@@ -15,6 +15,7 @@ export const PROFIL: Profil = {
   email: 'raymondlamah@gmail.com',
   linkedin: 'https://www.linkedin.com/in/raymond-lamah',
   cv: '/api/cv',
+  cvLangue: 'fr',
   photo: { src: `/api/fichiers/${ID_PHOTO}`, alt: 'Portrait de Pepe Raymond Lamah', largeur: 480, hauteur: 480 },
 };
 
@@ -90,6 +91,14 @@ const LAB_AD: Projet = {
   captures: [],
 };
 
+/** AGA servi avec ?lang=en. */
+export const AGA_EN: Projet = {
+  ...AGA,
+  resume: 'Driving school management platform in production, which I deploy and operate on my VPS.',
+  probleme: 'A driving school needs to track its students, its vehicles and its cash desk in one place.',
+  contexte: 'AGA is an online driving school platform at aga-plus.com.',
+};
+
 // Ordre de l'API mélangé exprès : l'accueil range lui-même production puis labs.
 export const PROJETS: Projet[] = [AGA, LAB_AD, ANSG, GESTION_RH];
 
@@ -139,9 +148,10 @@ export const PROJETS_ADMIN: ProjetAdmin[] = [
     realisations: ['Front Angular', 'API Spring Boot'], exploitation: ['Docker Compose'], stack: ['Angular', 'Docker'],
     lien: 'https://aga-plus.com', architecture: { etapes: ['Visiteur', 'nginx'], note: 'Un seul VPS.' },
     captures: [{ fichierId: 'cap-1', alt: 'Accueil AGA', ordre: 0, src: '/api/fichiers/cap-1', largeur: 1440, hauteur: 900 }],
+    en: null,
   },
   {
     id: 2, ordre: 2, publie: true, slug: 'lab-reseau', nom: 'Lab réseau', type: 'lab', statut: null, resume: 'Lab.', probleme: null, contexte: 'GNS3.', fonctionnalites: [], extraits: [],
-    realisations: [], exploitation: [], stack: [], lien: null, architecture: null, captures: [],
+    realisations: [], exploitation: [], stack: [], lien: null, architecture: null, captures: [], en: null,
   },
 ];
