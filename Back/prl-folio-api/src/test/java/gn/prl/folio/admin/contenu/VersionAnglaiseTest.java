@@ -31,14 +31,18 @@ class VersionAnglaiseTest {
 
 	ClientAdmin admin;
 
+	/** Traduction de départ du domaine « reseau », remise après chaque test. */
+	String reseauEn;
+
 	@BeforeEach
 	void connexion() throws Exception {
 		admin = ClientAdmin.connecte(port, json);
+		reseauEn = jdbc.queryForObject("select en::text from domaine where id = 'reseau'", String.class);
 	}
 
 	@AfterEach
 	void remettre() {
-		jdbc.update("update domaine set en = null where id = 'reseau'");
+		jdbc.update("update domaine set en = ?::jsonb where id = 'reseau'", reseauEn);
 		jdbc.update("update profil set cv_en_id = null");
 	}
 
@@ -69,6 +73,22 @@ class VersionAnglaiseTest {
 		// Sans lang=en : français inchangé.
 		List<Map<String, Object>> fr = admin.lire("/api/public/domaines");
 		assertThat(fr.getFirst().get("titre")).isEqualTo(d.get("titre"));
+	}
+
+	/** V10 : tout le contenu de départ a sa traduction (un titre de parcours mal recopié la ferait manquer). */
+	@Test
+	void contenuDeDepartTraduitPartout() throws Exception {
+		assertThat(jdbc.queryForObject("select count(*) from domaine where en is null", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("select count(*) from projet where en is null", Integer.class)).isZero();
+		assertThat(jdbc.queryForObject("select count(*) from etape_parcours where en is null", Integer.class)).isZero();
+		Map<String, Object> profil = admin.lire("/api/public/profil?lang=en");
+		assertThat(profil.get("titre")).isEqualTo("Systems and Network Administrator — DevOps focus");
+		Map<String, Object> ansg = admin.lire("/api/public/projets/ansg?lang=en");
+		assertThat((String) ansg.get("probleme")).startsWith("Scout membership cards");
+		assertThat(((Map<String, Object>) ansg.get("architecture")).get("etapes")).asList().first()
+			.isEqualTo("Visitor (HTTPS)");
+		List<Map<String, Object>> parcours = admin.lire("/api/public/parcours?lang=en");
+		assertThat(parcours).extracting(e -> (String) e.get("periode")).noneMatch(p -> p.matches(".*(juil|sept|Fév|Avr|janv|Depuis).*"));
 	}
 
 	@Test
