@@ -1,54 +1,182 @@
 @import 'tailwindcss';
 
-/* Direction visuelle : papier froid, encre ardoise, bleu « câble réseau ». Polices système uniquement. */
-@theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-
-  --color-fond: #f3f6f8;
-  --color-surface: #ffffff;
-  --color-encre: #15202b;
-  --color-discret: #4b5968;
-  --color-trait: #d3dbe2;
-  --color-accent: #1d5c9e;
-  --color-sur-accent: #ffffff;
-  --color-erreur: #b42318;
+/* Polices auto-hébergées (licence OFL, voir public/polices/LICENCE-OFL.txt) : variables sur l'axe des graisses. */
+@font-face {
+  font-family: 'Inter';
+  src: url('/polices/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/polices/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/polices/jetbrains-mono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
 }
 
-/* Sombre : surcharge hors couche, donc prioritaire sur @layer theme. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-fond: #0f1720;
-    --color-surface: #16212c;
-    --color-encre: #e3eaf0;
-    --color-discret: #9dadbc;
-    --color-trait: #2a3846;
-    --color-accent: #79aee6;
-    --color-sur-accent: #0f1720;
-    --color-erreur: #f19a8f;
-  }
+/* Identité « hybride premium » : interface claire, sections techniques en bleu nuit.
+   Les noms de jetons restent ceux de la v1 : tous les composants (site et admin) héritent de la nouvelle palette. */
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-titre: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --color-fond: #f8fafc;
+  --color-surface: #ffffff;
+  --color-encre: #172033;
+  --color-discret: #64748b; /* 4,7:1 sur le fond, 4,8:1 sur blanc : AA */
+  --color-trait: #e2e8f0;
+  --color-accent: #2563eb; /* 5,2:1 sur blanc : AA */
+  --color-sur-accent: #ffffff;
+  --color-nuit: #101d35;
+  /* Cyan : 2,4:1 sur blanc, donc jamais pour du texte sur fond clair — décoration, ou texte sur bleu nuit (7,5:1). */
+  --color-cyan: #06b6d4;
+  --color-erreur: #b42318;
+  --color-succes: #047857;
 }
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
+  }
+
+  html {
+    /* L'en-tête collant ne doit pas masquer le haut d'une section atteinte par une ancre. */
+    scroll-padding-top: 5.5rem;
   }
 
   body {
     background-color: var(--color-fond);
     color: var(--color-encre);
-    line-height: 1.6;
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-titre);
+    letter-spacing: -0.015em;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 }
 
+/* Briques réutilisables (évitent de répéter les mêmes listes de classes dans chaque composant). */
+@layer components {
+  .carte {
+    border: 1px solid var(--color-trait);
+    border-radius: 0.875rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(16 29 53 / 0.04);
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .carte-interactive:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-trait));
+    box-shadow: 0 10px 30px -12px rgb(16 29 53 / 0.18);
+    transform: translateY(-2px);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--color-trait);
+    border-radius: 999px;
+    background-color: var(--color-fond);
+    padding: 0.15rem 0.65rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--color-encre);
+  }
+
+  .surtitre {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-accent);
+    border-radius: 0.6rem;
+    padding: 0.625rem 1.1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .bouton-primaire {
+    background-color: var(--color-accent);
+    color: var(--color-sur-accent);
+  }
+  .bouton-primaire:hover {
+    background-color: #1d4ed8;
+    box-shadow: 0 6px 18px -8px rgb(37 99 235 / 0.6);
+  }
+  .bouton-secondaire {
+    background-color: var(--color-surface);
+    color: var(--color-accent);
+  }
+  .bouton-secondaire:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 6%, white);
+  }
+}
+
+/* Apparition douce au défilement (navigateurs qui gèrent les animations liées au défilement), jamais si
+   l'utilisateur a demandé moins de mouvement. Sans prise en charge : contenu affiché normalement. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  @supports (animation-timeline: view()) {
+    .apparition {
+      animation: apparition linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
