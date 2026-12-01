@@ -23,8 +23,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
   template: `
     <section id="domaines" tabindex="-1" aria-labelledby="titre-domaines" class="border-t border-trait outline-none">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <p class="surtitre">01 — Expertise</p>
-        <h2 id="titre-domaines" class="mt-2 text-3xl font-bold sm:text-4xl">Domaines d'expertise</h2>
+        <h2 id="titre-domaines" class="text-3xl font-bold sm:text-4xl">Compétences</h2>
 
         <!-- Légende des statuts : la même pastille est reprise devant chaque compétence. -->
         <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-discret" aria-label="Légende des statuts">

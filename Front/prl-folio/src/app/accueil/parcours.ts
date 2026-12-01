@@ -13,8 +13,7 @@ const GROUPES: { categorie: EtapeParcours['categorie']; titre: string }[] = [
   template: `
     <section id="parcours" tabindex="-1" aria-labelledby="titre-parcours" class="border-t border-trait outline-none">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <p class="surtitre">03 — Parcours</p>
-        <h2 id="titre-parcours" class="mt-2 text-3xl font-bold sm:text-4xl">Parcours professionnel</h2>
+        <h2 id="titre-parcours" class="text-3xl font-bold sm:text-4xl">Parcours</h2>
 
         @for (groupe of groupes(); track groupe.categorie) {
           <h3 class="mt-10 text-xl font-semibold">{{ groupe.titre }}</h3>

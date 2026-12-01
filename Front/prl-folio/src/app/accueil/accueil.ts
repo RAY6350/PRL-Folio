@@ -27,14 +27,10 @@ export const DESCRIPTION_ACCUEIL =
       <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
       <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <p class="surtitre">02 — Réalisations</p>
-          <h2 id="titre-projets" class="mt-2 text-3xl font-bold sm:text-4xl">Projets et laboratoires</h2>
+          <h2 id="titre-projets" class="text-3xl font-bold sm:text-4xl">Projets</h2>
           @for (groupe of groupes(); track groupe.libelle) {
             <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
-            <div class="mt-10 flex items-baseline gap-3">
-              <h3 class="text-xl font-semibold">{{ groupe.libelle }}</h3>
-              <p class="text-sm text-discret">{{ groupe.aide }}</p>
-            </div>
+            <h3 class="mt-10 text-xl font-semibold">{{ groupe.libelle }}</h3>
             <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               @for (projet of groupe.projets; track projet.slug) {
                 <li><app-carte-projet [projet]="projet" /></li>
@@ -71,8 +67,8 @@ export class Accueil {
   protected readonly groupes = computed(() => {
     const projets = this.contenu()?.projets ?? [];
     return [
-      { libelle: 'Projets professionnels', aide: 'Applications réelles, en ligne ou internes.', projets: projets.filter((p) => p.type === 'production') },
-      { libelle: 'Laboratoires techniques', aide: 'Environnements de test montés pour pratiquer.', projets: projets.filter((p) => p.type === 'lab') },
+      { libelle: 'Projets professionnels', projets: projets.filter((p) => p.type === 'production') },
+      { libelle: 'Laboratoires techniques', projets: projets.filter((p) => p.type === 'lab') },
     ];
   });
 

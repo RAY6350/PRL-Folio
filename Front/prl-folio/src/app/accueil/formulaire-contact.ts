@@ -39,7 +39,6 @@ const CHAMP = 'champ';
   template: `
     <form novalidate (submit)="envoyer($event)" class="relative space-y-5" aria-labelledby="titre-formulaire">
       <h3 id="titre-formulaire" class="text-xl font-semibold">Envoyer un message</h3>
-      <p class="-mt-3 text-sm text-discret">Votre message m'arrive directement ; je vous réponds par email.</p>
 
       @let eNom = erreur(f.nom);
       <div>

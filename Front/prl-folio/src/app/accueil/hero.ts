@@ -17,7 +17,6 @@ import { Icone } from '../mise-en-page/icone';
           </p>
           <h1 class="mt-3 text-[2.25rem] font-bold leading-[1.1] sm:text-5xl">{{ profil().nom }}</h1>
           <p class="mt-3 text-xl font-medium text-accent sm:text-2xl">{{ profil().titre }}</p>
-          <p class="mt-1 font-mono text-sm text-discret">Infrastructure · Automatisation · CI/CD</p>
           <p class="mt-5 max-w-prose text-[1.05rem] text-discret">{{ profil().accroche }}</p>
 
           <ul class="mt-7 flex flex-wrap gap-3">

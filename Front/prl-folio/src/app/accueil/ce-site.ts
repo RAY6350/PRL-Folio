@@ -6,12 +6,12 @@ interface Etape { titre: string; detail: string; mode: Mode; code?: string; }
 // Chaîne réelle de ce portfolio (voir .github/workflows et deploiement/) : rien d'inventé.
 const ETAPES: Etape[] = [
   { titre: 'Git push', detail: 'Je pousse sur la branche principale.', mode: 'manuel', code: 'git push origin main' },
-  { titre: 'GitHub Actions', detail: 'Le pipeline se déclenche à chaque push sur main.', mode: 'auto' },
-  { titre: 'Tests du front et de l\'API', detail: 'Vitest côté Angular, JUnit côté Spring Boot : un échec arrête tout.', mode: 'auto' },
+  { titre: 'GitHub Actions', detail: 'Lancé à chaque push sur main.', mode: 'auto' },
+  { titre: 'Tests du front et de l\'API', detail: 'Vitest (Angular) et JUnit (Spring Boot). Un test en échec arrête tout.', mode: 'auto' },
   { titre: 'Images Docker', detail: 'Deux images : le front Node (rendu serveur) et l\'API Spring Boot.', mode: 'auto' },
   { titre: 'GitHub Container Registry', detail: 'Publication des deux images, étiquetées par commit.', mode: 'auto' },
   { titre: 'Récupération sur le VPS', detail: 'Connexion SSH avec une clé limitée à une seule commande.', mode: 'auto', code: 'docker compose pull' },
-  { titre: 'Déploiement Docker Compose', detail: 'Seuls les conteneurs du portfolio sont remplacés ; échec si l\'API n\'est pas saine.', mode: 'auto', code: 'docker compose up -d --wait' },
+  { titre: 'Déploiement Docker Compose', detail: 'Seuls les conteneurs du portfolio sont remplacés. Si l\'API ne démarre pas, le déploiement échoue.', mode: 'auto', code: 'docker compose up -d --wait' },
   { titre: 'En service', detail: 'nginx (TLS) → front Node → API Spring Boot → PostgreSQL.', mode: 'auto' },
   { titre: 'Sauvegardes de la base', detail: 'Avant chaque mise à jour et chaque nuit ; restauration par script.', mode: 'auto' },
 ];
@@ -27,11 +27,10 @@ const MANUEL = [
   template: `
     <section id="ce-site" tabindex="-1" aria-labelledby="titre-ce-site" class="bg-nuit text-slate-300 outline-none">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <p class="surtitre text-cyan">04 — Infrastructure</p>
-        <h2 id="titre-ce-site" class="mt-2 text-3xl font-bold text-white sm:text-4xl">Architecture &amp; pipeline CI/CD</h2>
+        <h2 id="titre-ce-site" class="text-3xl font-bold text-white sm:text-4xl">Architecture &amp; pipeline CI/CD</h2>
         <p class="mt-4 max-w-3xl">
-          Ce portfolio tourne dans des conteneurs sur mon VPS : un front Angular avec rendu serveur sous Node, une API
-          Spring Boot et une base PostgreSQL. Chaque mise à jour suit le même chemin, de mon poste jusqu'à la production.
+          Ce site tourne sur mon VPS, dans des conteneurs Docker : un front Angular (rendu serveur sous Node), une API
+          Spring Boot et une base PostgreSQL. Voici ce qui se passe à chaque mise à jour.
         </p>
 
         <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Légende">
@@ -64,7 +63,7 @@ const MANUEL = [
         <div class="mt-12 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
             <h3 class="text-xl font-semibold text-white">Opérations manuelles</h3>
-            <p class="mt-2 text-sm">Le reste est fait une fois, à la main, en suivant le guide de déploiement :</p>
+            <p class="mt-2 text-sm">Faites une seule fois, à la main :</p>
             <ul class="mt-4 space-y-2">
               @for (op of manuel; track op) {
                 <li class="relative pl-5 before:absolute before:left-0 before:top-[0.6em] before:size-2 before:rounded-full before:border-2 before:border-amber-300">{{ op }}</li>

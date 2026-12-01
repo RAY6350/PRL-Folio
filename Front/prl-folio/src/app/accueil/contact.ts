@@ -10,12 +10,8 @@ import { FormulaireContact } from './formulaire-contact';
     <section id="contact" tabindex="-1" aria-labelledby="titre-contact" class="border-t border-trait outline-none">
       <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
         <div>
-          <p class="surtitre">05 — Contact</p>
-          <h2 id="titre-contact" class="mt-2 text-3xl font-bold sm:text-4xl">Travaillons ensemble</h2>
-          <p class="mt-4 max-w-prose text-discret">
-            Pour un poste ou une mission en administration systèmes et réseaux ou en DevOps, le plus simple est de
-            m'écrire. Je suis basé à {{ profil().ville }}.
-          </p>
+          <h2 id="titre-contact" class="text-3xl font-bold sm:text-4xl">Contact</h2>
+          <p class="mt-4 max-w-prose text-discret">Je suis basé à {{ profil().ville }}. Pour un poste ou une mission, écrivez-moi.</p>
           <ul class="mt-8 space-y-3">
             <li>
               <a [href]="'mailto:' + profil().email" class="carte carte-interactive flex items-center gap-4 p-4">
