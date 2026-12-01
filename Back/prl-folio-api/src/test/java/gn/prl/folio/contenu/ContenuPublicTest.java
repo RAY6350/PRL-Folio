@@ -101,6 +101,10 @@ class ContenuPublicTest {
 		});
 		assertThat(competences).filteredOn(c -> c.get("texte").startsWith("Cisco IOS")).extracting(c -> c.get("statut"))
 			.containsExactly("lab");
+		// V6 : le déploiement automatisé est en cours d'apprentissage, et pas de GitLab.
+		assertThat(competences).filteredOn(c -> c.get("texte").startsWith("Déploiement automatisé"))
+			.extracting(c -> c.get("statut")).containsExactly("apprentissage");
+		assertThat(competences).extracting(c -> c.get("texte")).noneMatch(t -> t.contains("GitLab"));
 		assertThat((List<String>) domaines.get(3).get("preuves")).containsExactly("lab-supervision-linux");
 		// La supervision a quitté la carte Réseau.
 		assertThat((List<Map<String, String>>) domaines.get(0).get("competences")).extracting(c -> c.get("texte"))
