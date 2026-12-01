@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { servir } from '../api/fixtures.spec-utils';
@@ -46,4 +47,29 @@ describe('Entete', () => {
     expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', '/api/cv']);
     expect(racine.querySelector('header')?.innerHTML).not.toMatch(/\border-/);
   });
+
+  it('menu mobile : le bouton ouvre et ferme la navigation (aria-expanded)', async () => {
+    const bouton = racine.querySelector<HTMLButtonElement>('button[aria-controls="navigation-principale"]')!;
+    const nav = racine.querySelector('#navigation-principale')!;
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList).toContain('hidden');
+    bouton.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(bouton.getAttribute('aria-expanded')).toBe('true');
+    expect(nav.classList).not.toContain('hidden');
+  });
+
+  it('thème jour / nuit : le bouton bascule, mémorise et pose data-theme sur <html>', async () => {
+    const bouton = Array.from(racine.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('Thème nuit'))!;
+    const avant = bouton.getAttribute('aria-pressed');
+    bouton.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    const apres = bouton.getAttribute('aria-pressed');
+    expect(apres).not.toBe(avant);
+    expect(document.documentElement.dataset['theme']).toBe(apres === 'true' ? 'sombre' : 'clair');
+    expect(localStorage.getItem('theme')).toBe(document.documentElement.dataset['theme']);
+    bouton.click();
+    localStorage.removeItem('theme');
+  });
 });
+

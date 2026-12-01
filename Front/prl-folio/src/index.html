@@ -8,6 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d35">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Thème avant le premier affichage : choix mémorisé, sinon réglage de l'appareil (aucun flash). -->
+  <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='sombre'||t==='clair'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair')}catch(e){}</script>
   <!-- Polices du premier écran (texte et titres) chargées tôt ; JetBrains Mono suit à la demande. -->
   <link rel="preload" href="/polices/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/polices/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>

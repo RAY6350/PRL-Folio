@@ -3,8 +3,8 @@ import { afterNextRender, Injector } from '@angular/core';
 import { FieldTree, TreeValidationResult, ValidationError } from '@angular/forms/signals';
 
 // Outils communs aux éditeurs d'administration (même apparence que le formulaire de contact public).
-export const CHAMP = 'mt-1 block w-full rounded border border-trait bg-surface px-3 py-2 text-encre aria-[invalid=true]:border-erreur';
-export const BOUTON = 'rounded border border-accent bg-accent px-4 py-2.5 font-medium text-sur-accent disabled:opacity-60';
+export const CHAMP = 'champ';
+export const BOUTON = 'bouton bouton-primaire disabled:opacity-60';
 export const BOUTON_SECONDAIRE = 'rounded border border-accent px-3 py-1.5 font-medium text-accent disabled:opacity-60';
 export const BOUTON_DANGER = 'rounded border border-erreur px-3 py-1.5 font-medium text-erreur disabled:opacity-60';
 /** Petits boutons de liste (Monter, Descendre, Supprimer) ; aria-disabled garde le focus en bout de liste. */

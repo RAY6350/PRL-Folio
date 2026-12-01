@@ -36,7 +36,8 @@ describe('App', () => {
 
   it("pied : nom, ville et contacts reçus de l'API, sans numéro de téléphone", async () => {
     const pied = (await servir(TestBed.createComponent(App))).querySelector('footer')!;
-    expect(pied.textContent).toContain('Pepe Raymond Lamah, Conakry, Guinée');
+    expect(pied.textContent).toContain('Pepe Raymond Lamah');
+    expect(pied.textContent).toContain('Conakry, Guinée');
     expect(pied.querySelector('a[href="mailto:raymondlamah@gmail.com"]')).not.toBeNull();
     expect(pied.innerHTML).not.toMatch(/\+224|626\s?33/);
   });

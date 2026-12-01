@@ -6,17 +6,22 @@ import { PROFIL } from '../api/contenu';
   selector: 'app-pied',
   imports: [RouterLink],
   template: `
-    <footer class="border-t border-trait">
+    <footer class="border-t border-trait bg-surface">
       @if (ressource.hasValue()) {
         @let profil = ressource.value();
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-6 text-sm text-discret sm:px-6">
-          <p>© {{ annee }} {{ profil.nom }}, {{ profil.ville }}</p>
-          <ul class="flex flex-wrap gap-x-5 gap-y-1">
-            <li><a [href]="'mailto:' + profil.email" class="text-accent underline underline-offset-4">{{ profil.email }}</a></li>
-            <li><a [href]="profil.linkedin" rel="me noopener" target="_blank" class="text-accent underline underline-offset-4">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>
-            <li><a routerLink="/admin" class="text-accent underline underline-offset-4">Administration</a></li>
+        <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="font-titre font-bold">{{ profil.nom }}</p>
+            <p class="text-sm text-discret">{{ profil.titre }} · {{ profil.ville }}</p>
+          </div>
+          <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+            <li><a [href]="'mailto:' + profil.email" class="text-discret hover:text-accent">{{ profil.email }}</a></li>
+            <li><a [href]="profil.linkedin" rel="me noopener" target="_blank" class="text-discret hover:text-accent">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>
+            <li><a [href]="profil.cv" download class="text-discret hover:text-accent">CV<span class="sr-only"> au format PDF</span></a></li>
+            <li><a routerLink="/admin" class="text-discret hover:text-accent">Administration</a></li>
           </ul>
         </div>
+        <p class="border-t border-trait py-4 text-center text-xs text-discret">© {{ annee }} {{ profil.nom }}</p>
       }
     </footer>
   `,

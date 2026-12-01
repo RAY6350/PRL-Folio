@@ -1,52 +1,109 @@
-import { Component, inject } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PROFIL } from '../api/contenu';
+import { Icone } from './icone';
+import { Theme } from './theme';
+
+const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
 
 @Component({
   selector: 'app-entete',
-  imports: [RouterLink],
+  imports: [RouterLink, Icone],
   template: `
-    <header class="border-b border-trait bg-surface">
+    <header class="sticky top-0 z-40 border-b border-trait bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
       <!-- Premier élément focalisable de la page, placé dans un repère (règle axe « region »). -->
       <a
         [routerLink]="[]"
         fragment="contenu"
-        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:font-medium focus:text-accent"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:font-medium focus:text-accent"
         >Aller au contenu</a
       >
-      <!-- Ordre du DOM = ordre visuel à toutes les largeurs : nom, navigation, CV (pas de classe « order »). -->
-      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-4 sm:px-6">
+      <!-- Ordre du DOM = ordre visuel à toutes les largeurs : nom, navigation, actions (pas de classe « order »). -->
+      <div class="mx-auto flex max-w-6xl items-center gap-x-3 px-4 py-3 sm:gap-x-6 sm:px-6">
         <!-- Profil absent (chargement, API en erreur) : ni nom ni CV, plutôt qu'un lien vide. -->
         @if (profil.hasValue()) {
-          <a routerLink="/" class="w-full leading-tight md:w-auto">
-            <span class="block text-lg font-semibold tracking-tight">{{ profil.value().nom }}</span>
-            <span class="hidden text-sm text-discret sm:block">{{ profil.value().titre }}</span>
+          <a routerLink="/" class="mr-auto min-w-0 leading-tight">
+            <span class="block truncate font-titre text-base font-bold tracking-tight sm:text-lg">{{ profil.value().nom }}</span>
+            <span class="hidden truncate text-xs text-discret sm:block">{{ profil.value().titre }}</span>
           </a>
         }
-        <nav aria-label="Navigation principale" class="flex-1 md:flex-none">
-          <ul class="flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem]">
+        <!-- Mobile : panneau déroulant sous l'en-tête (position absolue, l'ordre du DOM ne change pas). -->
+        <nav id="navigation-principale" aria-label="Navigation principale"
+          class="absolute inset-x-0 top-full border-b border-trait bg-surface px-4 py-3 shadow-lg md:static md:block md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+          [class.hidden]="!menuOuvert()">
+          <ul class="mx-auto flex max-w-6xl flex-col gap-1 md:flex-row">
             @for (lien of liens; track lien.fragment) {
               <li>
-                <a routerLink="/" [fragment]="lien.fragment" class="text-discret underline-offset-4 hover:text-encre hover:underline">{{ lien.libelle }}</a>
+                <a routerLink="/" [fragment]="lien.fragment" (click)="menuOuvert.set(false)"
+                  [attr.aria-current]="active() === lien.fragment ? 'location' : null"
+                  class="block rounded-lg px-3 py-2 text-[0.95rem] font-medium text-discret transition-colors hover:bg-fond hover:text-encre aria-[current=location]:bg-fond aria-[current=location]:text-accent"
+                  >{{ lien.libelle }}</a>
               </li>
             }
           </ul>
         </nav>
-        @if (profil.hasValue()) {
-          <a [href]="profil.value().cv" download class="shrink-0 rounded border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-sur-accent"
-            >CV<span class="sr-only"> au format PDF</span></a
-          >
-        }
+        <div class="flex shrink-0 items-center gap-2" [class.mr-auto]="!profil.hasValue()">
+          <button type="button" (click)="theme.basculer()" [attr.aria-pressed]="theme.actuel() === 'sombre'"
+            class="inline-flex size-10 items-center justify-center rounded-lg border border-trait text-discret transition-colors hover:text-encre">
+            <span class="sr-only">Thème nuit</span>
+            @if (theme.actuel() === 'sombre') {
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            } @else {
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+            }
+          </button>
+          @if (profil.hasValue()) {
+            <a [href]="profil.value().cv" download class="bouton bouton-primaire px-3.5 py-2 text-sm"
+              ><app-icone nom="telecharger" [taille]="16" />CV<span class="sr-only"> au format PDF</span></a
+            >
+          }
+          <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg border border-trait md:hidden"
+            [attr.aria-expanded]="menuOuvert()" aria-controls="navigation-principale" (click)="menuOuvert.set(!menuOuvert())">
+            <span class="sr-only">Menu</span>
+            <app-icone [nom]="menuOuvert() ? 'fermer' : 'menu'" [taille]="20" />
+          </button>
+        </div>
       </div>
     </header>
   `,
 })
 export class Entete {
   protected readonly profil = inject(PROFIL);
+  protected readonly theme = inject(Theme);
+  protected readonly menuOuvert = signal(false);
+  /** Section de l'accueil actuellement à l'écran (navigateur seulement). */
+  protected readonly active = signal<string | null>(null);
   protected readonly liens = [
     { fragment: 'domaines', libelle: 'Domaines' },
     { fragment: 'projets', libelle: 'Projets' },
     { fragment: 'parcours', libelle: 'Parcours' },
     { fragment: 'contact', libelle: 'Contact' },
   ];
+
+  constructor() {
+    const detruire = inject(DestroyRef);
+    // Section active : la dernière dont le haut est passé sous l'en-tête. Écoute passive, calcul une fois par image.
+    afterNextRender(() => {
+      let enAttente = false;
+      const calculer = () => {
+        enAttente = false;
+        const seuil = 120;
+        let courante: string | null = null;
+        for (const id of SECTIONS) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= seuil) courante = id;
+        }
+        this.active.set(courante);
+      };
+      const auDefilement = () => {
+        if (!enAttente) {
+          enAttente = true;
+          requestAnimationFrame(calculer);
+        }
+      };
+      window.addEventListener('scroll', auDefilement, { passive: true });
+      detruire.onDestroy(() => window.removeEventListener('scroll', auDefilement));
+      calculer();
+    });
+  }
 }

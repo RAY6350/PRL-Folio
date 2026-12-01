@@ -27,7 +27,7 @@ import { Icone } from '../mise-en-page/icone';
             <span class="font-mono text-sm text-white/80">{{ p.nom }}</span>
           </div>
         }
-        <span class="badge absolute left-3 top-3 border-transparent bg-white/95 text-[0.75rem] font-medium shadow-sm">
+        <span class="badge absolute left-3 top-3 border-transparent bg-surface/95 text-[0.75rem] font-medium shadow-sm">
           <span aria-hidden="true" [class]="'inline-block size-2 rounded-full ' + pastille()"></span>{{ statut() }}
         </span>
       </div>
@@ -66,6 +66,6 @@ export class CarteProjet {
     this.estLab() ? 'Laboratoire' : this.projet().lien ? 'En production' : 'Application interne',
   );
   protected readonly pastille = computed(() =>
-    this.estLab() ? 'border-2 border-accent bg-white' : this.projet().lien ? 'bg-succes' : 'bg-discret',
+    this.estLab() ? 'border-2 border-accent bg-surface' : this.projet().lien ? 'bg-succes' : 'bg-discret',
   );
 }

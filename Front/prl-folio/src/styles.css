@@ -44,9 +44,27 @@
   --color-succes: #047857;
 }
 
+/* Thème nuit : choisi par le bouton de l'en-tête (mémorisé), sinon selon le réglage de l'appareil.
+   L'attribut est posé avant l'affichage par le petit script de index.html (pas de flash clair). */
+:root[data-theme='sombre'] {
+  --color-fond: #0b1424;
+  --color-surface: #111d33;
+  --color-encre: #e2e8f0;
+  --color-discret: #94a3b8; /* 6,4:1 sur la surface */
+  --color-trait: #22314d;
+  --color-accent: #60a5fa; /* 6,6:1 sur la surface */
+  --color-sur-accent: #0b1424;
+  --color-nuit: #070e1c;
+  --color-erreur: #f97066;
+  --color-succes: #34d399;
+}
+
 @layer base {
   :root {
     color-scheme: light;
+  }
+  :root[data-theme='sombre'] {
+    color-scheme: dark;
   }
 
   html {
@@ -86,6 +104,29 @@
 
 /* Briques réutilisables (évitent de répéter les mêmes listes de classes dans chaque composant). */
 @layer components {
+  /* Champ de formulaire (site et admin). */
+  .champ {
+    display: block;
+    width: 100%;
+    margin-top: 0.3rem;
+    border: 1px solid var(--color-trait);
+    border-radius: 0.6rem;
+    background-color: var(--color-surface);
+    padding: 0.6rem 0.8rem;
+    color: var(--color-encre);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .champ:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+  .champ[aria-invalid='true'] {
+    border-color: var(--color-erreur);
+  }
+
   .carte {
     border: 1px solid var(--color-trait);
     border-radius: 0.875rem;
@@ -141,7 +182,7 @@
     color: var(--color-sur-accent);
   }
   .bouton-primaire:hover {
-    background-color: #1d4ed8;
+    background-color: color-mix(in srgb, var(--color-accent) 85%, black);
     box-shadow: 0 6px 18px -8px rgb(37 99 235 / 0.6);
   }
   .bouton-secondaire {
@@ -149,7 +190,7 @@
     color: var(--color-accent);
   }
   .bouton-secondaire:hover {
-    background-color: color-mix(in srgb, var(--color-accent) 6%, white);
+    background-color: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
   }
 }
 

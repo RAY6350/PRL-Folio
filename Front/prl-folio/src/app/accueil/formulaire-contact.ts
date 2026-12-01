@@ -13,6 +13,7 @@ import {
   TreeValidationResult,
 } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
+import { Icone } from '../mise-en-page/icone';
 
 const VIDE = { nom: '', email: '', entreprise: '', message: '', siteWeb: '' };
 type Statut = 'succes' | 'trop' | 'erreur' | null;
@@ -30,14 +31,15 @@ const schemaContact = (c: SchemaPathTree<typeof VIDE>) => {
   maxLength(c.message, 3000, { message: 'Entre 20 et 3000 caractères.' });
 };
 
-const CHAMP = 'mt-1 block w-full rounded border border-trait bg-surface px-3 py-2 text-encre aria-[invalid=true]:border-erreur';
+const CHAMP = 'champ';
 
 @Component({
   selector: 'app-formulaire-contact',
-  imports: [FormField],
+  imports: [FormField, Icone],
   template: `
     <form novalidate (submit)="envoyer($event)" class="relative space-y-5" aria-labelledby="titre-formulaire">
       <h3 id="titre-formulaire" class="text-xl font-semibold">Envoyer un message</h3>
+      <p class="-mt-3 text-sm text-discret">Votre message m'arrive directement ; je vous réponds par email.</p>
 
       @let eNom = erreur(f.nom);
       <div>
@@ -80,11 +82,11 @@ const CHAMP = 'mt-1 block w-full rounded border border-trait bg-surface px-3 py-
 
       <!-- Inactif jusqu'à l'hydratation : un envoi natif rechargerait la page et perdrait le message saisi. -->
       <button type="submit" [disabled]="!ouvertA() || f().submitting()"
-        class="rounded border border-accent bg-accent px-4 py-2.5 font-medium text-sur-accent disabled:opacity-60">
-        {{ f().submitting() ? 'Envoi en cours…' : 'Envoyer' }}
+        class="bouton bouton-primaire disabled:opacity-60">
+        <app-icone nom="envoi" [taille]="18" />{{ f().submitting() ? 'Envoi en cours…' : 'Envoyer le message' }}
       </button>
 
-      <p aria-live="polite" class="font-medium">
+      <p aria-live="polite" class="font-medium" [class.text-succes]="statut() === 'succes'" [class.text-erreur]="statut() === 'trop' || statut() === 'erreur'">
         @switch (statut()) {
           @case ('succes') { Merci, votre message est bien arrivé. Je vous réponds rapidement. }
           @case ('trop') { Trop de messages envoyés. Réessayez dans une heure, ou écrivez-moi directement par email. }

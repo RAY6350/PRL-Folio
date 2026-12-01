@@ -94,8 +94,14 @@ describe('Accueil', () => {
 
   it('les liens de contact ont un texte compréhensible hors contexte', () => {
     const contact = racine.querySelector('#contact')!;
-    expect(contact.querySelector(`a[href="${PROFIL.linkedin}"]`)?.textContent?.trim()).toBe('Profil LinkedIn (nouvel onglet)');
-    expect(contact.querySelector('a[href="/api/cv"]')?.textContent?.trim()).toBe('Télécharger le CV (PDF)');
+    // Texte lu par un lecteur d'écran : sans les étiquettes décoratives (aria-hidden).
+    const nomAccessible = (a: Element | null) => {
+      const copie = a!.cloneNode(true) as Element;
+      copie.querySelectorAll('[aria-hidden="true"]').forEach((e) => e.remove());
+      return copie.textContent?.trim();
+    };
+    expect(nomAccessible(contact.querySelector(`a[href="${PROFIL.linkedin}"]`))).toBe('Profil LinkedIn (nouvel onglet)');
+    expect(nomAccessible(contact.querySelector('a[href="/api/cv"]'))).toBe('Télécharger le CV (PDF)');
   });
 
   it('remet la description par défaut (après une page projet) et pose les og:*', () => {
