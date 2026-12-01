@@ -62,5 +62,5 @@ import { Icone } from '../mise-en-page/icone';
 export class Hero {
   readonly profil = input.required<Profil>();
   // Domaines réellement pratiqués (voir les cartes « Domaines » pour le détail et le statut de chaque compétence).
-  protected readonly specialites = ['Linux', 'Docker', 'Réseaux', 'Virtualisation', 'CI/CD', 'Supervision'];
+  protected readonly specialites = ['MikroTik', 'Linux', 'Docker', 'Windows Server', 'Zabbix', 'GitHub Actions'];
 }
