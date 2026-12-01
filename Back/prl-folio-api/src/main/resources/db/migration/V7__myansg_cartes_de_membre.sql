@@ -10,7 +10,7 @@ insert into projet_fonctionnalite (projet_id, ordre, texte)
 select p.id, f.ordre, f.texte from projet p join (values
     (0, 'Inscription des membres en ligne, validée par les responsables.'),
     (1, 'Carte de membre générée automatiquement à partir du formulaire : photo, matricule et QR code, en PDF.'),
-    (2, 'Vérification de la carte en ligne grâce au QR code.'),
+    (2, 'Authenticité vérifiable : le QR code de la carte ouvre une page « Carte valide » avec la photo, le matricule et la saison, pour comparer avec la personne qui la présente.'),
     (3, 'Paiement de la cotisation par Orange Money.'),
     (4, 'Notifications et export des inscriptions.'),
     (5, 'Connexion avec un compte Google.')
