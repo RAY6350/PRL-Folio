@@ -28,7 +28,11 @@ const MANUEL = [
     <section id="ce-site" tabindex="-1" aria-labelledby="titre-ce-site" class="bg-nuit text-slate-300 outline-none">
       <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <h2 id="titre-ce-site" class="text-3xl font-bold text-white sm:text-4xl">Architecture &amp; pipeline CI/CD</h2>
-        <p class="mt-4 max-w-3xl">
+        <p class="mt-4 max-w-3xl text-lg text-white">
+          En bref : je modifie le site sur mon PC et je l'envoie sur GitHub. Tout le reste — tests, construction,
+          mise en ligne et sauvegardes — se fait automatiquement, sans que j'aie à me connecter au serveur.
+        </p>
+        <p class="mt-3 max-w-3xl">
           Ce site tourne sur mon VPS, dans des conteneurs Docker : un front Angular (rendu serveur sous Node), une API
           Spring Boot et une base PostgreSQL. Voici ce qui se passe à chaque mise à jour.
         </p>
