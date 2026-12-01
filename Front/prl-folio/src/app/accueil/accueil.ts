@@ -26,12 +26,16 @@ export const DESCRIPTION_ACCUEIL =
       <app-hero [profil]="contenu.profil" />
       <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
       <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
-        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-          <h2 id="titre-projets" class="text-[1.563rem] font-semibold tracking-tight">Projets</h2>
+        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <p class="surtitre">02 — Réalisations</p>
+          <h2 id="titre-projets" class="mt-2 text-3xl font-bold sm:text-4xl">Projets et laboratoires</h2>
           @for (groupe of groupes(); track groupe.libelle) {
             <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
-            <h3 class="mt-8 text-lg font-semibold">{{ groupe.libelle }}</h3>
-            <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-10 flex items-baseline gap-3">
+              <h3 class="text-xl font-semibold">{{ groupe.libelle }}</h3>
+              <p class="text-sm text-discret">{{ groupe.aide }}</p>
+            </div>
+            <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               @for (projet of groupe.projets; track projet.slug) {
                 <li><app-carte-projet [projet]="projet" /></li>
               }
@@ -67,8 +71,8 @@ export class Accueil {
   protected readonly groupes = computed(() => {
     const projets = this.contenu()?.projets ?? [];
     return [
-      { libelle: 'En production', projets: projets.filter((p) => p.type === 'production') },
-      { libelle: 'Labs', projets: projets.filter((p) => p.type === 'lab') },
+      { libelle: 'Projets professionnels', aide: 'Applications réelles, en ligne ou internes.', projets: projets.filter((p) => p.type === 'production') },
+      { libelle: 'Laboratoires techniques', aide: 'Environnements de test montés pour pratiquer.', projets: projets.filter((p) => p.type === 'lab') },
     ];
   });
 

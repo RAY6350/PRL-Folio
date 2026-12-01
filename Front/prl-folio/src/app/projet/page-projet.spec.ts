@@ -64,7 +64,9 @@ describe('PageProjet', () => {
     const racine = await rendre('lab-active-directory');
     expect(section(racine, 'Déploiement et exploitation')).toBeUndefined();
     expect(section(racine, 'Architecture de déploiement')).toBeUndefined();
-    expect(section(racine, 'Contexte')).toBeDefined();
+    expect(section(racine, 'Environnement')).toBeDefined();
+    expect(section(racine, 'Mis en place')).toBeDefined();
+    expect(racine.textContent).toContain('Laboratoire technique');
     expect(racine.querySelector('svg')).toBeNull();
   });
 

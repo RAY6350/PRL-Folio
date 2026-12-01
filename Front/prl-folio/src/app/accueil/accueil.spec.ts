@@ -88,7 +88,7 @@ describe('Accueil', () => {
 
   it('les groupes de projets ont un intertitre visible, les cartes un h4', () => {
     const titres = Array.from(racine.querySelectorAll('#projets h3')).map((h) => h.textContent?.trim());
-    expect(titres).toEqual(['En production', 'Labs']);
+    expect(titres).toEqual(['Projets professionnels', 'Laboratoires techniques']);
     expect(racine.querySelectorAll('#projets app-carte-projet h4').length).toBe(PROJETS.length);
   });
 

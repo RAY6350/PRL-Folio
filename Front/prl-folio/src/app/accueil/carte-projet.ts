@@ -1,45 +1,71 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Projet } from '../data/types';
+import { Icone } from '../mise-en-page/icone';
 
+/**
+ * Carte d'un projet en production ou d'un laboratoire. Même format d'image pour toutes (16/10) :
+ * sans capture, un panneau neutre au nom du projet la remplace. Les labs ont leur propre habillage
+ * (bordure pointillée, icône de labo) pour ne jamais être confondus avec un projet en production.
+ */
 @Component({
   selector: 'app-carte-projet',
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [NgOptimizedImage, RouterLink, Icone],
   host: { class: 'block h-full' },
   template: `
-    <article class="flex h-full flex-col overflow-hidden rounded border border-trait bg-surface">
-      @if (projet().captures[0]; as capture) {
-        <img
-          [ngSrc]="capture.src"
-          [width]="capture.largeur"
-          [height]="capture.hauteur"
-          [alt]="capture.alt"
-          class="aspect-[16/10] w-full border-b border-trait object-cover object-top"
-        />
-      }
+    @let p = projet();
+    <article class="carte carte-interactive apparition flex h-full flex-col overflow-hidden" [class.border-dashed]="estLab()">
+      <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-trait">
+        @if (p.captures[0]; as capture) {
+          <img [ngSrc]="capture.src" [width]="capture.largeur" [height]="capture.hauteur" [alt]="capture.alt"
+            class="h-full w-full object-cover object-top" />
+        } @else {
+          <!-- Pas encore de capture : panneau sobre (décoratif, le nom est répété dans le titre). -->
+          <div aria-hidden="true" class="flex h-full w-full flex-col items-center justify-center gap-3 bg-nuit text-cyan">
+            <app-icone [nom]="estLab() ? 'labo' : 'mallette'" [taille]="34" />
+            <span class="font-mono text-sm text-white/80">{{ p.nom }}</span>
+          </div>
+        }
+        <span class="badge absolute left-3 top-3 border-transparent bg-white/95 text-[0.75rem] font-medium shadow-sm">
+          <span aria-hidden="true" [class]="'inline-block size-2 rounded-full ' + pastille()"></span>{{ statut() }}
+        </span>
+      </div>
+
       <div class="flex flex-1 flex-col p-5">
-        <p class="text-sm text-discret">{{ projet().type === 'lab' ? 'Lab' : 'Application web' }}</p>
         <h4 class="text-lg font-semibold">
-          <a [routerLink]="['/projets', projet().slug]" class="underline-offset-4 hover:text-accent hover:underline">{{ projet().nom }}</a>
+          <a [routerLink]="['/projets', p.slug]" class="underline-offset-4 hover:text-accent hover:underline">{{ p.nom }}</a>
         </h4>
-        <p class="mt-2 text-discret">{{ projet().resume }}</p>
-        <ul class="mt-4 flex flex-wrap gap-1.5 text-sm" aria-label="Technologies">
-          @for (techno of projet().stack; track techno) {
-            <li class="rounded border border-trait px-2 py-0.5">{{ techno }}</li>
+        <p class="mt-2 text-discret">{{ p.resume }}</p>
+        @if (p.realisations[0]; as contribution) {
+          <p class="mt-3 text-sm"><span class="font-semibold">{{ estLab() ? 'Mis en place' : 'Ma contribution' }} :</span> {{ contribution }}</p>
+        }
+        <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+          @for (techno of p.stack; track techno) {
+            <li class="badge font-mono text-[0.72rem]">{{ techno }}</li>
           }
         </ul>
-        @if (projet().lien; as lien) {
-          <p class="mt-auto pt-4">
-            <a [href]="lien" target="_blank" rel="noopener" class="text-accent underline underline-offset-4"
-              >Voir le site<span class="sr-only"> {{ projet().nom }} (nouvel onglet)</span></a
-            >
-          </p>
-        }
+        <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 text-sm font-medium">
+          <a [routerLink]="['/projets', p.slug]" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
+            >Détails<span class="sr-only"> : {{ p.nom }}</span><app-icone nom="fleche" [taille]="15" /></a>
+          @if (p.lien; as lien) {
+            <a [href]="lien" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
+              >Voir le site<span class="sr-only"> {{ p.nom }} (nouvel onglet)</span><app-icone nom="lienExterne" [taille]="14" /></a>
+          }
+        </div>
       </div>
     </article>
   `,
 })
 export class CarteProjet {
   readonly projet = input.required<Projet>();
+
+  protected readonly estLab = computed(() => this.projet().type === 'lab');
+  /** Statut affiché seulement d'après les faits connus : en ligne (lien public), interne, ou laboratoire. */
+  protected readonly statut = computed(() =>
+    this.estLab() ? 'Laboratoire' : this.projet().lien ? 'En production' : 'Application interne',
+  );
+  protected readonly pastille = computed(() =>
+    this.estLab() ? 'border-2 border-accent bg-white' : this.projet().lien ? 'bg-succes' : 'bg-discret',
+  );
 }
