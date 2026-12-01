@@ -84,7 +84,8 @@ describe('TableauDeBord', () => {
     racine.querySelector('details')!.open = true;
     const { violations } = await axe.run(racine);
     expect(violations.map((v) => v.id)).toEqual([]);
-  });
+    // axe sur 30 lignes de tableau + le graphique : plus de 5 s quand la machine est chargée.
+  }, 20_000);
 });
 
 describe('CadreAdmin', () => {
