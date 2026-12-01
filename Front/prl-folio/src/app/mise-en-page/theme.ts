@@ -10,12 +10,13 @@ export type NomTheme = 'clair' | 'sombre';
 @Service()
 export class Theme {
   private readonly document = inject(DOCUMENT);
-  readonly actuel = signal<NomTheme>(this.document.documentElement.dataset['theme'] === 'sombre' ? 'sombre' : 'clair');
+  // getAttribute plutôt que dataset : le DOM du rendu serveur ne fournit pas dataset.
+  readonly actuel = signal<NomTheme>(this.document.documentElement.getAttribute('data-theme') === 'sombre' ? 'sombre' : 'clair');
 
   basculer() {
     const suivant: NomTheme = this.actuel() === 'sombre' ? 'clair' : 'sombre';
     this.actuel.set(suivant);
-    this.document.documentElement.dataset['theme'] = suivant;
+    this.document.documentElement.setAttribute('data-theme', suivant);
     try {
       this.document.defaultView?.localStorage.setItem('theme', suivant);
     } catch {

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { domainesResource, parcoursResource, PROFIL, projetsResource } from '../api/contenu';
 import { Indisponible } from '../erreur/indisponible';
-import { apercuDePartage } from '../mise-en-page/apercu';
+import { apercuDePartage, donneesStructurees } from '../mise-en-page/apercu';
 import { CarteProjet } from './carte-projet';
 import { CeSite } from './ce-site';
 import { Contact } from './contact';
@@ -75,5 +75,10 @@ export class Accueil {
   constructor() {
     const apercu = apercuDePartage();
     effect(() => apercu(TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, this.contenu()?.profil.photo));
+    const personne = donneesStructurees();
+    effect(() => {
+      const contenu = this.contenu();
+      if (contenu) personne(contenu.profil, contenu.domaines);
+    });
   }
 }

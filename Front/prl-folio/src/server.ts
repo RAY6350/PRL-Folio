@@ -21,6 +21,52 @@ app.use((_req, res, next) => {
   next();
 });
 
+// Moteurs de recherche : robots.txt et sitemap.xml, construits avec l'origine de la requête (domaine non figé)
+// et la liste des projets publiés. Hôte vérifié contre NG_ALLOWED_HOSTS, comme pour le rendu Angular.
+const API = process.env['API_INTERNE_URL'] ?? 'http://localhost:8080';
+const hotesAutorises = (process.env['NG_ALLOWED_HOSTS'] ?? 'localhost').split(',').map((h) => h.trim()).filter(Boolean);
+function origineDe(req: express.Request): string | null {
+  const hote = (req.headers.host ?? '').split(':')[0];
+  if (!hotesAutorises.includes(hote)) return null;
+  const proto = process.env['NG_TRUST_PROXY_HEADERS']?.includes('x-forwarded-proto')
+    ? String(req.headers['x-forwarded-proto'] ?? req.protocol).split(',')[0].trim()
+    : req.protocol;
+  return `${proto === 'https' ? 'https' : 'http'}://${req.headers.host}`;
+}
+
+app.get('/robots.txt', (req, res) => {
+  const origine = origineDe(req);
+  if (!origine) return void res.sendStatus(400);
+  res.type('text/plain').set('Cache-Control', 'public, max-age=86400')
+    .send(`User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: ${origine}/sitemap.xml
+`);
+});
+
+app.get('/sitemap.xml', async (req, res) => {
+  const origine = origineDe(req);
+  if (!origine) return void res.sendStatus(400);
+  try {
+    const reponse = await fetch(`${API}/api/public/projets`, { signal: AbortSignal.timeout(5000) });
+    if (!reponse.ok) throw new Error(String(reponse.status));
+    const projets = (await reponse.json()) as { slug: string }[];
+    const adresses = ['/', ...projets.map((p) => `/projets/${encodeURIComponent(p.slug)}`)];
+    const lignes = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...adresses.map((a) => `  <url><loc>${origine}${a}</loc></url>`),
+      '</urlset>',
+      '',
+    ];
+    res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(lignes.join('\n'));
+  } catch {
+    res.sendStatus(503);
+  }
+});
+
 // Administration : jamais indexée, même par un robot qui n'exécute pas le JavaScript (la balise meta robots
 // n'est posée que côté navigateur).
 app.use('/admin', (_req, res, next) => {

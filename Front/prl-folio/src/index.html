@@ -7,7 +7,9 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101d35">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <!-- Thème avant le premier affichage : choix mémorisé, sinon réglage de l'appareil (aucun flash). -->
   <script>try{var t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='sombre'||t==='clair'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair')}catch(e){}</script>
   <!-- Polices du premier écran (texte et titres) chargées tôt ; JetBrains Mono suit à la demande. -->
