@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -23,6 +24,8 @@ import org.springframework.web.multipart.MultipartFile;
 class AdminFichiersController {
 
 	private static final String PDF = "application/pdf";
+
+	private static final String PHOTO_ORIGINE = "amorce/pepe-raymond-lamah.webp";
 
 	private static final String FORMAT = "Format refusé : WebP, PNG ou JPEG pour une image, PDF pour le CV.";
 
@@ -66,6 +69,21 @@ class AdminFichiersController {
 				dimensions == null ? null : dimensions.largeur(), dimensions == null ? null : dimensions.hauteur());
 		return new Televerse(f.getId(), dimensions == null ? null : "/api/fichiers/" + f.getId(), f.getLargeur(),
 				f.getHauteur());
+	}
+
+	/**
+	 * Recrée la photo d'origine (celle du CV, livrée avec l'application) comme nouveau fichier, sans toucher au
+	 * profil : comme après un téléversement, le profil ne change qu'à « Enregistrer ».
+	 */
+	@PostMapping("/api/admin/fichiers/photo-origine")
+	@ResponseStatus(HttpStatus.CREATED)
+	Televerse photoOrigine() throws IOException {
+		byte[] contenu;
+		try (var entree = new ClassPathResource(PHOTO_ORIGINE).getInputStream()) {
+			contenu = entree.readAllBytes();
+		}
+		var f = stockage.enregistrer(contenu, "pepe-raymond-lamah.webp", "image/webp", 480, 480);
+		return new Televerse(f.getId(), "/api/fichiers/" + f.getId(), f.getLargeur(), f.getHauteur());
 	}
 
 	/** Remplace le CV du profil ; l'ancien, s'il n'est plus utilisé, est supprimé. */

@@ -160,6 +160,11 @@ export class AdminApi {
     return firstValueFrom(this.http.post<Televerse>('/api/admin/fichiers', corps));
   }
 
+  /** Recrée la photo d'origine (celle du CV) comme nouveau fichier ; le profil change à « Enregistrer ». */
+  photoOrigine(): Promise<Televerse> {
+    return firstValueFrom(this.http.post<Televerse>('/api/admin/fichiers/photo-origine', null));
+  }
+
   /** PDF déjà téléversé (`usage=cv`) ; l'ancien CV est supprimé s'il ne sert plus. */
   remplacerCv(fichierId: string): Promise<unknown> {
     return firstValueFrom(this.http.put('/api/admin/cv', { fichierId }));

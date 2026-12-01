@@ -46,6 +46,8 @@ const LIBELLES: Record<(typeof TEXTES)[number], string> = {
           <input id="profil-photo" type="file" accept="image/webp,image/png,image/jpeg" (change)="televerser($event)"
             class="mt-1 block w-full text-sm" [attr.aria-invalid]="ePhoto ? 'true' : null"
             [attr.aria-describedby]="ePhoto ? 'aide-profil-photo erreur-profil-photo' : 'aide-profil-photo'" />
+          <button type="button" class="mt-3 rounded border border-accent px-3 py-1.5 text-sm font-medium text-accent disabled:opacity-60"
+            [disabled]="envoiPhoto()" (click)="photoOrigine()">Reprendre la photo d'origine</button>
           <p id="aide-profil-photo" class="mt-1 text-sm text-discret">
             Le texte alternatif de la photo ne se modifie pas ici : il reste celui déjà publié.
           </p>
@@ -117,6 +119,20 @@ export class EditeurProfil {
       this.envoiPhoto.set(false);
       // Permet de choisir à nouveau le même fichier (sinon aucun événement change).
       entree.value = '';
+    }
+  }
+
+  /** Raccourci : la photo du CV revient dans l'aperçu ; « Enregistrer » la publie. */
+  protected async photoOrigine() {
+    this.erreurPhoto.set('');
+    this.envoiPhoto.set(true);
+    try {
+      const { id } = await this.api.photoOrigine();
+      this.f.photoId().value.set(id);
+    } catch {
+      this.erreurPhoto.set("La photo d'origine n'a pas pu être reprise. Réessayez.");
+    } finally {
+      this.envoiPhoto.set(false);
     }
   }
 

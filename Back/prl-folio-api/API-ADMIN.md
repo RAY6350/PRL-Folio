@@ -146,6 +146,10 @@ modification, il reste inchangé.
 - Plus de 5 Mo → 413. Usage absent ou autre → 400 sur `usage`. Rien n'est écrit en cas de refus.
 - Un fichier téléversé sert ensuite par son `id` : `photoId` du profil, `fichierId` d'une capture ou du CV.
 
+`POST /api/admin/fichiers/photo-origine` (sans corps) → 201 `{id, src, largeur: 480, hauteur: 480}` : recrée la
+photo d'origine (celle du CV) comme nouveau fichier. Le profil n'est pas modifié : envoyer ensuite `photoId` dans
+`PUT /api/admin/profil`.
+
 `PUT /api/admin/cv` — `{"fichierId": "…"}` (un PDF téléversé, sinon 400 sur `fichierId`) → 204. L'ancien CV,
 s'il n'est plus utilisé, est supprimé.
 

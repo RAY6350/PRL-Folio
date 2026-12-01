@@ -93,6 +93,20 @@ describe('EditeurProfil', () => {
     expect(statut()).toBe('Modifications enregistrées.');
   });
 
+  it("« Reprendre la photo d'origine » : nouvelle photo dans l'aperçu, publiée à l'enregistrement", async () => {
+    const bouton = Array.from(racine.querySelectorAll('button')).find((b) => b.textContent?.includes("photo d'origine"))!;
+    bouton.click();
+    const envoi = http.expectOne({ method: 'POST', url: '/api/admin/fichiers/photo-origine' });
+    envoi.flush({ id: 'photo-origine', src: '/api/fichiers/photo-origine', largeur: 480, hauteur: 480 }, { status: 201, statusText: 'Created' });
+    await stable();
+    expect(racine.querySelector('img')?.getAttribute('src')).toBe('/api/fichiers/photo-origine');
+    await enregistrer();
+    const requete = http.expectOne({ method: 'PUT', url: '/api/admin/profil' });
+    expect(requete.request.body.photoId).toBe('photo-origine');
+    requete.flush({ ...PROFIL, photoId: 'photo-origine' });
+    await stable();
+  });
+
   it('fichier refusé (413) → message sous le champ photo', async () => {
     const entree = champ('profil-photo');
     Object.defineProperty(entree, 'files', { value: [new File(['x'], 'grosse.png')] });

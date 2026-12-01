@@ -167,4 +167,18 @@ class AdminFichiersTest {
 		assertThat(jdbc.queryForObject("select count(*) from fichier where id = ?::uuid", Integer.class, ancienne))
 			.isZero();
 	}
+
+	@Test
+	void photoOrigineRecreeSansToucherAuProfil() throws Exception {
+		var avant = admin.<Map<String, Object>>lire("/api/admin/profil").get("photoId");
+		Map<String, Object> r = admin.lire(admin.envoyer("POST", "/api/admin/fichiers/photo-origine", null), 201);
+		assertThat(r.get("id")).isNotEqualTo(avant);
+		assertThat(r.get("src")).isEqualTo("/api/fichiers/" + r.get("id"));
+		assertThat(r).containsEntry("largeur", 480).containsEntry("hauteur", 480);
+		// Le profil ne change qu'à l'enregistrement, comme après un téléversement.
+		assertThat(admin.<Map<String, Object>>lire("/api/admin/profil").get("photoId")).isEqualTo(avant);
+		var image = admin.get((String) r.get("src"));
+		assertThat(image.statusCode()).isEqualTo(200);
+		assertThat(image.headers().firstValue("Content-Type")).hasValue("image/webp");
+	}
 }
