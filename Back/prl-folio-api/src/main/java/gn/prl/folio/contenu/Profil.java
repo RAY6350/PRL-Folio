@@ -1,6 +1,8 @@
 package gn.prl.folio.contenu;
 
 import gn.prl.folio.fichiers.Fichier;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -33,4 +35,12 @@ public class Profil {
 	@ManyToOne
 	@JoinColumn(name = "cv_id")
 	public Fichier cv;
+
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	public Anglais.ProfilEn en;
+
+	@ManyToOne
+	@JoinColumn(name = "cv_en_id")
+	public Fichier cvEn;
 }

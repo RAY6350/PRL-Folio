@@ -1,5 +1,7 @@
 package gn.prl.folio.contenu;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -30,6 +32,9 @@ public class EtapeParcours {
 	public String periode;
 
 	public int ordre;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	public Anglais.EtapeEn en;
 
 	@ElementCollection
 	@CollectionTable(name = "etape_point", joinColumns = @JoinColumn(name = "etape_id"))

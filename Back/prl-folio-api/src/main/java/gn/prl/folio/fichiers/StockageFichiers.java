@@ -111,7 +111,7 @@ public class StockageFichiers {
 			jdbc.query("""
 					delete from fichier f where f.id = ?
 					and not exists (select 1 from capture c where c.fichier_id = f.id)
-					and not exists (select 1 from profil p where p.photo_id = f.id or p.cv_id = f.id)
+					and not exists (select 1 from profil p where p.photo_id = f.id or p.cv_id = f.id or p.cv_en_id = f.id)
 					returning chemin""", r -> {
 				resoudre(r.getString(1)).ifPresent(chemin -> apresTransaction(true, chemin));
 			}, id);

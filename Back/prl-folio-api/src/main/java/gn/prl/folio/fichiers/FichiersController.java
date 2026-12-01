@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -50,7 +51,19 @@ class FichiersController {
 	@GetMapping("/api/cv")
 	ResponseEntity<Resource> cv(HttpServletRequest requete,
 			@RequestHeader(value = "Range", required = false) String plage) {
-		var cv = fichiers.cvDuProfil().flatMap(stockage::lire);
+		return envoyerCv(fichiers.cvDuProfil(), "cv-pepe-raymond-lamah.pdf", requete, plage);
+	}
+
+	/** CV anglais, compté avec le français. 404 s'il n'y en a pas (le profil anglais renvoie alors /api/cv). */
+	@GetMapping("/api/cv/en")
+	ResponseEntity<Resource> cvAnglais(HttpServletRequest requete,
+			@RequestHeader(value = "Range", required = false) String plage) {
+		return envoyerCv(fichiers.cvAnglaisDuProfil(), "cv-pepe-raymond-lamah-en.pdf", requete, plage);
+	}
+
+	private ResponseEntity<Resource> envoyerCv(Optional<Fichier> fichier, String nom, HttpServletRequest requete,
+			String plage) {
+		var cv = fichier.flatMap(stockage::lire);
 		if (cv.isEmpty()) {
 			return ResponseEntity.notFound().build();
 		}
@@ -63,7 +76,7 @@ class FichiersController {
 		var lu = cv.get();
 		return reponse(lu).cacheControl(CacheControl.noCache())
 			.header("Content-Disposition",
-					ContentDisposition.attachment().filename("cv-pepe-raymond-lamah.pdf").build().toString())
+					ContentDisposition.attachment().filename(nom).build().toString())
 			.body(new FileSystemResource(lu.chemin()));
 	}
 

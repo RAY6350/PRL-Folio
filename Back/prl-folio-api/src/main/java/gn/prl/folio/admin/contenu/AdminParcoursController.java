@@ -1,5 +1,6 @@
 package gn.prl.folio.admin.contenu;
 
+import gn.prl.folio.contenu.Anglais;
 import gn.prl.folio.contenu.EtapeParcours;
 import gn.prl.folio.contenu.EtapeParcoursRepository;
 import jakarta.validation.Valid;
@@ -35,11 +36,12 @@ class AdminParcoursController {
 			@NotBlank(message = Contenu.OBLIGATOIRE) String lieu,
 			@NotBlank(message = Contenu.OBLIGATOIRE) String periode,
 			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotBlank(message = Contenu.OBLIGATOIRE) String> points,
-			Integer ordre) {
+			Integer ordre,
+			Anglais.EtapeEn en) {
 	}
 
 	record EtapeAdmin(Long id, String categorie, String titre, String organisation, String lieu, String periode,
-			List<String> points, int ordre) {
+			List<String> points, int ordre, Anglais.EtapeEn en) {
 	}
 
 	private final EtapeParcoursRepository parcours;
@@ -88,6 +90,7 @@ class AdminParcoursController {
 		e.lieu = s.lieu().strip();
 		e.periode = s.periode().strip();
 		e.points = new ArrayList<>(s.points().stream().map(String::strip).toList());
+		e.en = s.en() == null ? null : s.en().normaliser();
 	}
 
 	private EtapeParcours trouver(Long id) {
@@ -96,6 +99,6 @@ class AdminParcoursController {
 
 	private static EtapeAdmin dto(EtapeParcours e) {
 		return new EtapeAdmin(e.id, e.categorie, e.titre, e.organisation, e.lieu, e.periode, List.copyOf(e.points),
-				e.ordre);
+				e.ordre, e.en);
 	}
 }

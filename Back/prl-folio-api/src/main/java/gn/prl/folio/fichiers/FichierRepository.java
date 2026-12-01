@@ -9,4 +9,7 @@ interface FichierRepository extends JpaRepository<Fichier, UUID> {
 
 	@Query("select p.cv from Profil p where p.id = 1")
 	Optional<Fichier> cvDuProfil();
+
+	@Query("select p.cvEn from Profil p where p.id = 1")
+	Optional<Fichier> cvAnglaisDuProfil();
 }

@@ -1,5 +1,6 @@
 package gn.prl.folio.admin.contenu;
 
+import gn.prl.folio.contenu.Anglais;
 import gn.prl.folio.admin.ErreurSaisie;
 import gn.prl.folio.contenu.ProfilRepository;
 import gn.prl.folio.fichiers.StockageFichiers;
@@ -10,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +33,8 @@ class AdminProfilController {
 			@NotBlank(message = Contenu.OBLIGATOIRE) String ville,
 			@NotBlank(message = Contenu.OBLIGATOIRE) @Email(message = "Adresse email invalide.") String email,
 			@NotBlank(message = Contenu.OBLIGATOIRE) @Pattern(regexp = "https://\\S+", message = "Adresse https:// attendue.") String linkedin,
-			@NotNull(message = "Choisissez une photo.") UUID photoId) {
+			@NotNull(message = "Choisissez une photo.") UUID photoId,
+			Anglais.ProfilEn en) {
 	}
 
 	private final ProfilRepository profils;
@@ -47,7 +50,7 @@ class AdminProfilController {
 	ProfilAdmin lire() {
 		var p = profils.findById(1).orElseThrow();
 		return new ProfilAdmin(p.nom, p.titre, p.accroche, p.ville, p.email, p.linkedin,
-				p.photo == null ? null : p.photo.getId());
+				p.photo == null ? null : p.photo.getId(), p.en);
 	}
 
 	@PutMapping
@@ -59,6 +62,12 @@ class AdminProfilController {
 		champs.put("ville", s.ville());
 		champs.put("email", s.email());
 		champs.put("linkedin", s.linkedin());
+		var en = s.en() == null ? null : s.en().normaliser();
+		if (en != null) {
+			champs.put("en.titre", Objects.toString(en.titre(), ""));
+			champs.put("en.accroche", Objects.toString(en.accroche(), ""));
+			champs.put("en.ville", Objects.toString(en.ville(), ""));
+		}
 		champs.forEach((champ, valeur) -> {
 			if (TELEPHONE.matcher(valeur).find()) {
 				throw new ErreurSaisie(champ, "Le profil public ne doit pas contenir de numéro de téléphone.");
@@ -76,6 +85,7 @@ class AdminProfilController {
 		p.email = s.email().strip();
 		p.linkedin = s.linkedin().strip();
 		p.photo = photo;
+		p.en = en;
 		if (ancienne != null && !ancienne.getId().equals(photo.getId())) {
 			stockage.supprimerOrphelins(List.of(ancienne.getId()));
 		}

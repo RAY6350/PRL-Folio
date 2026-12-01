@@ -50,7 +50,7 @@ class AdminDomainesTest {
 		jdbc.update("update projet set publie = false where slug = 'aga'");
 		List<Map<String, Object>> domaines = admin.lire("/api/admin/domaines");
 		assertThat(domaines).extracting(d -> d.get("id")).containsExactly("reseau", "systemes", "devops-web", "supervision");
-		assertThat(domaines.get(2)).containsOnlyKeys("id", "titre", "resume", "competences", "preuves");
+		assertThat(domaines.get(2)).containsOnlyKeys("id", "titre", "resume", "competences", "preuves", "en");
 		assertThat((List<String>) domaines.get(2).get("preuves")).contains("aga");
 		assertThat(domaine("devops-web")).isEqualTo(domaines.get(2));
 	}

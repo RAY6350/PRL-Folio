@@ -1,6 +1,8 @@
 package gn.prl.folio.contenu;
 
 import gn.prl.folio.fichiers.Fichier;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -40,6 +42,9 @@ public class Projet {
 	public String statut;
 
 	public String probleme;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	public Anglais.ProjetEn en;
 
 	public int ordre;
 

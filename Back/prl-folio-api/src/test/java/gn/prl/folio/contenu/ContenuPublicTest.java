@@ -137,7 +137,7 @@ class ContenuPublicTest {
 	@Test
 	void formeIdentiqueAuxTypesDeLaV1() throws Exception {
 		Map<String, Object> profil = lire("/api/public/profil");
-		assertThat(profil).containsOnlyKeys("nom", "titre", "accroche", "ville", "email", "linkedin", "cv", "photo");
+		assertThat(profil).containsOnlyKeys("nom", "titre", "accroche", "ville", "email", "linkedin", "cv", "cvLangue", "photo");
 		assertThat(profil.get("accroche")).isEqualTo("Administrateur Systèmes et Réseaux, spécialisé dans l'exploitation "
 				+ "d'infrastructures télécoms, l'administration Linux et Windows Server et la supervision réseau. "
 				+ "Je développe également mes compétences en automatisation, conteneurisation et déploiement "

@@ -33,7 +33,8 @@ class AdminFichiersController {
 	record Televerse(UUID id, String src, Integer largeur, Integer hauteur) {
 	}
 
-	record ChoixCv(@NotNull(message = "Choisissez un fichier PDF.") UUID fichierId) {
+	/** langue : « en » pour le CV anglais, sinon le CV français. */
+	record ChoixCv(@NotNull(message = "Choisissez un fichier PDF.") UUID fichierId, String langue) {
 	}
 
 	private final StockageFichiers stockage;
@@ -94,8 +95,10 @@ class AdminFichiersController {
 			.filter(f -> PDF.equals(f.getTypeMime()))
 			.orElseThrow(() -> new ErreurSaisie("fichierId", "PDF inconnu : téléversez-le d'abord."))
 			.getId();
-		var ancien = jdbc.queryForObject("select cv_id from profil where id = 1", UUID.class);
-		jdbc.update("update profil set cv_id = ? where id = 1", id);
+		// Nom de colonne choisi ici, jamais tiré de la requête.
+		var colonne = "en".equals(choix.langue()) ? "cv_en_id" : "cv_id";
+		var ancien = jdbc.queryForObject("select " + colonne + " from profil where id = 1", UUID.class);
+		jdbc.update("update profil set " + colonne + " = ? where id = 1", id);
 		if (ancien != null && !ancien.equals(id)) {
 			stockage.supprimerOrphelins(List.of(ancien));
 		}

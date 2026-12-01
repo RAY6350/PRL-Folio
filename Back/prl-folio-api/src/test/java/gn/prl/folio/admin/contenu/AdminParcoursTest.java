@@ -51,7 +51,7 @@ class AdminParcoursTest {
 		List<Map<String, Object>> etapes = admin.lire("/api/admin/parcours");
 		assertThat(etapes).extracting(e -> e.get("titre")).containsExactlyElementsOf(titresPublics());
 		assertThat(etapes.getFirst()).containsOnlyKeys("id", "categorie", "titre", "organisation", "lieu", "periode",
-				"points", "ordre");
+				"points", "ordre", "en");
 	}
 
 	@Test

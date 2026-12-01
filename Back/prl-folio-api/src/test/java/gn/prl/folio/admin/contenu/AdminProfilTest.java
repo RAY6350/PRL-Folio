@@ -41,7 +41,7 @@ class AdminProfilTest {
 	@Test
 	void lireEtModifier() throws Exception {
 		var original = profil();
-		assertThat(original).containsOnlyKeys("nom", "titre", "accroche", "ville", "email", "linkedin", "photoId");
+		assertThat(original).containsOnlyKeys("nom", "titre", "accroche", "ville", "email", "linkedin", "photoId", "en");
 		assertThat(original.get("nom")).isEqualTo("Pepe Raymond Lamah");
 		var modifie = new HashMap<>(original);
 		modifie.put("ville", "Kankan, Guinée");

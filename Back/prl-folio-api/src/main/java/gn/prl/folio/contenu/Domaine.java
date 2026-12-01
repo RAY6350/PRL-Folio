@@ -1,5 +1,7 @@
 package gn.prl.folio.contenu;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -22,6 +24,10 @@ public class Domaine {
 	public String resume;
 
 	public int ordre;
+
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	public Anglais.DomaineEn en;
 
 	@ElementCollection
 	@CollectionTable(name = "competence", joinColumns = @JoinColumn(name = "domaine_id"))

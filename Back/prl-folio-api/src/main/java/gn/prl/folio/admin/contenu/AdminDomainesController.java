@@ -1,5 +1,6 @@
 package gn.prl.folio.admin.contenu;
 
+import gn.prl.folio.contenu.Anglais;
 import gn.prl.folio.admin.ErreurSaisie;
 import gn.prl.folio.contenu.Competence;
 import gn.prl.folio.contenu.Domaine;
@@ -32,7 +33,8 @@ class AdminDomainesController {
 	record DomaineAdmin(String id, @NotBlank(message = Contenu.OBLIGATOIRE) String titre,
 			@NotBlank(message = Contenu.OBLIGATOIRE) String resume,
 			@NotNull(message = Contenu.OBLIGATOIRE) List<@Valid @NotNull(message = Contenu.OBLIGATOIRE) CompetenceSaisie> competences,
-			@NotNull(message = Contenu.OBLIGATOIRE) List<String> preuves) {
+			@NotNull(message = Contenu.OBLIGATOIRE) List<String> preuves,
+			Anglais.DomaineEn en) {
 	}
 
 	record CompetenceSaisie(@NotBlank(message = Contenu.OBLIGATOIRE) String texte,
@@ -75,6 +77,7 @@ class AdminDomainesController {
 		// Nouvelles listes (pas clear/addAll) : Hibernate réécrit toutes les lignes, sans conflit d'« ordre ».
 		d.competences = new ArrayList<>(s.competences().stream().map(c -> new Competence(c.texte().strip(), c.statut())).toList());
 		d.preuves = preuves;
+		d.en = s.en() == null ? null : s.en().normaliser();
 		return dto(d);
 	}
 
@@ -85,6 +88,6 @@ class AdminDomainesController {
 	private static DomaineAdmin dto(Domaine d) {
 		return new DomaineAdmin(d.id, d.titre, d.resume,
 				d.competences.stream().map(c -> new CompetenceSaisie(c.texte, c.statut)).toList(),
-				d.preuves.stream().map(p -> p.slug).toList());
+				d.preuves.stream().map(p -> p.slug).toList(), d.en);
 	}
 }

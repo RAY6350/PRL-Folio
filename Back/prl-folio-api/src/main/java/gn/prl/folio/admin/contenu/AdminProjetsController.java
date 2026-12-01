@@ -1,5 +1,6 @@
 package gn.prl.folio.admin.contenu;
 
+import gn.prl.folio.contenu.Anglais;
 import gn.prl.folio.admin.ErreurSaisie;
 import gn.prl.folio.contenu.ArchitectureDto;
 import gn.prl.folio.contenu.DomaineRepository;
@@ -67,7 +68,8 @@ class AdminProjetsController {
 			@Pattern(regexp = "https?://\\S+", message = "Adresse http(s):// attendue.") String lien,
 			@Valid ArchitectureSaisie architecture,
 			@NotNull(message = Contenu.OBLIGATOIRE) Boolean publie,
-			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotNull(message = Contenu.OBLIGATOIRE) @Valid CaptureSaisie> captures) {
+			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotNull(message = Contenu.OBLIGATOIRE) @Valid CaptureSaisie> captures,
+			Anglais.ProjetEn en) {
 	}
 
 	record CaptureAdmin(UUID fichierId, String alt, int ordre, String src, Integer largeur, Integer hauteur) {
@@ -76,7 +78,7 @@ class AdminProjetsController {
 	record ProjetAdmin(Long id, int ordre, boolean publie, String slug, String nom, String type, String statut,
 			String resume, String probleme, String contexte, List<String> fonctionnalites, List<String> realisations,
 			List<String> exploitation, List<String> stack, List<ProjetDto.ExtraitDto> extraits, String lien,
-			ArchitectureDto architecture, List<CaptureAdmin> captures) {
+			ArchitectureDto architecture, List<CaptureAdmin> captures, Anglais.ProjetEn en) {
 	}
 
 	private final ProjetRepository projets;
@@ -183,6 +185,7 @@ class AdminProjetsController {
 		p.architecture = nettoyer(etapes);
 		p.architectureNote = etapes.isEmpty() || note.isEmpty() ? null : note;
 		p.captures = captures;
+		p.en = s.en() == null ? null : s.en().normaliser();
 	}
 
 	private static List<String> nettoyer(List<String> textes) {
@@ -208,6 +211,6 @@ class AdminProjetsController {
 				: new ArchitectureDto(List.copyOf(p.architecture), p.architectureNote);
 		return new ProjetAdmin(p.id, p.ordre, p.publie, p.slug, p.nom, p.type, p.statut, p.resume, p.probleme,
 				p.contexte, List.copyOf(p.fonctionnalites), List.copyOf(p.realisations), List.copyOf(p.exploitation),
-				List.copyOf(p.stack), ProjetDto.extraits(p), p.lien, architecture, captures);
+				List.copyOf(p.stack), ProjetDto.extraits(p), p.lien, architecture, captures, p.en);
 	}
 }
