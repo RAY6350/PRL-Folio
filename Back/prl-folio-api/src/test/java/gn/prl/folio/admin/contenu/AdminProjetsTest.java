@@ -93,8 +93,9 @@ class AdminProjetsTest {
 			List<Map<String, Object>> projets = admin.lire("/api/admin/projets");
 			assertThat(projets).extracting(p -> p.get("slug")).startsWith("aga", "ansg", "gestion-rh");
 			var ansg = projets.get(1);
-			assertThat(ansg).containsKeys("id", "ordre", "publie", "slug", "nom", "type", "resume", "contexte",
-					"realisations", "exploitation", "stack", "lien", "architecture", "captures");
+			assertThat(ansg).containsKeys("id", "ordre", "publie", "slug", "nom", "type", "statut", "resume",
+					"probleme", "contexte", "fonctionnalites", "realisations", "exploitation", "stack", "extraits", "lien",
+					"architecture", "captures");
 			assertThat(ansg.get("publie")).isEqualTo(false);
 			var capture = ((List<Map<String, Object>>) projets.getFirst().get("captures")).getFirst();
 			assertThat(capture).containsEntry("fichierId", CAPTURE_AGA)
@@ -113,6 +114,10 @@ class AdminProjetsTest {
 		var p = projet("test-creation");
 		p.put("architecture", Map.of("etapes", List.of("Visiteur", "nginx"), "note", "note du schéma"));
 		p.put("captures", List.of(capture(CAPTURE_AGA, "Capture d'AGA reprise.", 0)));
+		p.put("statut", "en-developpement");
+		p.put("probleme", "  Un problème.  ");
+		p.put("fonctionnalites", List.of(" Une fonctionnalité. "));
+		p.put("extraits", List.of(Map.of("titre", " Interface ", "code", "/interface print\n")));
 		var dernier = jdbc.queryForObject("select max(ordre) from projet", Integer.class);
 		var cree = creer(p);
 		assertThat(cree.get("id")).isNotNull();
@@ -123,6 +128,9 @@ class AdminProjetsTest {
 		assertThat(publie.get("architecture")).isEqualTo(Map.of("etapes", List.of("Visiteur", "nginx"),
 				"note", "note du schéma"));
 		assertThat((List<?>) publie.get("captures")).hasSize(1);
+		assertThat(publie).containsEntry("statut", "en-developpement").containsEntry("probleme", "Un problème.")
+			.containsEntry("fonctionnalites", List.of("Une fonctionnalité."))
+			.containsEntry("extraits", List.of(Map.of("titre", "Interface", "code", "/interface print")));
 
 		p.put("nom", "Lab renommé");
 		p.put("slug", "test-renomme");
@@ -182,8 +190,11 @@ class AdminProjetsTest {
 		p.put("type", "autre");
 		p.put("lien", "javascript:alert(1)");
 		p.put("realisations", List.of(""));
+		p.put("statut", "termine");
+		p.put("extraits", List.of(Map.of("titre", "Sans code", "code", " ")));
 		Map<String, Map<String, String>> r = admin.lire(admin.envoyer("POST", "/api/admin/projets", p), 400);
-		assertThat(r.get("erreurs")).containsOnlyKeys("slug", "type", "lien", "realisations[0]");
+		assertThat(r.get("erreurs")).containsOnlyKeys("slug", "type", "statut", "lien", "realisations[0]",
+				"extraits[0].code");
 	}
 
 	@Test

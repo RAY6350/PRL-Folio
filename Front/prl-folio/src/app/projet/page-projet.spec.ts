@@ -36,6 +36,23 @@ describe('PageProjet', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('AGA — Pepe Raymond Lamah');
   });
 
+  it("AGA : problème traité et fonctionnalités principales ; pas d'extraits", async () => {
+    const racine = await rendre('aga');
+    expect(section(racine, 'Problème traité')?.textContent).toContain('Une auto-école');
+    expect(section(racine, 'Fonctionnalités principales')?.querySelectorAll('li').length).toBe(2);
+    expect(section(racine, 'Extraits de configuration')).toBeUndefined();
+  });
+
+  it('lab : extraits de configuration en blocs de code atteignables au clavier', async () => {
+    const racine = await rendre('lab-active-directory');
+    const extraits = section(racine, 'Extraits de configuration')!;
+    expect(extraits.querySelector('figcaption')?.textContent?.trim()).toBe("Création d'une unité d'organisation");
+    const bloc = extraits.querySelector('pre')!;
+    expect(bloc.getAttribute('tabindex')).toBe('0');
+    expect(bloc.textContent).toBe('New-ADOrganizationalUnit -Name "Utilisateurs"');
+    expect(section(racine, 'Problème traité')).toBeUndefined();
+  });
+
   it('a un fil d\'Ariane Accueil → Projets → projet courant', async () => {
     const racine = await rendre('aga');
     const fil = racine.querySelector('nav[aria-label="Fil d\'Ariane"]')!;

@@ -10,9 +10,14 @@ export const LIBELLES_STATUT: Record<StatutCompetence, string> = {
 };
 export interface Competence { texte: string; statut: StatutCompetence; }
 export interface Domaine { id: IdDomaine; titre: string; resume: string; competences: Competence[]; preuves: string[]; } // preuves = slugs de projets
+export type StatutProjet = 'en-ligne' | 'en-developpement' | 'interne';
+export interface Extrait { titre: string; code: string; }
 export interface Projet {
-  slug: string; nom: string; type: 'production' | 'lab'; resume: string;
-  contexte: string; realisations: string[]; exploitation: string[]; stack: string[];
+  slug: string; nom: string; type: 'production' | 'lab'; statut: StatutProjet | null; resume: string;
+  probleme: string | null; contexte: string; fonctionnalites: string[];
+  realisations: string[]; exploitation: string[]; stack: string[];
+  // Extraits de configuration (labs), affichés en blocs de code.
+  extraits: Extrait[];
   lien: string | null; captures: Image[];
   // Schéma de déploiement (projets en production seulement) : étapes de haut en bas, et une note facultative.
   architecture?: { etapes: string[]; note?: string };

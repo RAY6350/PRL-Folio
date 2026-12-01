@@ -142,9 +142,17 @@ class ContenuPublicTest {
 				"alt", "Portrait de Pepe Raymond Lamah", "largeur", 480, "hauteur", 480));
 
 		Map<String, Object> aga = lire("/api/public/projets/aga");
-		assertThat(aga).containsOnlyKeys("slug", "nom", "type", "resume", "contexte", "realisations", "exploitation",
-				"stack", "lien", "captures", "architecture");
+		assertThat(aga).containsOnlyKeys("slug", "nom", "type", "statut", "resume", "probleme", "contexte",
+				"fonctionnalites", "realisations", "exploitation", "stack", "extraits", "lien", "captures", "architecture");
 		assertThat(aga.get("type")).isEqualTo("production");
+		assertThat(aga.get("statut")).isEqualTo("en-ligne");
+		assertThat((String) aga.get("probleme")).startsWith("Une auto-école");
+		assertThat((List<String>) aga.get("fonctionnalites")).hasSize(9).contains("Espace candidat en ligne.");
+		assertThat((List<?>) aga.get("extraits")).isEmpty();
+		Map<String, Object> rh = lire("/api/public/projets/gestion-rh");
+		assertThat(rh.get("statut")).isEqualTo("interne");
+		assertThat((List<String>) rh.get("fonctionnalites")).contains("Présences et congés.");
+		assertThat((List<String>) rh.get("realisations")).contains("Suivi de la présence et des congés.");
 		assertThat(aga.get("contexte")).isEqualTo("AGA est une plateforme d'auto-école en ligne sur aga-plus.com. "
 				+ "Elle tourne sur un VPS Contabo partagé avec d'autres sites : chaque mise à jour doit se faire sans les couper.");
 		assertThat(aga.get("lien")).isEqualTo("https://aga-plus.com");
@@ -163,7 +171,6 @@ class ContenuPublicTest {
 		Map<String, Object> ansg = lire("/api/public/projets/ansg");
 		assertThat((Map<String, Object>) ansg.get("architecture")).containsOnlyKeys("etapes");
 
-		Map<String, Object> rh = lire("/api/public/projets/gestion-rh");
 		assertThat(rh).containsKey("lien").doesNotContainKey("architecture");
 		assertThat(rh.get("lien")).isNull();
 		assertThat((List<?>) rh.get("captures")).isEmpty();

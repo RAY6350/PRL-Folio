@@ -72,7 +72,8 @@ describe('EditeurProjet', () => {
 
     const requete = http.expectOne({ method: 'PUT', url: '/api/admin/projets/1' });
     expect(requete.request.body).toEqual({
-      slug: 'aga', nom: 'AGA', type: 'production', resume: 'Plateforme.', contexte: 'Auto-école.', publie: true,
+      slug: 'aga', nom: 'AGA', type: 'production', statut: 'en-ligne', resume: 'Plateforme.', probleme: null,
+      contexte: 'Auto-école.', publie: true, fonctionnalites: [], extraits: [],
       realisations: ['API Spring Boot', 'Front Angular'], exploitation: ['Docker Compose'], stack: ['Docker', 'Angular'],
       lien: null, architecture: { etapes: ['nginx', 'Visiteur'], note: 'Un seul VPS.' },
       captures: [{ fichierId: 'cap-1', alt: 'Accueil AGA', ordre: 0 }],
@@ -80,6 +81,28 @@ describe('EditeurProjet', () => {
     requete.flush({ ...PROJETS_ADMIN[0], lien: null });
     await stable();
     expect(statut()).toBe('Modifications enregistrées.');
+  });
+
+  it('extraits : ajout, code obligatoire, puis envoi avec statut et problème', async () => {
+    await ouvrir('2');
+    racine.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.textContent?.trim() === 'Ajouter un extrait' && b.click());
+    await stable();
+    expect(document.activeElement).toBe(champ('extrait-titre-0'));
+    saisir('extrait-titre-0', 'Pare-feu');
+    await enregistrer();
+    http.expectNone('/api/admin/projets/2');
+    expect(erreurDe('extrait-code-0')).toBe('Chaque extrait doit contenir du code.');
+
+    saisir('extrait-code-0', '/ip firewall filter print');
+    saisir('projet-probleme', '  ');
+    saisir('projet-statut', 'en-developpement');
+    await enregistrer();
+    const requete = http.expectOne({ method: 'PUT', url: '/api/admin/projets/2' });
+    expect(JSON.parse(JSON.stringify(requete.request.body.extraits))).toEqual([{ titre: 'Pare-feu', code: '/ip firewall filter print' }]);
+    expect(requete.request.body.statut).toBe('en-developpement');
+    expect(requete.request.body.probleme).toBeNull();
+    requete.flush(PROJETS_ADMIN[1]);
+    await stable();
   });
 
   it('projet : capture sans texte alternatif → enregistrement bloqué, message lié au champ', async () => {

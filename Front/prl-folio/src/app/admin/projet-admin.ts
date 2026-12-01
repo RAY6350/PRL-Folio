@@ -3,6 +3,7 @@ import { Component, effect, ElementRef, inject, Injector, input, signal, untrack
 import { applyEach, FieldTree, form, FormField, pattern, required, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AdminApi, CaptureAdmin, ProjetAdmin, ProjetSaisi } from '../api/admin';
+import { StatutProjet } from '../data/types';
 import { ChampListe } from './champ-liste';
 import {
   BOUTON,
@@ -20,24 +21,29 @@ import {
 } from './formulaire';
 
 /** Modèle du formulaire : mêmes clés que l'API (les erreurs « architecture.etapes[0] » trouvent leur champ). */
-interface ModeleProjet extends Omit<ProjetSaisi, 'lien' | 'architecture' | 'captures'> {
+interface ModeleProjet extends Omit<ProjetSaisi, 'statut' | 'probleme' | 'lien' | 'architecture' | 'captures'> {
+  statut: StatutProjet | '';
+  probleme: string;
   lien: string;
   architecture: { etapes: string[]; note: string };
   captures: CaptureAdmin[];
 }
 
 const VIDE: ModeleProjet = {
-  slug: '', nom: '', type: 'production', resume: '', contexte: '', realisations: [], exploitation: [], stack: [],
+  slug: '', nom: '', type: 'production', statut: '', resume: '', probleme: '', contexte: '', fonctionnalites: [],
+  realisations: [], exploitation: [], stack: [], extraits: [],
   lien: '', architecture: { etapes: [], note: '' }, publie: false, captures: [],
 };
 
-function versModele({ id: _id, ordre: _ordre, lien, architecture, ...reste }: ProjetAdmin): ModeleProjet {
-  return { ...reste, lien: lien ?? '', architecture: { etapes: architecture?.etapes ?? [], note: architecture?.note ?? '' } };
+function versModele({ id: _id, ordre: _ordre, statut, probleme, lien, architecture, ...reste }: ProjetAdmin): ModeleProjet {
+  return { ...reste, statut: statut ?? '', probleme: probleme ?? '', lien: lien ?? '', architecture: { etapes: architecture?.etapes ?? [], note: architecture?.note ?? '' } };
 }
 
-function versSaisie({ lien, architecture: { etapes, note }, captures, ...reste }: ModeleProjet): ProjetSaisi {
+function versSaisie({ statut, probleme, lien, architecture: { etapes, note }, captures, ...reste }: ModeleProjet): ProjetSaisi {
   return {
     ...reste,
+    statut: statut || null,
+    probleme: probleme.trim() || null,
     lien: lien.trim() || null,
     // Sans étape, pas de schéma : la note seule n'est pas publiée.
     architecture: etapes.length ? { etapes, ...(note.trim() ? { note } : {}) } : null,
@@ -46,6 +52,7 @@ function versSaisie({ lien, architecture: { etapes, note }, captures, ...reste }
 }
 
 const LISTES = [
+  { cle: 'fonctionnalites', libelle: 'Fonctionnalités principales' },
   { cle: 'realisations', libelle: 'Réalisations' },
   { cle: 'exploitation', libelle: 'Déploiement et exploitation' },
   { cle: 'stack', libelle: 'Stack' },
@@ -89,6 +96,16 @@ const LISTES = [
             </select>
           </div>
 
+          <div>
+            <label for="projet-statut" class="block font-medium">Statut</label>
+            <select id="projet-statut" [formField]="f.statut" [class]="champ">
+              <option value="">Aucun (lab)</option>
+              <option value="en-ligne">En production</option>
+              <option value="en-developpement">En développement</option>
+              <option value="interne">Projet interne</option>
+            </select>
+          </div>
+
           @let eResume = erreur(f.resume);
           <div>
             <label for="projet-resume" class="block font-medium">Résumé</label>
@@ -103,6 +120,11 @@ const LISTES = [
             <textarea id="projet-contexte" rows="4" [formField]="f.contexte" [class]="champ" [attr.aria-invalid]="eContexte ? 'true' : null"
               [attr.aria-describedby]="eContexte ? 'erreur-projet-contexte' : null"></textarea>
             @if (eContexte) { <p id="erreur-projet-contexte" class="mt-1 text-sm text-erreur">{{ eContexte }}</p> }
+          </div>
+
+          <div>
+            <label for="projet-probleme" class="block font-medium">Problème traité (facultatif)</label>
+            <textarea id="projet-probleme" rows="3" [formField]="f.probleme" [class]="champ"></textarea>
           </div>
 
           @let eLien = erreur(f.lien);
@@ -130,6 +152,35 @@ const LISTES = [
             <p id="aide-projet-note" class="text-sm text-discret">Publiée seulement avec au moins une étape.</p>
             <textarea id="projet-note" rows="2" [formField]="f.architecture.note" [class]="champ" aria-describedby="aide-projet-note"></textarea>
           </div>
+
+          <fieldset>
+            <legend class="font-medium">Extraits de configuration (labs)</legend>
+            <p class="text-sm text-discret">Affichés en blocs de code. Uniquement des configurations réelles, sans mot de passe ni adresse sensible.</p>
+            <ol class="mt-2 space-y-4">
+              @for (extrait of modele().extraits; track $index; let i = $index) {
+                @let eTitre = erreur(f.extraits[i].titre);
+                @let eCode = erreur(f.extraits[i].code);
+                <li class="space-y-2 rounded border border-trait p-3">
+                  <div>
+                    <label [for]="'extrait-titre-' + i" class="block">Titre de l'extrait {{ i + 1 }}</label>
+                    <input [id]="'extrait-titre-' + i" type="text" [formField]="f.extraits[i].titre" [class]="champ"
+                      [attr.aria-invalid]="eTitre ? 'true' : null" [attr.aria-describedby]="eTitre ? 'erreur-extrait-titre-' + i : null" />
+                    @if (eTitre) { <p [id]="'erreur-extrait-titre-' + i" class="mt-1 text-sm text-erreur">{{ eTitre }}</p> }
+                  </div>
+                  <div>
+                    <label [for]="'extrait-code-' + i" class="block">Code de l'extrait {{ i + 1 }}</label>
+                    <textarea [id]="'extrait-code-' + i" rows="6" [formField]="f.extraits[i].code" [class]="champ + ' font-mono text-sm'"
+                      [attr.aria-invalid]="eCode ? 'true' : null" [attr.aria-describedby]="eCode ? 'erreur-extrait-code-' + i : null"></textarea>
+                    @if (eCode) { <p [id]="'erreur-extrait-code-' + i" class="mt-1 text-sm text-erreur">{{ eCode }}</p> }
+                  </div>
+                  <button type="button" [class]="boutonListe" [attr.aria-label]="'Retirer l’extrait ' + (i + 1)" (click)="retirerExtrait(i)">Retirer</button>
+                </li>
+              } @empty {
+                <li class="text-sm text-discret">Aucun extrait.</li>
+              }
+            </ol>
+            <button type="button" [class]="boutonListe + ' mt-3'" (click)="ajouterExtrait()">Ajouter un extrait</button>
+          </fieldset>
 
           @let eCaptures = erreurCapture() || erreur(f.captures);
           <fieldset>
@@ -207,6 +258,10 @@ export class EditeurProjet {
     );
     for (const { cle } of LISTES) validate(c[cle], sansElementVide);
     validate(c.architecture.etapes, sansElementVide);
+    applyEach(c.extraits, (extrait) => {
+      required(extrait.titre, { message: 'Chaque extrait doit avoir un titre.' });
+      required(extrait.code, { message: 'Chaque extrait doit contenir du code.' });
+    });
     applyEach(c.captures, (capture) => required(capture.alt, { message: 'Chaque capture doit avoir un texte alternatif.' }));
   });
   protected readonly nomCharge = signal('');
@@ -278,6 +333,17 @@ export class EditeurProjet {
       // Permet de choisir à nouveau le même fichier (sinon aucun événement change).
       entree.value = '';
     }
+  }
+
+  protected ajouterExtrait() {
+    const n = this.modele().extraits.length;
+    this.f.extraits().value.update((extraits) => [...extraits, { titre: '', code: '' }]);
+    focaliserApresRendu(this.injector, () => this.hote.nativeElement, `#extrait-titre-${n}`);
+  }
+
+  protected retirerExtrait(i: number) {
+    this.f.extraits().value.update((extraits) => extraits.filter((_, j) => j !== i));
+    this.annonce.set(`Extrait ${i + 1} retiré (effectif à l'enregistrement).`);
   }
 
   protected bougerCapture(i: number, sens: -1 | 1) {

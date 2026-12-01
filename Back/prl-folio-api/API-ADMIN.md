@@ -71,8 +71,8 @@ Forme renvoyée (`ProjetAdmin`) :
 ```json
 {
   "id": 1, "ordre": 1, "publie": true,
-  "slug": "aga", "nom": "AGA", "type": "production",
-  "resume": "…", "contexte": "…",
+  "slug": "aga", "nom": "AGA", "type": "production", "statut": "en-ligne",
+  "resume": "…", "probleme": "…", "contexte": "…", "fonctionnalites": ["…"],
   "realisations": ["…"], "exploitation": ["…"], "stack": ["Angular"],
   "lien": "https://aga-plus.com",
   "architecture": { "etapes": ["…"], "note": "…" },
@@ -80,14 +80,16 @@ Forme renvoyée (`ProjetAdmin`) :
 }
 ```
 
-`architecture` vaut `null` sans étapes ; `note` est absente si vide ; `lien` peut être `null`.
+`architecture` vaut `null` sans étapes ; `note` est absente si vide ; `lien`, `statut` et `probleme` peuvent être `null`.
+`extraits` : `[{ "titre": "…", "code": "…" }]` (extraits de configuration des labs, affichés en blocs de code).
 
 Corps envoyé (`ProjetSaisi`) : le `Projet` du front + `publie`, et des captures qui désignent des fichiers :
 
 ```json
 {
-  "slug": "lab-reseau", "nom": "…", "type": "lab", "resume": "…", "contexte": "…",
-  "realisations": [], "exploitation": [], "stack": [], "lien": null,
+  "slug": "lab-reseau", "nom": "…", "type": "lab", "statut": null, "resume": "…", "probleme": null, "contexte": "…",
+  "fonctionnalites": [], "realisations": [], "exploitation": [], "stack": [],
+  "extraits": [ { "titre": "Pare-feu", "code": "/ip firewall filter print" } ], "lien": null,
   "architecture": { "etapes": ["…"], "note": "…" },
   "publie": true,
   "captures": [ { "fichierId": "…", "alt": "Texte alternatif", "ordre": 0 } ]
@@ -95,6 +97,9 @@ Corps envoyé (`ProjetSaisi`) : le `Projet` du front + `publie`, et des captures
 ```
 
 - `slug` : minuscules, chiffres et tirets (`lab-reseau`) ; unique, sinon **409**.
+- `statut` : `en-ligne`, `en-developpement`, `interne` ou `null`. `probleme` : texte ou `null` (vide = `null`).
+- `fonctionnalites` et `extraits` : facultatifs (absents = listes vides) ; chaque extrait a un `titre` et un `code`
+  non vides (sinon 400 sur `extraits[i].titre` / `extraits[i].code`).
 - `type` : `production` ou `lab`. `lien` : `null` ou une adresse `http(s)://`. `architecture` : `null` possible.
 - Chaque capture : `fichierId` d'une image téléversée (sinon 400 sur `captures`) et `alt` non vide (sinon 400
   sur `captures[i].alt`). Les captures sont rangées selon `ordre`, puis renumérotées 0, 1, 2…

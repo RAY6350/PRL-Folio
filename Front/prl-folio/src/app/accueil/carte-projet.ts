@@ -4,6 +4,13 @@ import { RouterLink } from '@angular/router';
 import { Projet } from '../data/types';
 import { Icone } from '../mise-en-page/icone';
 
+const STATUTS = {
+  'en-ligne': { libelle: 'En production', pastille: 'bg-succes' },
+  'en-developpement': { libelle: 'En développement', pastille: 'bg-amber-500' },
+  interne: { libelle: 'Projet interne', pastille: 'bg-discret' },
+  lab: { libelle: 'Laboratoire', pastille: 'border-2 border-accent bg-surface' },
+};
+
 /**
  * Carte d'un projet en production ou d'un laboratoire. Même format d'image pour toutes (16/10) :
  * sans capture, un panneau neutre au nom du projet la remplace. Les labs ont leur propre habillage
@@ -61,11 +68,10 @@ export class CarteProjet {
   readonly projet = input.required<Projet>();
 
   protected readonly estLab = computed(() => this.projet().type === 'lab');
-  /** Statut affiché seulement d'après les faits connus : en ligne (lien public), interne, ou laboratoire. */
-  protected readonly statut = computed(() =>
-    this.estLab() ? 'Laboratoire' : this.projet().lien ? 'En production' : 'Application interne',
+  /** Statut saisi dans l'admin ; à défaut, déduit du lien public. */
+  private readonly code = computed(() =>
+    this.estLab() ? 'lab' : (this.projet().statut ?? (this.projet().lien ? 'en-ligne' : 'interne')),
   );
-  protected readonly pastille = computed(() =>
-    this.estLab() ? 'border-2 border-accent bg-surface' : this.projet().lien ? 'bg-succes' : 'bg-discret',
-  );
+  protected readonly statut = computed(() => STATUTS[this.code()].libelle);
+  protected readonly pastille = computed(() => STATUTS[this.code()].pastille);
 }

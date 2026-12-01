@@ -4,6 +4,7 @@ import gn.prl.folio.admin.ErreurSaisie;
 import gn.prl.folio.contenu.ArchitectureDto;
 import gn.prl.folio.contenu.DomaineRepository;
 import gn.prl.folio.contenu.Projet;
+import gn.prl.folio.contenu.ProjetDto;
 import gn.prl.folio.contenu.ProjetRepository;
 import gn.prl.folio.fichiers.StockageFichiers;
 import jakarta.validation.Valid;
@@ -40,6 +41,10 @@ class AdminProjetsController {
 			String note) {
 	}
 
+	record ExtraitSaisi(@NotBlank(message = "Chaque extrait doit avoir un titre.") String titre,
+			@NotBlank(message = "Chaque extrait doit contenir du code.") String code) {
+	}
+
 	/** Les captures sont rangées selon « ordre », puis renumérotées 0, 1, 2… */
 	record CaptureSaisie(@NotNull(message = "Choisissez une image.") UUID fichierId,
 			@NotBlank(message = "Chaque capture doit avoir un texte alternatif.") String alt, int ordre) {
@@ -50,11 +55,15 @@ class AdminProjetsController {
 			@NotBlank(message = Contenu.OBLIGATOIRE) @Pattern(regexp = "[a-z0-9]+(-[a-z0-9]+)*", message = "Minuscules, chiffres et tirets seulement (ex. lab-reseau).") String slug,
 			@NotBlank(message = Contenu.OBLIGATOIRE) String nom,
 			@NotNull(message = Contenu.OBLIGATOIRE) @Pattern(regexp = "production|lab", message = "Type attendu : production ou lab.") String type,
+			@Pattern(regexp = "en-ligne|en-developpement|interne", message = "Statut attendu : en-ligne, en-developpement ou interne.") String statut,
 			@NotBlank(message = Contenu.OBLIGATOIRE) String resume,
+			String probleme,
 			@NotBlank(message = Contenu.OBLIGATOIRE) String contexte,
+			List<@NotBlank(message = Contenu.OBLIGATOIRE) String> fonctionnalites,
 			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotBlank(message = Contenu.OBLIGATOIRE) String> realisations,
 			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotBlank(message = Contenu.OBLIGATOIRE) String> exploitation,
 			@NotNull(message = Contenu.OBLIGATOIRE) List<@NotBlank(message = Contenu.OBLIGATOIRE) String> stack,
+			List<@NotNull(message = Contenu.OBLIGATOIRE) @Valid ExtraitSaisi> extraits,
 			@Pattern(regexp = "https?://\\S+", message = "Adresse http(s):// attendue.") String lien,
 			@Valid ArchitectureSaisie architecture,
 			@NotNull(message = Contenu.OBLIGATOIRE) Boolean publie,
@@ -64,8 +73,9 @@ class AdminProjetsController {
 	record CaptureAdmin(UUID fichierId, String alt, int ordre, String src, Integer largeur, Integer hauteur) {
 	}
 
-	record ProjetAdmin(Long id, int ordre, boolean publie, String slug, String nom, String type, String resume,
-			String contexte, List<String> realisations, List<String> exploitation, List<String> stack, String lien,
+	record ProjetAdmin(Long id, int ordre, boolean publie, String slug, String nom, String type, String statut,
+			String resume, String probleme, String contexte, List<String> fonctionnalites, List<String> realisations,
+			List<String> exploitation, List<String> stack, List<ProjetDto.ExtraitDto> extraits, String lien,
 			ArchitectureDto architecture, List<CaptureAdmin> captures) {
 	}
 
@@ -152,7 +162,9 @@ class AdminProjetsController {
 		p.slug = s.slug();
 		p.nom = s.nom().strip();
 		p.type = s.type();
+		p.statut = s.statut();
 		p.resume = s.resume().strip();
+		p.probleme = s.probleme() == null || s.probleme().isBlank() ? null : s.probleme().strip();
 		p.contexte = s.contexte().strip();
 		p.lien = s.lien();
 		p.publie = s.publie();
@@ -160,6 +172,14 @@ class AdminProjetsController {
 		p.realisations = nettoyer(s.realisations());
 		p.exploitation = nettoyer(s.exploitation());
 		p.stack = nettoyer(s.stack());
+		// Champs ajoutés en V5 : absents d'un ancien client = listes vides.
+		p.fonctionnalites = nettoyer(s.fonctionnalites() == null ? List.of() : s.fonctionnalites());
+		p.extraits = new ArrayList<>((s.extraits() == null ? List.<ExtraitSaisi>of() : s.extraits()).stream().map(e -> {
+			var extrait = new Projet.Extrait();
+			extrait.titre = e.titre().strip();
+			extrait.code = e.code().stripTrailing();
+			return extrait;
+		}).toList());
 		p.architecture = nettoyer(etapes);
 		p.architectureNote = etapes.isEmpty() || note.isEmpty() ? null : note;
 		p.captures = captures;
@@ -186,8 +206,8 @@ class AdminProjetsController {
 		}
 		var architecture = p.architecture.isEmpty() ? null
 				: new ArchitectureDto(List.copyOf(p.architecture), p.architectureNote);
-		return new ProjetAdmin(p.id, p.ordre, p.publie, p.slug, p.nom, p.type, p.resume, p.contexte,
-				List.copyOf(p.realisations), List.copyOf(p.exploitation), List.copyOf(p.stack), p.lien, architecture,
-				captures);
+		return new ProjetAdmin(p.id, p.ordre, p.publie, p.slug, p.nom, p.type, p.statut, p.resume, p.probleme,
+				p.contexte, List.copyOf(p.fonctionnalites), List.copyOf(p.realisations), List.copyOf(p.exploitation),
+				List.copyOf(p.stack), ProjetDto.extraits(p), p.lien, architecture, captures);
 	}
 }

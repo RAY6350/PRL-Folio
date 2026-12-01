@@ -67,8 +67,9 @@ public class ContenuPublicController {
 	private ProjetDto projet(Projet p) {
 		var architecture = p.architecture.isEmpty() ? null
 				: new ArchitectureDto(List.copyOf(p.architecture), p.architectureNote);
-		return new ProjetDto(p.slug, p.nom, p.type, p.resume, p.contexte, List.copyOf(p.realisations),
-				List.copyOf(p.exploitation), List.copyOf(p.stack), p.lien,
+		return new ProjetDto(p.slug, p.nom, p.type, p.statut, p.resume, p.probleme, p.contexte,
+				List.copyOf(p.fonctionnalites), List.copyOf(p.realisations), List.copyOf(p.exploitation),
+				List.copyOf(p.stack), ProjetDto.extraits(p), p.lien,
 				p.captures.stream().map(c -> image(c.fichier, c.alt)).toList(), architecture);
 	}
 

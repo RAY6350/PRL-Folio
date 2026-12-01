@@ -36,6 +36,11 @@ public class Projet {
 
 	public String architectureNote;
 
+	/** en-ligne, en-developpement ou interne ; null pour un lab. */
+	public String statut;
+
+	public String probleme;
+
 	public int ordre;
 
 	public boolean publie;
@@ -66,6 +71,18 @@ public class Projet {
 	public List<String> architecture = new ArrayList<>();
 
 	@ElementCollection
+	@CollectionTable(name = "projet_fonctionnalite", joinColumns = @JoinColumn(name = "projet_id"))
+	@Column(name = "texte")
+	@OrderColumn(name = "ordre")
+	public List<String> fonctionnalites = new ArrayList<>();
+
+	// Extraits de configuration (labs), affichés en blocs de code.
+	@ElementCollection
+	@CollectionTable(name = "projet_extrait", joinColumns = @JoinColumn(name = "projet_id"))
+	@OrderColumn(name = "ordre")
+	public List<Extrait> extraits = new ArrayList<>();
+
+	@ElementCollection
 	@CollectionTable(name = "capture", joinColumns = @JoinColumn(name = "projet_id"))
 	@OrderColumn(name = "ordre")
 	public List<Capture> captures = new ArrayList<>();
@@ -78,5 +95,12 @@ public class Projet {
 		public Fichier fichier;
 
 		public String alt;
+	}
+
+	@Embeddable
+	public static class Extrait {
+		public String titre;
+
+		public String code;
 	}
 }

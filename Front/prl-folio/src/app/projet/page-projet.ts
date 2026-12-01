@@ -47,6 +47,24 @@ import { SchemaDeploiement } from './schema-deploiement';
           <p class="mt-4 max-w-prose">{{ projet.contexte }}</p>
         </section>
 
+        @if (projet.probleme; as probleme) {
+          <section aria-labelledby="titre-probleme" class="mt-10">
+            <h2 id="titre-probleme" class="text-2xl font-semibold">Problème traité</h2>
+            <p class="mt-4 max-w-prose">{{ probleme }}</p>
+          </section>
+        }
+
+        @if (projet.fonctionnalites.length) {
+          <section aria-labelledby="titre-fonctionnalites" class="mt-10">
+            <h2 id="titre-fonctionnalites" class="text-2xl font-semibold">Fonctionnalités principales</h2>
+            <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
+              @for (point of projet.fonctionnalites; track point) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+          </section>
+        }
+
         <section aria-labelledby="titre-realisations" class="mt-10">
           <h2 id="titre-realisations" class="text-2xl font-semibold">@if (projet.type === 'lab') { Mis en place } @else { Ce que j'ai fait }</h2>
           <ul class="mt-4 max-w-prose list-disc space-y-2 pl-5">
@@ -55,6 +73,19 @@ import { SchemaDeploiement } from './schema-deploiement';
             }
           </ul>
         </section>
+
+        @if (projet.extraits.length) {
+          <section aria-labelledby="titre-extraits" class="mt-10">
+            <h2 id="titre-extraits" class="text-2xl font-semibold">Extraits de configuration</h2>
+            @for (extrait of projet.extraits; track $index) {
+              <figure class="mt-4">
+                <figcaption class="font-medium">{{ extrait.titre }}</figcaption>
+                <!-- tabindex : le bloc défile horizontalement, il doit être atteignable au clavier. -->
+                <pre tabindex="0" class="mt-2 overflow-x-auto rounded-lg bg-nuit p-4 font-mono text-sm leading-relaxed text-slate-100"><code>{{ extrait.code }}</code></pre>
+              </figure>
+            }
+          </section>
+        }
 
         @if (projet.exploitation.length) {
           <section aria-labelledby="titre-exploitation" class="mt-10">
