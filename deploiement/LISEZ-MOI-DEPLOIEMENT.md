@@ -87,6 +87,38 @@ docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx 
 ```
 Tant que les conteneurs du portfolio ne sont pas lancés, le site répond « 502 » : c'est normal, et scout-card n'est pas gêné (les noms `prl-folio-web` et `prl-folio-api` ne sont résolus qu'à la visite).
 
+## 5 bis. Variante sans nom de domaine : le portfolio sur l'adresse IP (à la place des étapes 2 et 5)
+Let's Encrypt délivre des certificats gratuits pour une adresse IP (depuis janvier 2026). Le site est alors `https://<IP du VPS>`, avec le cadenas, sans nom de domaine : l'étape 2 (DNS) disparaît, et `DOMAINE_PORTFOLIO` du `.env` contient l'IP.
+Particularités : un certificat sur IP ne dure qu'environ **6 jours** (il se renouvelle donc tous les jours, automatiquement), et il exige certbot **5.4 ou plus** (`docker run --rm certbot/certbot:latest --version`). Le cookie de l'administration exige HTTPS : il n'y a pas de variante « HTTP seul ».
+Le certificat est rangé dans un dossier à part (`portfolio-ip`) du volume certbot de scout-card : le `renew-cert.sh` de scout-card ne le voit pas et ne peut pas le gêner, et inversement. Tout passe par `certificat-ip.sh` (en tant que `prl-deploiement`, depuis `/opt/prl-folio/deploiement`).
+
+1. Préparer le fichier nginx avec la vraie IP, et sauvegarder celui de scout-card (comme à l'étape 5, points 1 et 2) :
+```bash
+sed 's/ADRESSE_IP/<IP du VPS>/g' /opt/prl-folio/deploiement/scout-nginx-portfolio-ip.conf.exemple > /tmp/portfolio-ip.conf
+cp "$SCOUT/nginx/default.conf" "$SCOUT/nginx/default.conf.avant-portfolio"
+```
+2. Ajouter le **bloc 80** seulement, puis tester et recharger :
+```bash
+awk '/^# ---- Bloc 443/{exit} {print}' /tmp/portfolio-ip.conf >> "$SCOUT/nginx/default.conf"
+docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx -s reload
+```
+3. Essai sur l'environnement de test de Let's Encrypt (rien n'est enregistré), puis le vrai certificat :
+```bash
+/opt/prl-folio/deploiement/certificat-ip.sh --dry-run
+/opt/prl-folio/deploiement/certificat-ip.sh
+```
+4. Ajouter le **bloc 443**, puis tester et recharger :
+```bash
+awk '/^# ---- Bloc 443/{p=1} p' /tmp/portfolio-ip.conf >> "$SCOUT/nginx/default.conf"
+docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx -s reload
+```
+5. Renouvellement automatique, **deux fois par jour** : en tant que `prl-deploiement`, `crontab -e`, puis ajouter :
+```
+17 4,16 * * * /opt/prl-folio/deploiement/certificat-ip.sh >> "$HOME/certificat-ip.log" 2>&1
+```
+Contrôle : `tail "$HOME/certificat-ip.log"` doit finir par « certificat de l'adresse … vérifié ». Si les renouvellements échouent plus de 5 jours de suite, le navigateur affichera une alerte de certificat expiré : vérifier ce journal.
+Ensuite, reprendre à l'étape 6.
+
 ## 6. Accès du VPS aux images sur GHCR
 Les images `prl-folio-web` et `prl-folio-api` sont poussées sur GHCR par la CI. Une image GHCR est **privée** au départ ; deux possibilités :
 - **Les rendre publiques** (le plus simple, le code est déjà public ; aucun secret n'est dans les images) : sur GitHub, profil > Packages > `prl-folio-web` (puis `prl-folio-api`) > Package settings > Change visibility > Public. Plus aucune connexion n'est nécessaire sur le VPS. Attention : GitHub ne permet pas de remettre un paquet public en privé.
