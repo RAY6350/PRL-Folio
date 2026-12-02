@@ -11,7 +11,7 @@ Un seul environnement, la production, sur le même VPS que scout-card et AGA mai
 Le nginx de scout-card (ports 80/443) reçoit le trafic HTTPS : `/api/…` part vers l'API, tout le reste vers le front. La base n'est joignable que depuis l'API (réseau `interne`, sans accès à Internet). Aucun conteneur du portfolio n'ouvre de port sur le serveur.
 
 Dans ce guide, remplacer :
-- `DOMAINE_PORTFOLIO` par le nom de domaine du portfolio ;
+- `DOMAINE_PORTFOLIO` par l'adresse du portfolio (un nom, ou une IP : voir l'étape 2) ;
 - `<IP du VPS>` par l'adresse du serveur (elle ne s'écrit jamais dans le dépôt, qui est public) ;
 - `<proprietaire>` par le propriétaire du dépôt GitHub **en minuscules** (GHCR refuse les majuscules dans le nom d'une image) ;
 - `<ton compte>` par ton compte personnel sur le VPS (celui qui a `sudo`) ;
@@ -33,9 +33,11 @@ sudo usermod -aG docker prl-deploiement
 ```
 Pas de mot de passe : on y entre seulement par `sudo -iu prl-deploiement` depuis `<ton compte>`, et la CI seulement avec sa clé limitée (étape 10). Le groupe `docker` reste un droit fort : d'où cette clé limitée à une seule commande.
 
-## 2. DNS (chez le fournisseur du domaine)
-Enregistrements A vers `<IP du VPS>` (« DNS only », sans proxy) : `DOMAINE_PORTFOLIO` et `www.DOMAINE_PORTFOLIO`.
-Contrôle : `getent hosts DOMAINE_PORTFOLIO www.DOMAINE_PORTFOLIO`
+## 2. Adresse du site
+Le site a besoin d'une **adresse**, qui est la valeur de `DOMAINE_PORTFOLIO` (étape 4) : sans `https://` ni `www`. Trois possibilités :
+- **Un nom de domaine à toi** : chez le fournisseur du domaine, un enregistrement A vers `<IP du VPS>` (« DNS only », sans proxy). Contrôle : `getent hosts DOMAINE_PORTFOLIO`.
+- **Le nom fourni par l'hébergeur** (gratuit, rien à configurer), par ex. Contabo : `vmi<numéro>.contaboserver.net` (le nom qui s'affiche dans l'invite du serveur, `root@vmi…`). Contrôle : `getent hosts vmi<numéro>.contaboserver.net` doit donner l'IP du VPS. Limites : le nom est lié à ce serveur, et le certificat est compté par Let's Encrypt pour tout `contaboserver.net` (plafond hebdomadaire partagé avec les autres clients : si la demande est refusée, réessayer quelques jours plus tard).
+- **L'adresse IP seule** (sans nom) : Let's Encrypt délivre des certificats gratuits pour une adresse IP (depuis janvier 2026), mais de **6 jours seulement** : ils se renouvellent donc tous les jours, automatiquement, et exigent certbot **5.4 ou plus** (`docker run --rm certbot/certbot:latest --version`). Le cookie de l'administration exige HTTPS : il n'y a pas de variante « HTTP seul ».
 
 ## 3. Récupérer les fichiers de déploiement sur le VPS
 Le dépôt est public : pas besoin de clé pour le cloner. `/opt` appartient à root : on clone avec `sudo`, puis on donne le dossier à `prl-deploiement`, pour qu'il puisse faire `git pull` et écrire ses sauvegardes lui-même.
@@ -54,70 +56,49 @@ cd /opt/prl-folio/deploiement
 cp env.exemple .env && chmod 600 .env
 nano .env
 ```
-Remplir chaque ligne (explications dans le fichier). Mots de passe : `openssl rand -hex 24` (pas de `$`, que docker compose interpréterait). `DB_PASSWORD` est fixé à la création de la base : le garder. `ADMIN_EMAIL` / `ADMIN_PASSWORD` servent à créer l'administrateur au premier démarrage de l'API.
+Remplir chaque ligne (explications dans le fichier ; `DOMAINE_PORTFOLIO` : l'adresse de l'étape 2). Mots de passe : `openssl rand -hex 24` (pas de `$`, que docker compose interpréterait). `DB_PASSWORD` est fixé à la création de la base : le garder. `ADMIN_EMAIL` / `ADMIN_PASSWORD` servent à créer l'administrateur au premier démarrage de l'API.
 `.env` est ignoré par git : un `git pull` ne le touche pas.
 
-## 5. Route HTTP et certificat
+## 5. Route HTTP et certificat (nom ou IP)
 Le fichier `scout-nginx-portfolio.conf.exemple` ajoute au nginx de scout-card :
 - `/api/admin/fichiers` → API, avec des envois jusqu'à 6 Mo (images et CV : 5 Mo max côté API) ; partout ailleurs, 1 Mo ;
 - `/api/` → API (`prl-folio-api:8080`), tout le reste → front (`prl-folio-web:4000`) ;
 - la compression gzip (le serveur Node ne compresse pas) ;
 - les en-têtes `Host`, `X-Forwarded-Proto` et `X-Forwarded-For`. **`X-Forwarded-For` est remplacé par l'adresse réelle du visiteur, jamais complété** : l'API lit sa première valeur pour bloquer la connexion admin après 5 échecs et pour limiter le formulaire de contact. Si nginx ajoutait à ce qu'envoie le client (`$proxy_add_x_forwarded_for`), un visiteur pourrait choisir cette valeur : contourner les limites, ou faire bloquer l'administrateur. Ne pas modifier cette ligne.
 
-1. Préparer le fichier avec le vrai domaine :
+Le certificat est obtenu par `certificat.sh` (en tant que `prl-deploiement`, depuis `/opt/prl-folio/deploiement`). Il le range dans un dossier à part (`portfolio`) du volume certbot de scout-card : le `renew-cert.sh` de scout-card (cron du lundi) ne le voit pas et ne peut pas le gêner, et inversement. Remplacer `<adresse>` par la valeur de `DOMAINE_PORTFOLIO`.
+
+1. Préparer le fichier avec la vraie adresse. **Pour une adresse IP seulement**, ajouter la deuxième ligne (`default_server`, expliqué dans le fichier) :
 ```bash
-sed 's/DOMAINE_PORTFOLIO/mon-domaine.com/g' /opt/prl-folio/deploiement/scout-nginx-portfolio.conf.exemple > /tmp/portfolio.conf
+sed 's/ADRESSE/<adresse>/g' /opt/prl-folio/deploiement/scout-nginx-portfolio.conf.exemple > /tmp/portfolio.conf
+# IP seulement :
+sed -i 's/listen 443 ssl;/listen 443 ssl default_server;/' /tmp/portfolio.conf
 ```
-2. Sauvegarder : `cp "$SCOUT/nginx/default.conf" "$SCOUT/nginx/default.conf.avant-portfolio"`
-3. Ajouter à la fin de `default.conf` le **bloc 80** seulement (avec `>>`, sans éditeur qui remplace le fichier : le fichier est monté dans le conteneur) :
+2. Sauvegarder le fichier de scout-card : `cp "$SCOUT/nginx/default.conf" "$SCOUT/nginx/default.conf.avant-portfolio"`
+3. Ajouter à la fin le **bloc 80** seulement (avec `>>`, sans éditeur qui remplace le fichier : le fichier est monté dans le conteneur), puis tester et recharger. **Une seule fois** : relancée, la commande dupliquerait le bloc (pour recommencer proprement, repartir de la sauvegarde avec `cp`) :
 ```bash
-awk '/^# ---- Blocs 443/{exit} {print}' /tmp/portfolio.conf >> "$SCOUT/nginx/default.conf"
-```
-4. `docker exec scout-card-nginx-1 nginx -t` puis `docker exec scout-card-nginx-1 nginx -s reload`
-5. Les deux noms DOIVENT déjà répondre vers le VPS (`getent hosts DOMAINE_PORTFOLIO www.DOMAINE_PORTFOLIO`), sinon Let's Encrypt refuse et bloque temporairement après plusieurs échecs. Obtenir le certificat avec le service certbot de scout-card (il crée un certificat séparé `DOMAINE_PORTFOLIO`, sans toucher à ceux de scout-card et d'AGA) :
-```bash
-cd "$SCOUT"
-docker compose run --rm certbot certonly --webroot -w /var/www/certbot -d DOMAINE_PORTFOLIO -d www.DOMAINE_PORTFOLIO --email <ton e-mail> --agree-tos --no-eff-email
-```
-Le renouvellement est automatique : le `renew-cert.sh` de scout-card (cron du lundi) renouvelle tous les certificats de ce volume, le nôtre compris.
-6. Ajouter les **blocs 443**, puis de nouveau `nginx -t` et `nginx -s reload` :
-```bash
-awk '/^# ---- Blocs 443/{p=1} p' /tmp/portfolio.conf >> "$SCOUT/nginx/default.conf"
+{ echo; awk '/^# ---- Bloc 443/{exit} {print}' /tmp/portfolio.conf; } >> "$SCOUT/nginx/default.conf"
 docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx -s reload
 ```
+4. Les noms DOIVENT déjà répondre vers le VPS (étape 2), sinon Let's Encrypt refuse (et bloque temporairement après plusieurs échecs). Essai sur l'environnement de test de Let's Encrypt (rien n'est enregistré), puis le vrai certificat :
+```bash
+/opt/prl-folio/deploiement/certificat.sh --dry-run
+/opt/prl-folio/deploiement/certificat.sh
+```
+5. Ajouter le **bloc 443**, puis tester et recharger :
+```bash
+{ echo; awk '/^# ---- Bloc 443/{p=1} p' /tmp/portfolio.conf; } >> "$SCOUT/nginx/default.conf"
+docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx -s reload
+```
+6. Renouvellement automatique, **deux fois par jour** (un certificat sur IP ne dure que 6 jours ; pour un nom, certbot ne fait rien tant qu'il reste plus de 30 jours) : en tant que `prl-deploiement`, `crontab -e`, puis ajouter :
+```
+17 4,16 * * * /opt/prl-folio/deploiement/certificat.sh >> "$HOME/certificat.log" 2>&1
+```
+Contrôle : `tail "$HOME/certificat.log"` doit finir par « certificat de l'adresse … vérifié ». Si les renouvellements échouent plus longtemps que la durée du certificat, le navigateur affichera une alerte de certificat expiré : vérifier ce journal.
+
 Tant que les conteneurs du portfolio ne sont pas lancés, le site répond « 502 » : c'est normal, et scout-card n'est pas gêné (les noms `prl-folio-web` et `prl-folio-api` ne sont résolus qu'à la visite).
 
-## 5 bis. Variante sans nom de domaine : le portfolio sur l'adresse IP (à la place des étapes 2 et 5)
-Let's Encrypt délivre des certificats gratuits pour une adresse IP (depuis janvier 2026). Le site est alors `https://<IP du VPS>`, avec le cadenas, sans nom de domaine : l'étape 2 (DNS) disparaît, et `DOMAINE_PORTFOLIO` du `.env` contient l'IP.
-Particularités : un certificat sur IP ne dure qu'environ **6 jours** (il se renouvelle donc tous les jours, automatiquement), et il exige certbot **5.4 ou plus** (`docker run --rm certbot/certbot:latest --version`). Le cookie de l'administration exige HTTPS : il n'y a pas de variante « HTTP seul ».
-Le certificat est rangé dans un dossier à part (`portfolio-ip`) du volume certbot de scout-card : le `renew-cert.sh` de scout-card ne le voit pas et ne peut pas le gêner, et inversement. Tout passe par `certificat-ip.sh` (en tant que `prl-deploiement`, depuis `/opt/prl-folio/deploiement`).
-
-1. Préparer le fichier nginx avec la vraie IP, et sauvegarder celui de scout-card (comme à l'étape 5, points 1 et 2) :
-```bash
-sed 's/ADRESSE_IP/<IP du VPS>/g' /opt/prl-folio/deploiement/scout-nginx-portfolio-ip.conf.exemple > /tmp/portfolio-ip.conf
-cp "$SCOUT/nginx/default.conf" "$SCOUT/nginx/default.conf.avant-portfolio"
-```
-2. Ajouter le **bloc 80** seulement, puis tester et recharger :
-```bash
-awk '/^# ---- Bloc 443/{exit} {print}' /tmp/portfolio-ip.conf >> "$SCOUT/nginx/default.conf"
-docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx -s reload
-```
-3. Essai sur l'environnement de test de Let's Encrypt (rien n'est enregistré), puis le vrai certificat :
-```bash
-/opt/prl-folio/deploiement/certificat-ip.sh --dry-run
-/opt/prl-folio/deploiement/certificat-ip.sh
-```
-4. Ajouter le **bloc 443**, puis tester et recharger :
-```bash
-awk '/^# ---- Bloc 443/{p=1} p' /tmp/portfolio-ip.conf >> "$SCOUT/nginx/default.conf"
-docker exec scout-card-nginx-1 nginx -t && docker exec scout-card-nginx-1 nginx -s reload
-```
-5. Renouvellement automatique, **deux fois par jour** : en tant que `prl-deploiement`, `crontab -e`, puis ajouter :
-```
-17 4,16 * * * /opt/prl-folio/deploiement/certificat-ip.sh >> "$HOME/certificat-ip.log" 2>&1
-```
-Contrôle : `tail "$HOME/certificat-ip.log"` doit finir par « certificat de l'adresse … vérifié ». Si les renouvellements échouent plus de 5 jours de suite, le navigateur affichera une alerte de certificat expiré : vérifier ce journal.
-Ensuite, reprendre à l'étape 6.
+**Changer d'adresse plus tard** (IP vers nom, ou autre nom) : mettre la nouvelle valeur dans `DOMAINE_PORTFOLIO` du `.env`, repartir de la sauvegarde (`cp "$SCOUT/nginx/default.conf.avant-portfolio" "$SCOUT/nginx/default.conf"`) pour refaire les points 1 à 5 avec la nouvelle adresse, puis relancer `mettre-a-jour.sh <sha>` pour que le front accepte le nouvel hôte.
 
 ## 6. Accès du VPS aux images sur GHCR
 Les images `prl-folio-web` et `prl-folio-api` sont poussées sur GHCR par la CI. Une image GHCR est **privée** au départ ; deux possibilités :

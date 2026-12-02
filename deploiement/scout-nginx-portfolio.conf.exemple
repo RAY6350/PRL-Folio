@@ -1,11 +1,18 @@
 # À AJOUTER À LA FIN du default.conf du nginx de scout-card (après sauvegarde de ce fichier), puis `nginx -t` et `nginx -s reload`.
-# Remplacer partout DOMAINE_PORTFOLIO par le vrai nom de domaine (ex. sed 's/DOMAINE_PORTFOLIO/mon-domaine.com/g').
-# Ne remplace rien de ce qui existe. Les blocs 443 ne s'ajoutent qu'APRÈS l'obtention des certificats (sinon `nginx -t` échoue).
+# ADRESSE = l'adresse du site, sans https:// ni www : un NOM (mon-domaine.com, ou le nom fourni par l'hébergeur)
+# ou une ADRESSE IP. Même valeur que DOMAINE_PORTFOLIO dans .env.
+#     sed 's/ADRESSE/mon-domaine.com/g' scout-nginx-portfolio.conf.exemple > /tmp/portfolio.conf
+# ADRESSE IP SEULEMENT : ajouter aussi  | sed 's/listen 443 ssl;/listen 443 ssl default_server;/'
+#   (visiter une IP n'envoie pas de nom, « SNI », pendant la connexion sécurisée : nginx doit alors choisir un
+#   certificat avant de lire la requête, et prend celui du premier bloc 443 du fichier, celui d'un autre site.
+#   default_server lui dit de prendre celui-ci. Inutile pour un nom : le navigateur envoie le nom.)
+# Ne remplace rien de ce qui existe. Le bloc 443 ne s'ajoute qu'APRÈS l'obtention du certificat (certificat.sh),
+# sinon `nginx -t` échoue.
 
 # ---- Bloc 80 : défi Let's Encrypt et redirection vers HTTPS (à ajouter en premier) ----
 server {
     listen 80;
-    server_name DOMAINE_PORTFOLIO www.DOMAINE_PORTFOLIO;
+    server_name ADRESSE;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -16,20 +23,14 @@ server {
     }
 }
 
-# ---- Blocs 443 (à ajouter une fois le certificat obtenu) ----
+# ---- Bloc 443 (à ajouter une fois le certificat obtenu) ----
+# Le certificat est dans un dossier à part (portfolio) du volume certbot de scout-card : le « certbot renew » de
+# scout-card ne le voit pas, et ne peut donc pas gêner son renouvellement (voir certificat.sh).
 server {
     listen 443 ssl;
-    server_name www.DOMAINE_PORTFOLIO;
-    ssl_certificate /etc/letsencrypt/live/DOMAINE_PORTFOLIO/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/DOMAINE_PORTFOLIO/privkey.pem;
-    return 301 https://DOMAINE_PORTFOLIO$request_uri;
-}
-
-server {
-    listen 443 ssl;
-    server_name DOMAINE_PORTFOLIO;
-    ssl_certificate /etc/letsencrypt/live/DOMAINE_PORTFOLIO/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/DOMAINE_PORTFOLIO/privkey.pem;
+    server_name ADRESSE;
+    ssl_certificate /etc/letsencrypt/portfolio/live/ADRESSE/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/portfolio/live/ADRESSE/privkey.pem;
     add_header Strict-Transport-Security "max-age=31536000" always;
 
     # Résolution à la demande (DNS de Docker) : si un conteneur du portfolio est arrêté, nginx démarre quand même
