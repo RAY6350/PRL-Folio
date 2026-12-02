@@ -215,7 +215,7 @@
 @Test void depublierCacheDuPublic() { /* PUT publie=false → GET /api/public/projets/{slug} 404 */ }
 @Test void captureSansAlt400() { }
 @Test void slugEnDouble409() { }
-@Test void telephoneDansLeProfil400() { /* accroche contenant "+224 626 33 51 34" → 400 */ }
+@Test void telephoneDansLeProfil400() { /* accroche contenant "+224 600 00 00 00" → 400 */ }
 @Test void statsDuTableauDeBord() { /* après 3 vues de "/" et 1 CV : totaux exacts, messagesNonLus juste */ }
 @Test void toutExigeUneSession() { /* chaque route ci-dessus sans session → 401 */ }
 ```

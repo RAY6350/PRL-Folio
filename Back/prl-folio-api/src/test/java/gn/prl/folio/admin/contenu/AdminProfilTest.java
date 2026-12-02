@@ -58,11 +58,11 @@ class AdminProfilTest {
 	@Test
 	void telephoneDansLeProfil400() throws Exception {
 		var p = profil();
-		p.put("accroche", "Joignable au +224 626 33 51 34 du lundi au vendredi.");
+		p.put("accroche", "Joignable au +224 600 00 00 00 du lundi au vendredi.");
 		assertThat(refus(p)).isEqualTo(Map.of("erreurs",
 				Map.of("accroche", "Le profil public ne doit pas contenir de numéro de téléphone.")));
 		p = profil();
-		p.put("ville", "Conakry 626.33.51.34");
+		p.put("ville", "Conakry 600.00.00.00");
 		assertThat(refus(p).get("erreurs")).containsOnlyKeys("ville");
 	}
 
