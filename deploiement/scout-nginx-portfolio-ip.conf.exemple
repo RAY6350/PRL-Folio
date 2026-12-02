@@ -24,7 +24,11 @@ server {
 # Le certificat est dans un dossier à part (portfolio-ip) du volume certbot de scout-card : le « certbot renew » de
 # scout-card ne le voit pas, et ne peut donc pas gêner son renouvellement (tous les jours, voir certificat-ip.sh).
 server {
-    listen 443 ssl;
+    # default_server : visiter une adresse IP n'envoie pas de nom (pas de SNI) pendant la connexion sécurisée, et nginx
+    # doit choisir son certificat avant de lire la requête. Sans cela, il prend celui du premier bloc 443 du fichier
+    # (celui d'un autre site) et le navigateur refuse la connexion. Les sites avec un nom ne sont pas touchés : leur
+    # navigateur envoie le nom, que nginx reconnaît ; seules les connexions sans nom ou au nom inconnu arrivent ici.
+    listen 443 ssl default_server;
     server_name ADRESSE_IP;
     ssl_certificate /etc/letsencrypt/portfolio-ip/live/ADRESSE_IP/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/portfolio-ip/live/ADRESSE_IP/privkey.pem;
