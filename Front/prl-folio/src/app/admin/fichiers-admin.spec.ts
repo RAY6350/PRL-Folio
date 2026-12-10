@@ -14,6 +14,9 @@ const STATS: Stats = {
     { date: '2026-11-30', total: 3 },
   ],
   messagesNonLus: 0,
+  sources: [],
+  appareils: [],
+  visiteursParJour: [],
 };
 
 describe('FichiersAdmin', () => {

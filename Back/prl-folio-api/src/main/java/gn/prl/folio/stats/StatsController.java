@@ -1,8 +1,11 @@
 package gn.prl.folio.stats;
 
+import gn.prl.folio.contact.LimiteurParIp;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,7 +15,10 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Compteurs par jour et par page : ni cookie, ni IP. Toujours 204, compté ou non. */
+/**
+ * Compteurs par jour : pages vues, provenance des visites, appareil, visiteurs différents. Ni cookie, ni IP conservée
+ * (voir EmpreinteVisiteur). Toujours 204, compté ou non.
+ */
 @RestController
 class StatsController {
 
@@ -20,33 +26,86 @@ class StatsController {
 
 	private static final Pattern ROBOT = Pattern.compile("bot|crawl|spider|slurp|preview", Pattern.CASE_INSENSITIVE);
 
+	private static final Pattern MOBILE = Pattern.compile("Mobi|Android|iPhone|iPad", Pattern.CASE_INSENSITIVE);
+
+	/** Lien de suivi : /?ref=linkedin. */
+	private static final Pattern REF = Pattern.compile("[a-z0-9_-]{1,40}");
+
+	/** Nom de site référent (sans chemin ni paramètres). */
+	private static final Pattern HOTE = Pattern.compile("[a-z0-9-]+(\\.[a-z0-9-]+)+");
+
+	/** Au-delà, les provenances nouvelles du jour sont rangées sous « autres » (un client ne peut pas gonfler la base). */
+	private static final int MAX_SOURCES_PAR_JOUR = 100;
+
 	private static final String PREFIXE_PROJET = "/projets/";
 
 	private static final String PREFIXE_PROJET_EN = "/en/projects/";
 
-	record Vue(String chemin) {
+	/** « entree » : première page du chargement du site ; seule elle porte la provenance et compte l'appareil. */
+	record Vue(String chemin, String ref, String referent, Boolean entree) {
 	}
 
 	private final JdbcTemplate jdbc;
 
 	private final Clock horloge;
 
-	StatsController(JdbcTemplate jdbc, Clock horloge) {
+	private final EmpreinteVisiteur empreintes;
+
+	StatsController(JdbcTemplate jdbc, Clock horloge, EmpreinteVisiteur empreintes) {
 		this.jdbc = jdbc;
 		this.horloge = horloge;
+		this.empreintes = empreintes;
 	}
 
 	@PostMapping("/api/stats/vue")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void vue(@RequestBody Vue vue, @RequestHeader(value = "User-Agent", required = false) String agent) {
+	void vue(@RequestBody Vue vue, @RequestHeader(value = "User-Agent", required = false) String agent,
+			HttpServletRequest requete) {
 		// Sans User-Agent : client scripté, pas un navigateur.
 		if (agent == null || ROBOT.matcher(agent).find() || !pageConnue(vue.chemin())) {
 			return;
 		}
+		var jour = LocalDate.ofInstant(horloge.instant(), ZONE);
 		jdbc.update("""
 				insert into vue_jour (jour, chemin, total) values (?, ?, 1)
-				on conflict (jour, chemin) do update set total = vue_jour.total + 1""",
-				LocalDate.ofInstant(horloge.instant(), ZONE), vue.chemin());
+				on conflict (jour, chemin) do update set total = vue_jour.total + 1""", jour, vue.chemin());
+		jdbc.update("insert into visiteur_jour (jour, empreinte) values (?, ?) on conflict do nothing", jour,
+				empreintes.de(jour, LimiteurParIp.ipDe(requete), agent));
+		if (Boolean.TRUE.equals(vue.entree())) {
+			compter(jour, "source", source(vue));
+			compter(jour, "appareil", MOBILE.matcher(agent).find() ? "mobile" : "ordinateur");
+		}
+	}
+
+	/** Lien de suivi s'il y en a un, sinon le site d'où vient la visite, sinon « direct ». */
+	private static String source(Vue vue) {
+		var ref = vue.ref() == null ? "" : vue.ref().toLowerCase(Locale.ROOT);
+		if (REF.matcher(ref).matches()) {
+			return "ref:" + ref;
+		}
+		var hote = vue.referent() == null ? "" : vue.referent().toLowerCase(Locale.ROOT);
+		if (hote.startsWith("www.")) {
+			hote = hote.substring(4);
+		}
+		return hote.length() <= 100 && HOTE.matcher(hote).matches() ? hote : "direct";
+	}
+
+	private void compter(LocalDate jour, String dimension, String valeur) {
+		if ("source".equals(dimension) && !existe(jour, dimension, valeur) && jdbc.queryForObject(
+				"select count(*) from mesure_jour where jour = ? and dimension = 'source'", Integer.class,
+				jour) >= MAX_SOURCES_PAR_JOUR) {
+			valeur = "autres";
+		}
+		jdbc.update("""
+				insert into mesure_jour (jour, dimension, valeur, total) values (?, ?, ?, 1)
+				on conflict (jour, dimension, valeur) do update set total = mesure_jour.total + 1""", jour, dimension,
+				valeur);
+	}
+
+	private boolean existe(LocalDate jour, String dimension, String valeur) {
+		return jdbc.queryForObject(
+				"select exists (select 1 from mesure_jour where jour = ? and dimension = ? and valeur = ?)",
+				Boolean.class, jour, dimension, valeur);
 	}
 
 	/** « / », « /en », ou « /projets/<slug> » et « /en/projects/<slug> » d'un projet publié ; 200 caractères au plus. */
@@ -62,4 +121,5 @@ class StatsController {
 		return prefixe != null && jdbc.queryForObject("select exists (select 1 from projet where slug = ? and publie)",
 				Boolean.class, chemin.substring(prefixe.length()));
 	}
+
 }

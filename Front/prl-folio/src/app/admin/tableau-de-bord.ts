@@ -27,10 +27,15 @@ const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
     <h1 class="text-[1.953rem] font-semibold leading-tight tracking-tight">Tableau de bord</h1>
 
     @if (stats.hasValue()) {
-      <dl class="mt-8 grid gap-4 sm:grid-cols-3">
+      <dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded border border-trait bg-surface p-4">
           <dt class="text-sm text-discret">Vues sur {{ jours }} jours</dt>
           <dd class="mt-1 text-3xl font-semibold">{{ totalVues() }}</dd>
+        </div>
+        <div class="rounded border border-trait bg-surface p-4">
+          <dt class="text-sm text-discret">Visiteurs différents sur {{ jours }} jours</dt>
+          <dd class="mt-1 text-3xl font-semibold">{{ totalVisiteurs() }}</dd>
+          <dd class="mt-1 text-xs text-discret">Un visiteur compte une fois par jour.</dd>
         </div>
         <div class="rounded border border-trait bg-surface p-4">
           <dt class="text-sm text-discret">Téléchargements du CV sur {{ jours }} jours</dt>
@@ -93,6 +98,49 @@ const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
           <p class="mt-4 text-discret">Aucune vue sur la période.</p>
         }
       </section>
+
+      <section class="mt-10" aria-labelledby="titre-provenance">
+        <h2 id="titre-provenance" class="text-xl font-semibold">D'où viennent les visites</h2>
+        <p class="mt-2 max-w-prose text-sm text-discret">
+          Pour savoir quel canal ou quel recruteur a ouvert ton lien, ajoute <code class="font-mono">?ref=</code> et un mot à l'adresse,
+          par exemple <code class="font-mono break-all">{{ origine }}/?ref=linkedin</code> ou <code class="font-mono break-all">{{ origine }}/?ref=nom-entreprise</code>
+          (lettres minuscules, chiffres, tirets). Une visite sans lien de suivi est rattachée au site d'où elle vient, ou à « direct ».
+        </p>
+        @if (stats.value().sources.length) {
+          <table class="mt-4 w-full text-left text-sm">
+            <caption class="sr-only">Visites par provenance sur {{ jours }} jours, de la plus fréquente à la moins fréquente</caption>
+            <thead>
+              <tr class="border-b border-trait"><th scope="col" class="py-1">Provenance</th><th scope="col">Visites</th></tr>
+            </thead>
+            <tbody>
+              @for (source of stats.value().sources; track source.valeur) {
+                <tr class="border-b border-trait"><th scope="row" class="py-1 font-normal">{{ libelleSource(source.valeur) }}</th><td>{{ source.total }}</td></tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="mt-4 text-discret">Aucune visite mesurée sur la période.</p>
+        }
+      </section>
+
+      <section class="mt-10" aria-labelledby="titre-appareils">
+        <h2 id="titre-appareils" class="text-xl font-semibold">Appareils</h2>
+        @if (stats.value().appareils.length) {
+          <table class="mt-4 w-full text-left text-sm">
+            <caption class="sr-only">Visites par type d'appareil sur {{ jours }} jours</caption>
+            <thead>
+              <tr class="border-b border-trait"><th scope="col" class="py-1">Appareil</th><th scope="col">Visites</th></tr>
+            </thead>
+            <tbody>
+              @for (appareil of stats.value().appareils; track appareil.valeur) {
+                <tr class="border-b border-trait"><th scope="row" class="py-1 font-normal">{{ appareil.valeur === 'mobile' ? 'Mobile' : 'Ordinateur' }}</th><td>{{ appareil.total }}</td></tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="mt-4 text-discret">Aucune visite mesurée sur la période.</p>
+        }
+      </section>
     } @else if (stats.error()) {
       <p role="alert" class="mt-8 font-medium text-erreur">Les statistiques n'ont pas pu être chargées. Rechargez la page.</p>
     } @else {
@@ -117,6 +165,17 @@ export class TableauDeBord {
     }));
   });
   protected readonly totalVues = computed(() => somme(this.lignes().map((l) => l.vues)));
+  protected readonly totalVisiteurs = computed(() =>
+    this.stats.hasValue() ? somme(this.stats.value().visiteursParJour.map((j) => j.total)) : 0,
+  );
+  /** Adresse du site, pour les exemples de liens de suivi (page rendue dans le navigateur seulement). */
+  protected readonly origine = location.origin;
+
+  protected libelleSource(valeur: string): string {
+    if (valeur === 'direct') return 'Direct (adresse tapée, favori, application)';
+    if (valeur === 'autres') return 'Autres (trop de provenances différentes ce jour-là)';
+    return valeur.startsWith('ref:') ? `Lien de suivi ?ref=${valeur.slice(4)}` : valeur;
+  }
   protected readonly totalCv = computed(() => somme(this.lignes().map((l) => l.cv)));
   private readonly maximum = computed(() => Math.max(1, ...this.lignes().map((l) => l.vues)));
   protected readonly description = computed(() => {

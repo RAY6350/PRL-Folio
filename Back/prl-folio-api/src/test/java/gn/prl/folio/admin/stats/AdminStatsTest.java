@@ -39,6 +39,8 @@ class AdminStatsTest {
 	void preparer() throws Exception {
 		admin = ClientAdmin.connecte(port, json);
 		jdbc.update("delete from vue_jour");
+		jdbc.update("delete from mesure_jour");
+		jdbc.update("delete from visiteur_jour");
 		jdbc.update("delete from telechargement_cv_jour");
 		jdbc.update("delete from message");
 	}
@@ -71,7 +73,26 @@ class AdminStatsTest {
 				"vuesParJour", List.of(Map.of("date", jour, "total", 4)),
 				"vuesParPage", List.of(Map.of("chemin", "/", "total", 3), Map.of("chemin", "/projets/aga", "total", 1)),
 				"cvParJour", List.of(Map.of("date", jour, "total", 1)),
-				"messagesNonLus", 2));
+				"messagesNonLus", 2,
+				// Quatre vues d'un même navigateur : un seul visiteur ; aucune « entrée » : ni source ni appareil.
+				"sources", List.of(),
+				"appareils", List.of(),
+				"visiteursParJour", List.of(Map.of("date", jour, "total", 1))));
+	}
+
+	@Test
+	void provenanceEtAppareilsDuTableauDeBord() throws Exception {
+		jdbc.update("""
+				insert into mesure_jour (jour, dimension, valeur, total) values
+				(?, 'source', 'ref:linkedin', 5), (?, 'source', 'direct', 2), (?, 'source', 'ref:linkedin', 1),
+				(?, 'source', 'google.com', 7), (?, 'appareil', 'mobile', 6), (?, 'appareil', 'ordinateur', 3)""",
+				aujourdhui, aujourdhui, aujourdhui.minusDays(3), aujourdhui.minusDays(30), aujourdhui, aujourdhui);
+		Map<String, Object> stats = admin.lire("/api/admin/stats");
+		// Plus de visites d'abord ; « google.com » est hors de la fenêtre de 30 jours.
+		assertThat(stats.get("sources")).isEqualTo(
+				List.of(Map.of("valeur", "ref:linkedin", "total", 6), Map.of("valeur", "direct", "total", 2)));
+		assertThat(stats.get("appareils")).isEqualTo(
+				List.of(Map.of("valeur", "mobile", "total", 6), Map.of("valeur", "ordinateur", "total", 3)));
 	}
 
 	@Test

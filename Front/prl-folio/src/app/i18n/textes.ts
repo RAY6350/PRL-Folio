@@ -129,7 +129,10 @@ const FR = {
       max: (n: number) => `${n} caractères au maximum.`,
     },
   },
-  pied: { administration: 'Administration' },
+  pied: {
+    administration: 'Administration',
+    mesure: "Les visites sont comptées sans cookie et sans conserver l'adresse IP.",
+  },
   projet: {
     filAriane: "Fil d'Ariane",
     accueil: 'Accueil',
@@ -283,7 +286,10 @@ const EN: Textes = {
       max: (n: number) => `${n} characters maximum.`,
     },
   },
-  pied: { administration: 'Admin' },
+  pied: {
+    administration: 'Admin',
+    mesure: 'Visits are counted without cookies and without keeping IP addresses.',
+  },
   projet: {
     filAriane: 'Breadcrumb',
     accueil: 'Home',

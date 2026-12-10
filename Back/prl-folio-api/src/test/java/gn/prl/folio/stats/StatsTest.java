@@ -37,6 +37,8 @@ class StatsTest {
 	@BeforeEach
 	void vider() {
 		jdbc.update("delete from vue_jour");
+		jdbc.update("delete from mesure_jour");
+		jdbc.update("delete from visiteur_jour");
 	}
 
 	@AfterEach
@@ -44,19 +46,46 @@ class StatsTest {
 		jdbc.update("update projet set publie = true");
 	}
 
-	int vue(String chemin, String agent) throws Exception {
+	static final String ORDINATEUR = "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0";
+
+	static final String MOBILE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Chrome/140.0";
+
+	int vue(Map<String, Object> corps, String agent) throws Exception {
 		try (var client = HttpClient.newHttpClient()) {
 			var requete = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/stats/vue"))
 				.header("Content-Type", "application/json")
 				.header("User-Agent", agent)
-				.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(Map.of("chemin", chemin))))
+				.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(corps)))
 				.build();
 			return client.send(requete, HttpResponse.BodyHandlers.ofString()).statusCode();
 		}
 	}
 
+	int vue(String chemin, String agent) throws Exception {
+		return vue(Map.of("chemin", chemin), agent);
+	}
+
 	int vue(String chemin) throws Exception {
-		return vue(chemin, "Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0");
+		return vue(chemin, ORDINATEUR);
+	}
+
+	/** Première page d'un chargement du site : porte la provenance. */
+	int entree(String ref, String referent, String agent) throws Exception {
+		var corps = new java.util.HashMap<String, Object>();
+		corps.put("chemin", "/");
+		corps.put("entree", true);
+		corps.put("ref", ref);
+		corps.put("referent", referent);
+		return vue(corps, agent);
+	}
+
+	Map<String, Integer> mesures(String dimension) {
+		var r = new java.util.TreeMap<String, Integer>();
+		jdbc.query("select valeur, sum(total) from mesure_jour where dimension = ? group by valeur",
+				rs -> {
+					r.put(rs.getString(1), rs.getInt(2));
+				}, dimension);
+		return r;
 	}
 
 	Integer total(String chemin) {
@@ -86,6 +115,52 @@ class StatsTest {
 			assertThat(vue(chemin)).isEqualTo(204);
 		}
 		assertThat(jdbc.queryForObject("select count(*) from vue_jour", Integer.class)).isZero();
+	}
+
+	@Test
+	void provenanceEtAppareilSeulementALEntree() throws Exception {
+		assertThat(entree("LinkedIn", "www.linkedin.com", MOBILE)).isEqualTo(204);
+		assertThat(entree(null, "www.Google.com", ORDINATEUR)).isEqualTo(204);
+		assertThat(entree(null, null, ORDINATEUR)).isEqualTo(204);
+		// Pas la première page du chargement : vue comptée, mais ni provenance ni appareil.
+		assertThat(vue("/projets/aga", MOBILE)).isEqualTo(204);
+		// Le lien de suivi passe avant le site référent ; le site référent est ramené à son nom.
+		assertThat(mesures("source")).isEqualTo(Map.of("ref:linkedin", 1, "google.com", 1, "direct", 1));
+		assertThat(mesures("appareil")).isEqualTo(Map.of("mobile", 1, "ordinateur", 2));
+		assertThat(total("/projets/aga")).isEqualTo(1);
+	}
+
+	@Test
+	void provenanceInvalideRamenee() throws Exception {
+		assertThat(entree("a b;drop", "javascript:alert(1)", ORDINATEUR)).isEqualTo(204);
+		// Lien de suivi invalide mais site référent valide : on garde le site référent.
+		assertThat(entree("x".repeat(80), "exemple.org", ORDINATEUR)).isEqualTo(204);
+		assertThat(mesures("source")).isEqualTo(Map.of("direct", 1, "exemple.org", 1));
+	}
+
+	@Test
+	void sourcesDuJourPlafonnees() throws Exception {
+		var jour = LocalDate.now(ZoneId.of("Africa/Conakry"));
+		for (int i = 0; i < 100; i++) {
+			jdbc.update("insert into mesure_jour (jour, dimension, valeur, total) values (?, 'source', ?, 1)", jour,
+					"ref:s" + i);
+		}
+		assertThat(entree("nouveau", null, ORDINATEUR)).isEqualTo(204);
+		// Une source déjà connue continue d'être comptée ; une nouvelle va dans « autres ».
+		assertThat(entree("s7", null, ORDINATEUR)).isEqualTo(204);
+		var sources = mesures("source");
+		assertThat(sources).containsEntry("autres", 1).containsEntry("ref:s7", 2).doesNotContainKey("ref:nouveau");
+	}
+
+	@Test
+	void visiteursDifferentsParJourSansIp() throws Exception {
+		vue("/");
+		vue("/projets/aga");
+		vue("/", MOBILE);
+		assertThat(jdbc.queryForObject("select count(*) from visiteur_jour", Integer.class)).isEqualTo(2);
+		// Une empreinte courte, jamais l'IP en clair.
+		assertThat(jdbc.queryForList("select empreinte from visiteur_jour", String.class))
+			.allSatisfy(e -> assertThat(e).matches("[0-9a-f]{16}"));
 	}
 
 	@Test

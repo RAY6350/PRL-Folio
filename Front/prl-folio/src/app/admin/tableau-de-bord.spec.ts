@@ -21,6 +21,19 @@ const STATS: Stats = {
   ],
   cvParJour: [{ date: '2026-11-30', total: 1 }],
   messagesNonLus: 2,
+  sources: [
+    { valeur: 'ref:linkedin', total: 6 },
+    { valeur: 'google.com', total: 3 },
+    { valeur: 'direct', total: 2 },
+  ],
+  appareils: [
+    { valeur: 'mobile', total: 8 },
+    { valeur: 'ordinateur', total: 3 },
+  ],
+  visiteursParJour: [
+    { date: '2026-11-29', total: 3 },
+    { date: '2026-11-30', total: 2 },
+  ],
 };
 
 function configurer() {
@@ -78,6 +91,22 @@ describe('TableauDeBord', () => {
   it('vues par page, de la plus vue à la moins vue', () => {
     const pages = Array.from(racine.querySelectorAll('table')).find((t) => t.caption?.textContent?.includes('par page'))!;
     expect(Array.from(pages.querySelectorAll('tbody th')).map((c) => c.textContent?.trim())).toEqual(['/', '/projets/aga']);
+  });
+
+  it('visiteurs différents, provenance (lien de suivi, site, direct) et appareils', () => {
+    expect(total('Visiteurs différents')).toContain('5');
+    const tableau = (mot: string) =>
+      Array.from(racine.querySelectorAll('table')).find((t) => t.caption?.textContent?.includes(mot))!;
+    const lignes = (t: HTMLTableElement) =>
+      Array.from(t.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.children).map((c) => c.textContent?.trim()));
+    expect(lignes(tableau('provenance'))).toEqual([
+      ['Lien de suivi ?ref=linkedin', '6'],
+      ['google.com', '3'],
+      ['Direct (adresse tapée, favori, application)', '2'],
+    ]);
+    expect(lignes(tableau('appareil'))).toEqual([['Mobile', '8'], ['Ordinateur', '3']]);
+    // L'exemple de lien de suivi est écrit avec l'adresse réelle du site.
+    expect(racine.textContent).toContain(`${location.origin}/?ref=linkedin`);
   });
 
   it('axe : aucune violation', async () => {

@@ -25,15 +25,32 @@ describe('mesurerLesVues', () => {
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'sendBeacon');
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
-  it('mesure : /projets/aga#x → sendBeacon avec {chemin:"/projets/aga"}', async () => {
+  const envoye = async (i: number) => JSON.parse(await sendBeacon.mock.calls[i][1].text());
+
+  it('mesure : /projets/aga#x → sendBeacon avec le chemin seul, marqué « entrée » (sans provenance)', async () => {
     await naviguer('/projets/aga?source=lien#x');
     expect(sendBeacon).toHaveBeenCalledTimes(1);
     const [url, corps] = sendBeacon.mock.calls[0];
     expect(url).toBe('/api/stats/vue');
     expect(corps.type).toBe('application/json');
-    expect(JSON.parse(await corps.text())).toEqual({ chemin: '/projets/aga' });
+    expect(await envoye(0)).toEqual({ chemin: '/projets/aga', entree: true });
+  });
+
+  it('première page : lien de suivi ?ref= et site référent ; pages suivantes : le chemin seul', async () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.linkedin.com/feed/?x=1');
+    await naviguer('/?ref=linkedin#contact');
+    await TestBed.inject(Router).navigateByUrl('/projets/aga?ref=autre');
+    expect(await envoye(0)).toEqual({ chemin: '/', entree: true, ref: 'linkedin', referent: 'www.linkedin.com' });
+    expect(await envoye(1)).toEqual({ chemin: '/projets/aga' });
+  });
+
+  it('référent = le site lui-même (rechargement, lien interne) : pas une provenance', async () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${location.origin}/projets/aga`);
+    await naviguer('/');
+    expect(await envoye(0)).toEqual({ chemin: '/', entree: true });
   });
 
   it('une vue par page : ancres et re-clics sur le même chemin ne comptent pas', async () => {

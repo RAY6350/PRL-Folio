@@ -22,7 +22,9 @@ import { textes } from '../i18n/textes';
             <li><a routerLink="/admin" class="text-discret hover:text-accent">{{ t().pied.administration }}</a></li>
           </ul>
         </div>
-        <p class="border-t border-trait py-4 text-center text-xs text-discret">© {{ annee }} {{ profil.nom }}</p>
+        <p class="border-t border-trait px-4 py-4 text-center text-xs text-discret">
+          © {{ annee }} {{ profil.nom }}<span aria-hidden="true"> · </span><br class="sm:hidden" />{{ t().pied.mesure }}
+        </p>
       }
     </footer>
   `,

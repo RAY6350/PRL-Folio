@@ -205,9 +205,21 @@ aujourd'hui compris (fuseau Africa/Conakry) → 200 :
   "vuesParJour": [ { "date": "2026-11-30", "total": 4 } ],
   "vuesParPage": [ { "chemin": "/", "total": 3 }, { "chemin": "/projets/aga", "total": 1 } ],
   "cvParJour":   [ { "date": "2026-11-30", "total": 1 } ],
-  "messagesNonLus": 2
+  "messagesNonLus": 2,
+  "sources":   [ { "valeur": "ref:linkedin", "total": 6 }, { "valeur": "google.com", "total": 3 }, { "valeur": "direct", "total": 2 } ],
+  "appareils": [ { "valeur": "mobile", "total": 8 }, { "valeur": "ordinateur", "total": 3 } ],
+  "visiteursParJour": [ { "date": "2026-11-30", "total": 2 } ]
 }
 ```
+
+- **Mesure d'audience** (`POST /api/stats/vue`, publique, toujours 204) : corps `{ "chemin", "entree"?, "ref"?, "referent"? }`.
+  Seule la première page d'un chargement du site (`entree: true`) porte la provenance : `ref` = lien de suivi
+  (`/?ref=linkedin`, `[a-z0-9_-]{1,40}`), sinon `referent` = nom du site d'où vient le visiteur, sinon « direct » ;
+  l'appareil (« mobile » / « ordinateur ») se déduit du navigateur. Au plus 100 provenances différentes par jour
+  (les suivantes sont rangées sous « autres »). Robots ignorés.
+- `visiteursParJour` : visiteurs différents chaque jour, comptés avec une empreinte (hachage de l'IP et du navigateur,
+  sel aléatoire gardé en mémoire pour la journée). Ni cookie, ni IP conservée ; un visiteur qui revient un autre jour
+  compte à nouveau, et un redémarrage de l'API peut compter deux fois le même visiteur dans la journée.
 
 - Les jours sans vue (ou sans téléchargement) sont **absents** de `vuesParJour` / `cvParJour` : le front complète
   par 0 pour dessiner les barres. Listes par date croissante.

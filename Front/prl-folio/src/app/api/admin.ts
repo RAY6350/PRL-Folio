@@ -17,6 +17,12 @@ export interface Stats {
   vuesParPage: { chemin: string; total: number }[];
   cvParJour: TotalParJour[];
   messagesNonLus: number;
+  /** Provenance des visites : « ref:linkedin » (lien de suivi ?ref=), un nom de site, ou « direct ». */
+  sources: { valeur: string; total: number }[];
+  /** « mobile » ou « ordinateur ». */
+  appareils: { valeur: string; total: number }[];
+  /** Visiteurs différents chaque jour (un visiteur revenu un autre jour compte à nouveau). */
+  visiteursParJour: TotalParJour[];
 }
 
 /**

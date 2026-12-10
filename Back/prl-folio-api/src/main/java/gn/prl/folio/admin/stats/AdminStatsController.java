@@ -22,7 +22,12 @@ class AdminStatsController {
 	record ParPage(String chemin, int total) {
 	}
 
-	record Stats(List<ParJour> vuesParJour, List<ParPage> vuesParPage, List<ParJour> cvParJour, int messagesNonLus) {
+	/** Provenance (« ref:linkedin », « google.com », « direct ») ou appareil (« mobile », « ordinateur »). */
+	record Compte(String valeur, int total) {
+	}
+
+	record Stats(List<ParJour> vuesParJour, List<ParPage> vuesParPage, List<ParJour> cvParJour, int messagesNonLus,
+			List<Compte> sources, List<Compte> appareils, List<ParJour> visiteursParJour) {
 	}
 
 	private final JdbcTemplate jdbc;
@@ -50,6 +55,16 @@ class AdminStatsController {
 						(r, i) -> new ParPage(r.getString(1), r.getInt(2)), depuis),
 				jdbc.query("select jour, total from telechargement_cv_jour where jour >= ? order by jour",
 						(r, i) -> new ParJour(r.getObject(1, LocalDate.class), r.getInt(2)), depuis),
-				jdbc.queryForObject("select count(*) from message where not lu", Integer.class));
+				jdbc.queryForObject("select count(*) from message where not lu", Integer.class),
+				comptes("source", depuis), comptes("appareil", depuis),
+				jdbc.query("select jour, count(*) from visiteur_jour where jour >= ? group by jour order by jour",
+						(r, i) -> new ParJour(r.getObject(1, LocalDate.class), r.getInt(2)), depuis));
+	}
+
+	private List<Compte> comptes(String dimension, LocalDate depuis) {
+		return jdbc.query("""
+				select valeur, sum(total) from mesure_jour where dimension = ? and jour >= ?
+				group by valeur order by sum(total) desc, valeur""", (r, i) -> new Compte(r.getString(1), r.getInt(2)),
+				dimension, depuis);
 	}
 }
