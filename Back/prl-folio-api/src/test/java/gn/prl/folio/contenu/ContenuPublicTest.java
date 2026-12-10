@@ -123,6 +123,29 @@ class ContenuPublicTest {
 		assertThat(corps.toString()).doesNotContainPattern("\\+224|626\\s?33");
 	}
 
+	/** V12 : contenu corrigé dans l'administration locale, reporté en production. */
+	@Test
+	@SuppressWarnings("unchecked")
+	void contenuCorrigeReporte() throws Exception {
+		List<Map<String, Object>> parcours = lire("/api/public/parcours");
+		var orange = parcours.stream().filter(e -> "Orange Guinée".equals(e.get("organisation"))).findFirst().orElseThrow();
+		assertThat(orange).containsEntry("categorie", "experience").containsEntry("periode", "Juil. – sept. 2024");
+		// Expériences dans l'ordre voulu : Leadernet, Orange, puis les deux stages.
+		assertThat(parcours.stream().filter(e -> "experience".equals(e.get("categorie"))).map(e -> e.get("organisation")))
+			.containsExactly("Leadernet Service", "Orange Guinée", "Chaaben Group Technology", "Unité de recherche URAPOP");
+		assertThat(parcours).extracting(e -> e.get("periode")).contains("Fév. – sept. 2023", "Fév. – juin 2020");
+		List<Map<String, Object>> en = lire("/api/public/parcours?lang=en");
+		assertThat(en).extracting(e -> e.get("periode")).contains("Jul. – Sep. 2024", "Feb. – Sep. 2023", "Feb. – Jun. 2020");
+
+		List<Map<String, Object>> domaines = lire("/api/public/domaines");
+		var supervision = domaines.stream().filter(d -> "supervision".equals(d.get("id"))).findFirst().orElseThrow();
+		assertThat(((List<Map<String, String>>) supervision.get("competences")).stream().map(c -> c.get("texte")))
+			.containsExactly("LibreNMS", "Zabbix", "Monitoror", "Nagios", "Kaaptivate",
+					"Suivi des alertes et des performances", "Supervision de serveurs Ubuntu");
+		Map<String, Object> lab = lire("/api/public/projets/lab-mikrotik-cisco?lang=en");
+		assertThat(lab.get("nom")).isEqualTo("MikroTik and Cisco Labs");
+	}
+
 	@Test
 	void mikrotikEnFormationComplementaireAvecPreparation() throws Exception {
 		List<Map<String, Object>> parcours = lire("/api/public/parcours");
