@@ -6,6 +6,7 @@ import { textes } from '../i18n/textes';
 @Component({
   selector: 'app-pied',
   imports: [RouterLink],
+  host: { class: 'print:hidden' },
   template: `
     <footer class="border-t border-trait bg-surface">
       @if (ressource.hasValue()) {
@@ -19,6 +20,7 @@ import { textes } from '../i18n/textes';
             <li><a [href]="'mailto:' + profil.email" class="text-discret hover:text-accent">{{ profil.email }}</a></li>
             <li><a [href]="profil.linkedin" rel="me noopener" target="_blank" class="text-discret hover:text-accent">LinkedIn<span class="sr-only">{{ t().nouvelOnglet }}</span></a></li>
             <li><a [href]="profil.cv" download class="text-discret hover:text-accent">CV<span class="sr-only">{{ t().pdf }}{{ profil.cvLangue === t().lang ? '' : t().cvAutreLangue }}</span></a></li>
+            <li><a [routerLink]="t().chemins.cv" class="text-discret hover:text-accent">{{ t().pied.cvEnLigne }}</a></li>
             <li><a routerLink="/admin" class="text-discret hover:text-accent">{{ t().pied.administration }}</a></li>
           </ul>
         </div>

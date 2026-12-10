@@ -103,5 +103,6 @@ describe('DomainesAdmin', () => {
 
     const { violations } = await axe.run(racine);
     expect(violations.map((v) => v.id)).toEqual([]);
-  });
+    // axe sur quatre formulaires (français + anglais) : plus de 5 s quand la machine est chargée.
+  }, 20_000);
 });

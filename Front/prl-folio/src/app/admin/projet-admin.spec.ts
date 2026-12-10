@@ -135,7 +135,8 @@ describe('EditeurProjet', () => {
       { fichierId: 'cap-1', alt: 'Accueil AGA', ordre: 1 },
     ]);
     requete.flush(PROJETS_ADMIN[0]);
-  });
+    // axe sur le formulaire complet (français + anglais) : plus de 5 s quand la machine est chargée.
+  }, 20_000);
 
   it('projet : 409 slug pris → erreur affichée sous le champ slug', async () => {
     await ouvrir('2');

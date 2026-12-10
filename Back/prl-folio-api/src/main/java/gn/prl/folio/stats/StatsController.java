@@ -113,7 +113,7 @@ class StatsController {
 		if (chemin == null || chemin.length() > 200) {
 			return false;
 		}
-		if (chemin.equals("/") || chemin.equals("/en")) {
+		if (chemin.equals("/") || chemin.equals("/en") || chemin.equals("/cv") || chemin.equals("/en/cv")) {
 			return true;
 		}
 		var prefixe = chemin.startsWith(PREFIXE_PROJET) ? PREFIXE_PROJET

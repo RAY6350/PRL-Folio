@@ -9,7 +9,7 @@ export interface EtapeCi { titre: string; detail: string; mode: Mode; code?: str
 const FR = {
   lang: 'fr',
   ogLocale: 'fr_FR',
-  chemins: { accueil: '/', projets: '/projets' },
+  chemins: { accueil: '/', projets: '/projets', cv: '/cv' },
   titreAccueil: 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux',
   descriptionAccueil:
     'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
@@ -131,7 +131,18 @@ const FR = {
   },
   pied: {
     administration: 'Administration',
+    cvEnLigne: 'CV en ligne',
     mesure: "Les visites sont comptées sans cookie et sans conserver l'adresse IP.",
+  },
+  cv: {
+    onglet: 'Pepe Raymond Lamah — CV',
+    description: 'Curriculum vitae, généré à partir du contenu du site : toujours à jour.',
+    retour: 'Retour au site',
+    enregistrer: 'Enregistrer en PDF',
+    note: "Ce CV est généré à partir du contenu du site : il est toujours à jour. Pour l'enregistrer, choisissez « Enregistrer en PDF » dans la fenêtre d'impression.",
+    profil: 'Profil',
+    legende: 'Compétences : le statut précise comment chacune est pratiquée.',
+    enLigne: 'en ligne',
   },
   projet: {
     filAriane: "Fil d'Ariane",
@@ -172,7 +183,7 @@ export type Textes = typeof FR;
 const EN: Textes = {
   lang: 'en',
   ogLocale: 'en_US',
-  chemins: { accueil: '/en', projets: '/en/projects' },
+  chemins: { accueil: '/en', projets: '/en/projects', cv: '/en/cv' },
   titreAccueil: 'Pepe Raymond Lamah — Systems and Network Administrator',
   descriptionAccueil:
     'Systems and Network Administrator with a DevOps focus: ISP network (MikroTik core, Ubiquiti radio links), '
@@ -288,7 +299,18 @@ const EN: Textes = {
   },
   pied: {
     administration: 'Admin',
+    cvEnLigne: 'Online résumé',
     mesure: 'Visits are counted without cookies and without keeping IP addresses.',
+  },
+  cv: {
+    onglet: 'Pepe Raymond Lamah — Résumé',
+    description: 'Résumé generated from the site content: always up to date.',
+    retour: 'Back to the site',
+    enregistrer: 'Save as PDF',
+    note: 'This résumé is generated from the site content, so it is always up to date. To save it, choose "Save as PDF" in the print dialog.',
+    profil: 'Profile',
+    legende: 'Skills: the status shows how each one is practiced.',
+    enLigne: 'online',
   },
   projet: {
     filAriane: 'Breadcrumb',

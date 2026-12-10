@@ -231,3 +231,14 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Impression (CV en ligne, mais aussi n'importe quelle page) : feuille A4 avec des marges raisonnables. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  html {
+    background: #ffffff;
+  }
+}

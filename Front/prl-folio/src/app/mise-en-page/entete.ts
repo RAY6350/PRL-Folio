@@ -11,6 +11,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
 @Component({
   selector: 'app-entete',
   imports: [RouterLink, Icone],
+  host: { class: 'print:hidden' },
   template: `
     <header class="sticky top-0 z-40 border-b border-trait bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
       <!-- Premier élément focalisable de la page, placé dans un repère (règle axe « region »). -->

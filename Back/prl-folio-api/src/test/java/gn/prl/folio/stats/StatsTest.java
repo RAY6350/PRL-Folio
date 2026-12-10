@@ -105,6 +105,11 @@ class StatsTest {
 		assertThat(vue("/en/projects/aga")).isEqualTo(204);
 		assertThat(total("/en")).isEqualTo(1);
 		assertThat(total("/en/projects/aga")).isEqualTo(1);
+		// CV en ligne, français et anglais.
+		assertThat(vue("/cv")).isEqualTo(204);
+		assertThat(vue("/en/cv")).isEqualTo(204);
+		assertThat(total("/cv")).isEqualTo(1);
+		assertThat(total("/en/cv")).isEqualTo(1);
 	}
 
 	@Test
