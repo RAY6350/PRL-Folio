@@ -1,20 +1,52 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { domainesResource, parcoursResource, PROFIL, projetsResource } from '../api/contenu';
-import { EtapeParcours } from '../data/types';
+import { EtapeParcours, IdDomaine, StatutCompetence } from '../data/types';
 import { Indisponible } from '../erreur/indisponible';
 import { textes } from '../i18n/textes';
 import { apercuDePartage } from '../mise-en-page/apercu';
 
+export type Orientation = 'reseau' | 'devops';
+
 const CATEGORIES: EtapeParcours['categorie'][] = ['experience', 'formation', 'formation-complementaire'];
 
 /**
- * CV en ligne : une page mise en forme comme un CV (feuille blanche, quel que soit le thème), construite à partir
- * du contenu du site, donc toujours à jour, en français (/cv) et en anglais (/en/cv). « Enregistrer en PDF » ouvre
- * l'impression du navigateur ; l'en-tête et le pied du site sont masqués à l'impression (print:hidden).
- * Pas de numéro de téléphone : le profil public n'en contient jamais.
+ * Deux présentations du MÊME contenu : seuls l'ordre des compétences et des projets, le titre et le résumé changent.
+ * Rien n'est retiré : aucune compétence n'est cachée ni inventée. Un domaine ou un projet absent de ces listes
+ * (ajouté plus tard dans l'administration) vient après les autres.
+ */
+const ORDRE_DOMAINES: Record<Orientation, IdDomaine[]> = {
+  reseau: ['reseau', 'supervision', 'systemes', 'devops-web'],
+  devops: ['devops-web', 'systemes', 'supervision', 'reseau'],
+};
+const ORDRE_PROJETS: Record<Orientation, string[]> = {
+  reseau: ['lab-mikrotik-cisco', 'lab-supervision-linux', 'lab-active-directory', 'aga', 'ansg', 'gestion-rh'],
+  devops: ['aga', 'ansg', 'gestion-rh', 'lab-supervision-linux', 'lab-active-directory', 'lab-mikrotik-cisco'],
+};
+
+const trier = <T>(liste: T[], cle: (x: T) => string, ordre: string[]): T[] => {
+  const rang = (x: T) => {
+    const i = ordre.indexOf(cle(x));
+    return i === -1 ? ordre.length : i;
+  };
+  return [...liste].sort((a, b) => rang(a) - rang(b));
+};
+
+/** Pastille de statut : la forme (pleine, creuse, pointillée) porte l'info en plus de la couleur, comme sur le site. */
+const PASTILLES: Record<StatutCompetence, string> = {
+  production: 'bg-blue-700',
+  lab: 'border-2 border-blue-700 bg-white',
+  apprentissage: 'border-2 border-dashed border-slate-500 bg-white',
+};
+
+/**
+ * CV en ligne : une feuille construite à partir du contenu du site, donc toujours à jour, en français (/cv,
+ * /cv/devops) et en anglais (/en/cv, /en/cv/devops). « Enregistrer en PDF » ouvre l'impression du navigateur ;
+ * l'en-tête et le pied du site sont masqués à l'impression (print:hidden). La feuille a ses propres couleurs :
+ * elle est la même en thème jour et nuit, et lisible sur papier. Pas de numéro de téléphone : le profil public
+ * n'en contient jamais.
  */
 @Component({
   selector: 'app-page-cv',
@@ -22,85 +54,131 @@ const CATEGORIES: EtapeParcours['categorie'][] = ['experience', 'formation', 'fo
   template: `
     @if (contenu(); as c) {
       <div class="mx-auto max-w-4xl px-4 py-8 print:max-w-none print:p-0">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <a [routerLink]="t().chemins.accueil" class="underline underline-offset-4 hover:text-accent">{{ t().cv.retour }}</a>
           <button type="button" class="bouton bouton-primaire" (click)="imprimer()">{{ t().cv.enregistrer }}</button>
         </div>
+
+        <!-- Choix de la version : mêmes données, présentées pour les réseaux ou pour le DevOps. -->
+        <nav [attr.aria-label]="t().cv.choix" class="mb-3 flex flex-wrap gap-2 print:hidden">
+          @for (o of orientations; track o.id) {
+            <a [routerLink]="o.id === 'reseau' ? t().chemins.cv : t().chemins.cvDevops"
+              [attr.aria-current]="o.id === orientation() ? 'page' : null"
+              class="rounded-full border border-trait px-4 py-1.5 text-sm font-medium hover:border-accent hover:text-accent aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-sur-accent aria-[current=page]:hover:text-sur-accent"
+              >{{ t().cv.orientations[o.id].libelle }}</a>
+          }
+        </nav>
         <p class="mb-5 max-w-prose text-sm text-discret print:hidden">{{ t().cv.note }}</p>
 
-        <!-- Feuille : couleurs fixes (blanc sur noir impossible à l'impression), indépendantes du thème jour/nuit. -->
-        <article class="bg-white px-8 py-8 text-[0.95rem] leading-relaxed text-slate-900 shadow-sm ring-1 ring-slate-200 print:px-0 print:py-0 print:text-[10pt] print:shadow-none print:ring-0">
-          <header>
-            <h1 class="font-titre text-3xl font-bold leading-tight print:text-[22pt]">{{ c.profil.nom }}</h1>
-            <p class="mt-1 text-lg font-medium text-blue-800 print:text-[12pt]">{{ c.profil.titre }}</p>
-            <p class="mt-2 text-sm text-slate-700 print:text-[9.5pt]">
-              {{ c.profil.ville }}
-              <span aria-hidden="true"> · </span><a [href]="'mailto:' + c.profil.email" class="underline underline-offset-2">{{ c.profil.email }}</a>
-              <span aria-hidden="true"> · </span><a [href]="c.profil.linkedin" class="underline underline-offset-2">{{ adresse(c.profil.linkedin) }}</a>
-            </p>
-          </header>
+        <article class="overflow-hidden bg-white text-[0.95rem] leading-relaxed text-slate-900 shadow-md ring-1 ring-slate-200 [print-color-adjust:exact] print:text-[9.5pt] print:shadow-none print:ring-0">
+          <!-- Même structure que le CV PDF : colonne grise à gauche (photo, contact, compétences, langues),
+               nom, titre et parcours à droite. Le contenu principal vient d'abord dans le HTML (lecture, logiciels de tri) ;
+               la colonne se place à gauche par la grille. -->
+          <div class="grid md:grid-cols-[17rem_1fr] print:grid-cols-[60mm_1fr]">
+            <div class="min-w-0 px-8 py-8 md:col-start-2 md:row-start-1 print:px-6 print:py-6">
+              <h1 class="font-titre text-3xl font-bold uppercase leading-tight tracking-wide text-[#101d35] print:text-[20pt]">{{ c.profil.nom }}</h1>
+              <p id="cv-titre" class="mt-1 text-lg font-semibold text-blue-800 print:text-[12pt]">{{ c.titre }}</p>
+              <p id="cv-resume" class="mt-3 text-slate-800">{{ c.resume }}</p>
 
-          <section aria-labelledby="cv-profil" class="mt-5 break-inside-avoid">
-            <h2 id="cv-profil" [class]="titreSection">{{ t().cv.profil }}</h2>
-            <p class="mt-2">{{ c.profil.accroche }}</p>
-          </section>
-
-          @for (groupe of c.groupes; track groupe.categorie) {
-            @if (groupe.etapes.length) {
-              <section [attr.aria-labelledby]="'cv-' + groupe.categorie" class="mt-5">
-                <h2 [id]="'cv-' + groupe.categorie" [class]="titreSection">{{ t().parcours.groupes[groupe.categorie] }}</h2>
-                <ul class="mt-2 space-y-3">
-                  @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
-                    <li class="break-inside-avoid">
-                      <p class="flex flex-wrap items-baseline justify-between gap-x-4">
-                        <span class="font-semibold">{{ etape.titre }}</span>
-                        <span class="text-sm text-slate-700">{{ etape.periode }}</span>
-                      </p>
-                      <p class="text-sm text-slate-700">{{ etape.organisation }} · {{ etape.lieu }}</p>
-                      @if (etape.points.length) {
-                        <ul class="mt-1 list-disc space-y-0.5 pl-5">
-                          @for (point of etape.points; track point) { <li>{{ point }}</li> }
-                        </ul>
-                      }
-                    </li>
+              <div class="mt-6 space-y-6">
+                @for (groupe of c.groupes; track groupe.categorie) {
+                  @if (groupe.etapes.length) {
+                    <section [attr.aria-labelledby]="'cv-' + groupe.categorie">
+                      <h2 [id]="'cv-' + groupe.categorie" [class]="titreSection">{{ t().parcours.groupes[groupe.categorie] }}</h2>
+                      <!-- Frise : trait vertical et un point par étape. -->
+                      <ul class="mt-3 ml-1.5 space-y-4 border-l-2 border-slate-300">
+                        @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
+                          <li class="relative break-inside-avoid pl-5">
+                            <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#101d35] ring-2 ring-white"></span>
+                            <p class="font-semibold leading-snug">{{ etape.titre }}</p>
+                            <p class="text-sm text-slate-700">
+                              <span class="text-slate-600">{{ etape.periode }}</span>
+                              <span aria-hidden="true"> · </span><span class="font-medium text-slate-900">{{ etape.organisation }}</span>
+                              <span aria-hidden="true"> · </span>{{ etape.lieu }}
+                            </p>
+                            @if (etape.points.length) {
+                              <ul class="mt-1 list-disc space-y-0.5 pl-5 marker:text-blue-700">
+                                @for (point of etape.points; track point) { <li>{{ point }}</li> }
+                              </ul>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    </section>
                   }
-                </ul>
-              </section>
-            }
-          }
+                }
 
-          <section aria-labelledby="cv-competences" class="mt-5">
-            <h2 id="cv-competences" [class]="titreSection">{{ t().domaines.titre }}</h2>
-            <p class="mt-1 text-xs text-slate-700">{{ t().cv.legende }}</p>
-            <ul class="mt-2 space-y-2">
-              @for (domaine of c.domaines; track domaine.id) {
-                <li class="break-inside-avoid">
-                  <p class="font-semibold">{{ domaine.titre }}</p>
-                  <!-- Deux colonnes (écran large et impression) : un CV plus court. -->
-                  <ul class="mt-0.5 list-disc gap-x-8 space-y-0.5 pl-5 sm:columns-2 print:columns-2">
-                    @for (competence of domaine.competences; track competence.texte) {
-                      <li class="break-inside-avoid">{{ competence.texte }} <span class="text-sm text-slate-700">({{ t().domaines.statuts[competence.statut].toLowerCase() }})</span></li>
+                <section aria-labelledby="cv-projets">
+                  <h2 id="cv-projets" [class]="titreSection">{{ t().projets.titre }}</h2>
+                  <ul class="mt-3 ml-1.5 space-y-3 border-l-2 border-slate-300">
+                    @for (projet of c.projets; track projet.slug) {
+                      <li class="relative break-inside-avoid pl-5">
+                        <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#101d35] ring-2 ring-white"></span>
+                        <p class="leading-snug">
+                          <span class="font-semibold">{{ projet.nom }}</span>
+                          <span class="text-sm text-slate-700"> — {{ statutProjet(projet) }}@if (projet.lien) { · {{ t().cv.enLigne }} : {{ adresse(projet.lien) }} }</span>
+                        </p>
+                        <p class="text-sm">{{ projet.resume }}</p>
+                      </li>
                     }
                   </ul>
-                </li>
-              }
-            </ul>
-          </section>
+                </section>
+              </div>
+            </div>
 
-          <section aria-labelledby="cv-projets" class="mt-5">
-            <h2 id="cv-projets" [class]="titreSection">{{ t().projets.titre }}</h2>
-            <ul class="mt-2 space-y-2">
-              @for (projet of c.projets; track projet.slug) {
-                <li class="break-inside-avoid">
-                  <p>
-                    <span class="font-semibold">{{ projet.nom }}</span>
-                    <span class="text-sm text-slate-700"> — {{ statutProjet(projet) }}@if (projet.lien) { · {{ t().cv.enLigne }} : {{ adresse(projet.lien) }} }</span>
-                  </p>
-                  <p>{{ projet.resume }}</p>
-                </li>
-              }
-            </ul>
-          </section>
+            <aside class="min-w-0 bg-slate-100 pb-8 md:col-start-1 md:row-start-1 print:pb-6">
+              <!-- Bande sombre en biais, avec la photo qui la chevauche. -->
+              <div class="h-24 bg-[#101d35] [clip-path:polygon(0_0,100%_0,100%_40%,0_100%)]"></div>
+              <img [src]="c.profil.photo.src" [width]="c.profil.photo.largeur" [height]="c.profil.photo.hauteur" [alt]="c.profil.photo.alt"
+                class="relative -mt-14 mx-auto size-32 rounded-full border-4 border-white bg-white object-cover shadow print:size-[32mm]" />
+
+              <div class="space-y-5 px-6 pt-5 print:px-4">
+                <section aria-labelledby="cv-contact">
+                  <h2 id="cv-contact" [class]="titreSection">{{ t().cv.contact }}</h2>
+                  <ul class="mt-2 space-y-1 text-sm break-words">
+                    <li>{{ c.profil.ville }}</li>
+                    <li><a [href]="'mailto:' + c.profil.email" class="underline underline-offset-2">{{ c.profil.email }}</a></li>
+                    <li><a [href]="c.profil.linkedin" class="underline underline-offset-2">{{ adresse(c.profil.linkedin) }}</a></li>
+                  </ul>
+                </section>
+
+                <section aria-labelledby="cv-competences">
+                  <h2 id="cv-competences" [class]="titreSection">{{ t().domaines.titre }}</h2>
+                  <div class="mt-2 space-y-3">
+                    @for (domaine of c.domaines; track domaine.id) {
+                      <div class="break-inside-avoid">
+                        <h3 class="text-sm font-semibold text-slate-900">{{ domaine.titre }}</h3>
+                        <ul class="mt-1 space-y-1 text-[0.85rem] leading-snug print:text-[8.5pt]">
+                          @for (competence of domaine.competences; track competence.texte) {
+                            <li class="flex gap-2">
+                              <span aria-hidden="true" [class]="'mt-[0.35em] inline-block size-2 shrink-0 rounded-full ' + pastilles[competence.statut]"></span>
+                              <span>{{ competence.texte }}<span class="sr-only"> ({{ t().domaines.statuts[competence.statut].toLowerCase() }})</span></span>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                  </div>
+                  <!-- Légende des pastilles. -->
+                  <p class="mt-4 border-t border-slate-300 pt-2 text-xs text-slate-700">{{ t().cv.legende }}</p>
+                  <ul class="mt-1 space-y-1 text-xs text-slate-700">
+                    @for (statut of statuts; track statut) {
+                      <li class="flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2 shrink-0 rounded-full ' + pastilles[statut]"></span>{{ t().domaines.statuts[statut] }}</li>
+                    }
+                  </ul>
+                </section>
+
+                <section aria-labelledby="cv-langues">
+                  <h2 id="cv-langues" [class]="titreSection">{{ t().cv.langues }}</h2>
+                  <ul class="mt-2 space-y-1 text-sm">
+                    @for (langue of t().cv.languesListe; track langue.nom) {
+                      <li><span class="font-semibold">{{ langue.nom }}</span> <span class="text-slate-700">— {{ langue.niveau }}</span></li>
+                    }
+                  </ul>
+                </section>
+              </div>
+            </aside>
+          </div>
         </article>
       </div>
     } @else if (indisponible()) {
@@ -109,14 +187,20 @@ const CATEGORIES: EtapeParcours['categorie'][] = ['experience', 'formation', 'fo
   `,
 })
 export class PageCv {
+  /** Fourni par la route (data) : « reseau » (par défaut) ou « devops ». */
+  readonly orientation = input<Orientation>('reseau');
+
   private readonly profil = inject(PROFIL);
   private readonly domaines = domainesResource();
   private readonly projets = projetsResource();
   private readonly parcours = parcoursResource();
   private readonly document = inject(DOCUMENT);
   protected readonly t = textes();
+  protected readonly orientations: { id: Orientation }[] = [{ id: 'reseau' }, { id: 'devops' }];
+  protected readonly pastilles = PASTILLES;
+  protected readonly statuts = Object.keys(PASTILLES) as StatutCompetence[];
   protected readonly titreSection =
-    'border-b border-slate-300 pb-1 text-sm font-bold uppercase tracking-wide text-blue-800 print:text-[10pt]';
+    'border-b-2 border-[#101d35] pb-1 text-sm font-bold uppercase tracking-wider text-[#101d35] print:text-[9.5pt]';
 
   protected readonly indisponible = computed(() =>
     [this.profil, this.domaines, this.projets, this.parcours].some((r) => r.error()),
@@ -126,10 +210,15 @@ export class PageCv {
       return undefined;
     }
     const parcours = this.parcours.value();
+    const orientation = this.orientation();
+    const presentation = this.t().cv.orientations[orientation];
     return {
       profil: this.profil.value(),
-      domaines: this.domaines.value(),
-      projets: this.projets.value(),
+      // Réseaux : titre « Administrateur Systèmes et Réseaux » ; DevOps : le titre du profil (qui dit « orientation DevOps »).
+      titre: presentation.titre || this.profil.value().titre,
+      resume: presentation.resume,
+      domaines: trier(this.domaines.value(), (d) => d.id, ORDRE_DOMAINES[orientation]),
+      projets: trier(this.projets.value(), (p) => p.slug, ORDRE_PROJETS[orientation]),
       groupes: CATEGORIES.map((categorie) => ({ categorie, etapes: parcours.filter((e) => e.categorie === categorie) })),
     };
   });
@@ -140,7 +229,7 @@ export class PageCv {
     meta.updateTag({ name: 'robots', content: 'noindex' });
     inject(DestroyRef).onDestroy(() => meta.removeTag('name="robots"'));
     const apercu = apercuDePartage();
-    effect(() => apercu(this.t().cv.onglet, this.t().cv.description));
+    effect(() => apercu(`${this.t().cv.onglet} — ${this.t().cv.orientations[this.orientation()].libelle}`, this.t().cv.description));
   }
 
   /** Adresse sans « https:// » ni « www. » ni « / » final, pour l'affichage. */

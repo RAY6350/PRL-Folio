@@ -9,7 +9,7 @@ export interface EtapeCi { titre: string; detail: string; mode: Mode; code?: str
 const FR = {
   lang: 'fr',
   ogLocale: 'fr_FR',
-  chemins: { accueil: '/', projets: '/projets', cv: '/cv' },
+  chemins: { accueil: '/', projets: '/projets', cv: '/cv', cvDevops: '/cv/devops' },
   titreAccueil: 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux',
   descriptionAccueil:
     'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
@@ -140,9 +140,35 @@ const FR = {
     retour: 'Retour au site',
     enregistrer: 'Enregistrer en PDF',
     note: "Ce CV est généré à partir du contenu du site : il est toujours à jour. Pour l'enregistrer, choisissez « Enregistrer en PDF » dans la fenêtre d'impression.",
-    profil: 'Profil',
-    legende: 'Compétences : le statut précise comment chacune est pratiquée.',
+    contact: 'Contact',
+    langues: 'Langues',
+    // Repris du CV PDF de Pepe.
+    languesListe: [
+      { nom: 'Français', niveau: 'courant' },
+      { nom: 'Anglais', niveau: 'technique' },
+    ],
+    legende: 'Statut des compétences :',
     enLigne: 'en ligne',
+    choix: 'Version du CV',
+    /** Deux présentations du même contenu : seuls l'ordre, le titre et le résumé changent. */
+    orientations: {
+      reseau: {
+        libelle: 'CV Réseaux',
+        titre: 'Administrateur Systèmes et Réseaux',
+        resume:
+          "Exploitation et supervision du réseau d'un fournisseur d'accès Internet : cœur MikroTik RouterOS v7, liaisons radio "
+          + 'Ubiquiti, VLAN, routage statique et OSPF, supervision avec LibreNMS, Zabbix et Monitoror. Laboratoires Cisco, '
+          + 'MikroTik et Active Directory pour compléter la pratique.',
+      },
+      devops: {
+        libelle: 'CV DevOps',
+        titre: '',
+        resume:
+          'Administrateur Systèmes et Réseaux orienté DevOps : je conteneurise, déploie et exploite mes applications sur mon '
+          + 'propre VPS (Docker Compose, nginx et TLS, GitHub Actions, sauvegardes et restaurations scriptées), en plus de mon '
+          + "travail d'exploitation réseau.",
+      },
+    },
   },
   projet: {
     filAriane: "Fil d'Ariane",
@@ -183,7 +209,7 @@ export type Textes = typeof FR;
 const EN: Textes = {
   lang: 'en',
   ogLocale: 'en_US',
-  chemins: { accueil: '/en', projets: '/en/projects', cv: '/en/cv' },
+  chemins: { accueil: '/en', projets: '/en/projects', cv: '/en/cv', cvDevops: '/en/cv/devops' },
   titreAccueil: 'Pepe Raymond Lamah — Systems and Network Administrator',
   descriptionAccueil:
     'Systems and Network Administrator with a DevOps focus: ISP network (MikroTik core, Ubiquiti radio links), '
@@ -308,9 +334,33 @@ const EN: Textes = {
     retour: 'Back to the site',
     enregistrer: 'Save as PDF',
     note: 'This résumé is generated from the site content, so it is always up to date. To save it, choose "Save as PDF" in the print dialog.',
-    profil: 'Profile',
-    legende: 'Skills: the status shows how each one is practiced.',
+    contact: 'Contact',
+    langues: 'Languages',
+    languesListe: [
+      { nom: 'French', niveau: 'fluent' },
+      { nom: 'English', niveau: 'technical' },
+    ],
+    legende: 'Skill status:',
     enLigne: 'online',
+    choix: 'Résumé version',
+    orientations: {
+      reseau: {
+        libelle: 'Networking résumé',
+        titre: 'Systems and Network Administrator',
+        resume:
+          "Operation and monitoring of an Internet service provider's network: MikroTik RouterOS v7 core, Ubiquiti radio links, "
+          + 'VLAN, static routing and OSPF, monitoring with LibreNMS, Zabbix and Monitoror. Cisco, MikroTik and Active '
+          + 'Directory labs to complete hands-on practice.',
+      },
+      devops: {
+        libelle: 'DevOps résumé',
+        titre: '',
+        resume:
+          'Systems and Network Administrator with a DevOps focus: I containerize, deploy and run my own applications on my own '
+          + 'VPS (Docker Compose, nginx and TLS, GitHub Actions, scripted backups and restores), alongside my network '
+          + 'operations work.',
+      },
+    },
   },
   projet: {
     filAriane: 'Breadcrumb',

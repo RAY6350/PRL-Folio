@@ -29,8 +29,12 @@ describe('PageCv', () => {
     const racine = await servir(creer(), API);
     expect(racine.querySelector('h1')?.textContent?.trim()).toBe(PROFIL.nom);
     const titres = Array.from(racine.querySelectorAll('h2')).map((h) => h.textContent?.trim());
-    expect(titres).toEqual(['Profil', 'Expériences', 'Formations', 'Formations complémentaires', 'Compétences', 'Projets']);
-    expect(racine.textContent).toContain(PROFIL.accroche);
+    // Colonne principale, puis colonne latérale (contact, compétences, langues) : même structure que le CV PDF.
+    expect(titres).toEqual(['Expériences', 'Formations', 'Formations complémentaires', 'Projets', 'Contact', 'Compétences', 'Langues']);
+    expect(racine.textContent).toContain('Français');
+    expect(racine.textContent).toContain('technique');
+    // Le résumé dépend de la version du CV (ici Réseaux, par défaut).
+    expect(racine.textContent).toContain('cœur MikroTik RouterOS v7');
     expect(racine.textContent).toContain(PARCOURS[0].titre);
     expect(racine.textContent).toContain(PARCOURS[0].periode);
     expect(racine.textContent).toContain(DOMAINES[0].competences[0].texte);
@@ -60,9 +64,36 @@ describe('PageCv', () => {
     const reponses = Object.fromEntries(Object.entries(API).map(([url, corps]) => [url + '?lang=en', corps]));
     const racine = await servir(creer('en'), reponses);
     const titres = Array.from(racine.querySelectorAll('h2')).map((h) => h.textContent?.trim());
-    expect(titres).toEqual(['Profile', 'Experience', 'Education', 'Additional training', 'Skills', 'Projects']);
+    expect(titres).toEqual(['Experience', 'Education', 'Additional training', 'Projects', 'Contact', 'Skills', 'Languages']);
     expect(racine.querySelector('a[href="/en"]')?.textContent?.trim()).toBe('Back to the site');
     expect(Array.from(racine.querySelectorAll('button')).some((b) => b.textContent?.includes('Save as PDF'))).toBe(true);
+  });
+
+  const ordreDomaines = (racine: HTMLElement) => Array.from(racine.querySelectorAll('aside h3')).map((h) => h.textContent?.trim());
+  const ordreProjets = (racine: HTMLElement) =>
+    Array.from(racine.querySelectorAll('#cv-projets ~ ul > li > p .font-semibold')).map((s) => s.textContent?.trim());
+
+  it('deux orientations du même contenu : CV Réseaux (par défaut) et CV DevOps — ordre, titre et résumé', async () => {
+    const reseau = await servir(creer(), API);
+    expect(ordreDomaines(reseau)).toEqual(['Réseau & Télécom', 'Supervision & Observabilité', 'Systèmes', 'DevOps & Web']);
+    expect(ordreProjets(reseau)[0]).toBe('Lab Active Directory');
+    expect(reseau.querySelector('#cv-titre')?.textContent?.trim()).toBe('Administrateur Systèmes et Réseaux');
+    expect(reseau.querySelector('#cv-resume')?.textContent).toContain('MikroTik RouterOS v7');
+    TestBed.resetTestingModule();
+
+    const fixture = creer();
+    fixture.componentRef.setInput('orientation', 'devops');
+    const devops = await servir(fixture, API);
+    expect(ordreDomaines(devops)).toEqual(['DevOps & Web', 'Systèmes', 'Supervision & Observabilité', 'Réseau & Télécom']);
+    expect(ordreProjets(devops)[0]).toBe('AGA');
+    expect(devops.querySelector('#cv-titre')?.textContent?.trim()).toBe(PROFIL.titre);
+    expect(devops.querySelector('#cv-resume')?.textContent).toContain('Docker Compose');
+    // Rien n'est retiré : les mêmes compétences et les mêmes projets dans les deux versions.
+    expect(ordreDomaines(devops).sort()).toEqual(ordreDomaines(reseau).sort());
+    expect(ordreProjets(devops).sort()).toEqual(ordreProjets(reseau).sort());
+    // Sélecteur de version : la version affichée est signalée.
+    expect(devops.querySelector('nav a[aria-current="page"]')?.textContent?.trim()).toBe('CV DevOps');
+    expect(devops.querySelector('nav a[href="/cv"]')).not.toBeNull();
   });
 
   it('axe : aucune violation', async () => {

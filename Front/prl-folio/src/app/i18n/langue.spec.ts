@@ -21,6 +21,8 @@ describe('Langue', () => {
     expect(equivalent('/en/projects/aga?x=1')).toEqual({ fr: '/projets/aga', en: '/en/projects/aga' });
     expect(equivalent('/cv')).toEqual({ fr: '/cv', en: '/en/cv' });
     expect(equivalent('/en/cv#x')).toEqual({ fr: '/cv', en: '/en/cv' });
+    expect(equivalent('/cv/devops')).toEqual({ fr: '/cv/devops', en: '/en/cv/devops' });
+    expect(equivalent('/en/cv/devops')).toEqual({ fr: '/cv/devops', en: '/en/cv/devops' });
     expect(equivalent('/introuvable')).toBeNull();
   });
 });

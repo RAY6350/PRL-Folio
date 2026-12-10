@@ -17,6 +17,7 @@ export function equivalent(url: string): { fr: string; en: string } | null {
   const chemin = url.split(/[?#]/)[0];
   if (chemin === '/' || chemin === '' || chemin === '/en') return { fr: '/', en: '/en' };
   if (chemin === '/cv' || chemin === '/en/cv') return { fr: '/cv', en: '/en/cv' };
+  if (chemin === '/cv/devops' || chemin === '/en/cv/devops') return { fr: '/cv/devops', en: '/en/cv/devops' };
   const projet = /^\/(?:projets|en\/projects)\/([^/]+)$/.exec(chemin);
   return projet ? { fr: `/projets/${projet[1]}`, en: `/en/projects/${projet[1]}` } : null;
 }

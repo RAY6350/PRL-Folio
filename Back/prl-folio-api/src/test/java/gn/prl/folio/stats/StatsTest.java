@@ -110,6 +110,11 @@ class StatsTest {
 		assertThat(vue("/en/cv")).isEqualTo(204);
 		assertThat(total("/cv")).isEqualTo(1);
 		assertThat(total("/en/cv")).isEqualTo(1);
+		// Version DevOps du CV.
+		assertThat(vue("/cv/devops")).isEqualTo(204);
+		assertThat(vue("/en/cv/devops")).isEqualTo(204);
+		assertThat(total("/cv/devops")).isEqualTo(1);
+		assertThat(total("/en/cv/devops")).isEqualTo(1);
 	}
 
 	@Test

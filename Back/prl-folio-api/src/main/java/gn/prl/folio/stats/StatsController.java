@@ -113,7 +113,8 @@ class StatsController {
 		if (chemin == null || chemin.length() > 200) {
 			return false;
 		}
-		if (chemin.equals("/") || chemin.equals("/en") || chemin.equals("/cv") || chemin.equals("/en/cv")) {
+		if (chemin.equals("/") || chemin.equals("/en") || chemin.equals("/cv") || chemin.equals("/en/cv") || chemin.equals("/cv/devops")
+				|| chemin.equals("/en/cv/devops")) {
 			return true;
 		}
 		var prefixe = chemin.startsWith(PREFIXE_PROJET) ? PREFIXE_PROJET
