@@ -76,9 +76,10 @@ const CATEGORIES: EtapeParcours['categorie'][] = ['experience', 'formation', 'fo
               @for (domaine of c.domaines; track domaine.id) {
                 <li class="break-inside-avoid">
                   <p class="font-semibold">{{ domaine.titre }}</p>
-                  <ul class="mt-0.5 list-disc space-y-0.5 pl-5">
+                  <!-- Deux colonnes (écran large et impression) : un CV plus court. -->
+                  <ul class="mt-0.5 list-disc gap-x-8 space-y-0.5 pl-5 sm:columns-2 print:columns-2">
                     @for (competence of domaine.competences; track competence.texte) {
-                      <li>{{ competence.texte }} <span class="text-sm text-slate-700">({{ t().domaines.statuts[competence.statut].toLowerCase() }})</span></li>
+                      <li class="break-inside-avoid">{{ competence.texte }} <span class="text-sm text-slate-700">({{ t().domaines.statuts[competence.statut].toLowerCase() }})</span></li>
                     }
                   </ul>
                 </li>
