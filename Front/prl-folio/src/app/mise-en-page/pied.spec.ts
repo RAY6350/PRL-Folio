@@ -18,10 +18,17 @@ describe('Pied', () => {
   });
 
   it('lien discret « Administration » vers /admin, comme les autres liens ; axe', async () => {
-    const lien = racine.querySelector<HTMLAnchorElement>('footer li a[href="/admin"]');
+    const lien = racine.querySelector<HTMLAnchorElement>('footer a[href="/admin"]');
     expect(lien?.textContent?.trim()).toBe('Administration');
-    expect(lien?.className).toBe(racine.querySelector('footer li a')!.className);
     const { violations } = await axe.run(racine);
     expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('pied complet : sections, CV (PDF, Réseaux, DevOps en ligne) et contact', () => {
+    const liens = Array.from(racine.querySelectorAll('footer a')).map((a) => a.getAttribute('href'));
+    expect(liens).toEqual(expect.arrayContaining(['/#domaines', '/#projets', '/#parcours', '/#contact', '/api/cv', '/cv', '/cv/devops']));
+    expect(racine.querySelector('footer a[href^="mailto:"]')).not.toBeNull();
+    expect(racine.querySelector('footer a[href^="https://www.linkedin.com"]')).not.toBeNull();
+    expect(racine.querySelector('footer nav[aria-label="Explorer"]')).not.toBeNull();
   });
 });

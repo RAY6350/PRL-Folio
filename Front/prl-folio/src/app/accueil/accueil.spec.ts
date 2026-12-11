@@ -48,6 +48,15 @@ describe('Accueil', () => {
     expect(hero.querySelector('img')?.getAttribute('src')).toBe(`/api/fichiers/${ID_PHOTO}`);
   });
 
+  it('le hero propose le CV en ligne, et des repères calculés sur les projets (statut) : jamais écrits à la main', () => {
+    const hero = racine.querySelector('app-hero')!;
+    expect(hero.querySelector('a[href="/cv"]')?.textContent?.trim()).toBe('CV Réseaux');
+    expect(hero.querySelector('a[href="/cv/devops"]')?.textContent?.trim()).toBe('CV DevOps');
+    const reperes = Array.from(hero.querySelectorAll('dl > div')).map((d) => [d.querySelector('dd')?.textContent?.trim(), d.querySelector('dt')?.textContent?.trim()]);
+    // Jeu de test : AGA et MyANSG en ligne, Gestion RH interne, un lab.
+    expect(reperes).toEqual([['2', 'applications en production'], ['1', 'application interne'], ['1', 'laboratoire technique']]);
+  });
+
   it('une carte par projet reçu, production puis labs', () => {
     expect(racine.querySelectorAll('app-carte-projet').length).toBe(PROJETS.length);
     PROJETS.forEach((p) => expect(carte(p.slug)).toBeDefined());

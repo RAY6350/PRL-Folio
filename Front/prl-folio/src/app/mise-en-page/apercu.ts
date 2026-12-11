@@ -13,6 +13,9 @@ import { textes } from '../i18n/textes';
  * liste des hôtes autorisés (NG_ALLOWED_HOSTS).
  * Dans le navigateur (REQUEST vaut null), les robots ne lisent plus la page : rien d'absolu n'est posé.
  */
+/** Image de partage 1200×630 (format LinkedIn), composée à partir de la vraie photo : public/partage.jpg. */
+export const IMAGE_PARTAGE: Image = { src: '/partage.jpg', alt: '', largeur: 1200, hauteur: 630 };
+
 export function apercuDePartage() {
   const meta = inject(Meta);
   const document = inject(DOCUMENT);

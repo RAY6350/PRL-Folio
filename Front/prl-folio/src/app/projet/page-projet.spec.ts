@@ -112,10 +112,28 @@ describe('PageProjet', () => {
     expect(TestBed.inject(Meta).getTag('property="og:image"')?.content).toBe(`https://exemple.test/api/fichiers/${ID_CAPTURE_AGA}`);
   });
 
-  it('projet sans capture : pas d\'og:image, même côté serveur', async () => {
+  it('projet sans capture : l\'image de partage du site (aperçu LinkedIn soigné), absolue côté serveur', async () => {
     const requete = new Request('https://exemple.test/projets/ansg');
     await servir(creer('ansg', [{ provide: REQUEST, useValue: requete }]));
-    expect(TestBed.inject(Meta).getTag('property="og:image"')).toBeNull();
+    expect(TestBed.inject(Meta).getTag('property="og:image"')?.content).toBe('https://exemple.test/partage.jpg');
+  });
+
+  it('suite de la visite : invitation à écrire, projet précédent et suivant dans l\'ordre du site', async () => {
+    const racine = await rendre('ansg');
+    const suite = racine.querySelector('aside')!;
+    expect(suite.querySelector('a[href="/#contact"]')?.textContent?.trim()).toBe('Me contacter');
+    const [precedent, suivant] = Array.from(suite.querySelectorAll('nav a')).map((a) => a.textContent?.replace(/\s+/g, ' ').trim());
+    // Ordre de l'API de test : AGA, Lab AD, MyANSG, Gestion RH.
+    expect(precedent).toContain('Lab Active Directory');
+    expect(suivant).toContain('Gestion RH');
+    expect(suite.querySelector('nav a[href="/projets/gestion-rh"]')).not.toBeNull();
+  });
+
+  it('premier projet : pas de « précédent », seulement le suivant', async () => {
+    const racine = await rendre('aga');
+    const liens = Array.from(racine.querySelectorAll('aside nav a'));
+    expect(liens.length).toBe(1);
+    expect(liens[0].textContent).toContain('Projet suivant');
   });
 
   it('slug inconnu → contenu Introuvable et statut 404', async () => {

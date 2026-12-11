@@ -26,7 +26,19 @@ const FR = {
     themeNuit: 'Thème nuit',
     menu: 'Menu',
   },
-  hero: { telechargerCv: 'Télécharger le CV', contacter: 'Me contacter', specialites: 'Spécialités' },
+  hero: {
+    telechargerCv: 'Télécharger le CV',
+    cvEnLigne: 'CV en ligne',
+    contacter: 'Me contacter',
+    specialites: 'Spécialités',
+    reperesTitre: 'Repères',
+    // Calculés sur les projets du site : rien d'écrit à la main.
+    reperes: {
+      enLigne: (n: number): string => (n > 1 ? 'applications en production' : 'application en production'),
+      interne: (n: number): string => (n > 1 ? 'applications internes' : 'application interne'),
+      labs: (n: number): string => (n > 1 ? 'laboratoires techniques' : 'laboratoire technique'),
+    },
+  },
   domaines: {
     titre: 'Compétences',
     legende: 'Légende des statuts',
@@ -131,6 +143,10 @@ const FR = {
   },
   pied: {
     administration: 'Administration',
+    explorer: 'Explorer',
+    cvTitre: 'CV',
+    cvPdf: 'CV au format PDF',
+    contact: 'Contact',
     cvEnLigne: 'CV en ligne',
     mesure: "Les visites sont comptées sans cookie et sans conserver l'adresse IP.",
   },
@@ -172,6 +188,11 @@ const FR = {
   },
   projet: {
     filAriane: "Fil d'Ariane",
+    autresProjets: 'Autres projets',
+    precedent: 'Projet précédent',
+    suivant: 'Projet suivant',
+    contactTexte: 'Une question sur ce projet, ou un besoin similaire ?',
+    contactLien: 'Me contacter',
     accueil: 'Accueil',
     labo: 'Laboratoire technique',
     professionnel: 'Projet professionnel',
@@ -225,7 +246,18 @@ const EN: Textes = {
     themeNuit: 'Dark theme',
     menu: 'Menu',
   },
-  hero: { telechargerCv: 'Download CV', contacter: 'Contact me', specialites: 'Specialties' },
+  hero: {
+    telechargerCv: 'Download CV',
+    cvEnLigne: 'Online résumé',
+    contacter: 'Contact me',
+    specialites: 'Specialties',
+    reperesTitre: 'At a glance',
+    reperes: {
+      enLigne: (n: number): string => (n > 1 ? 'applications in production' : 'application in production'),
+      interne: (n: number): string => (n > 1 ? 'internal applications' : 'internal application'),
+      labs: (n: number): string => (n > 1 ? 'technical labs' : 'technical lab'),
+    },
+  },
   domaines: {
     titre: 'Skills',
     legende: 'Status legend',
@@ -325,6 +357,10 @@ const EN: Textes = {
   },
   pied: {
     administration: 'Admin',
+    explorer: 'Explore',
+    cvTitre: 'Résumé',
+    cvPdf: 'Résumé (PDF)',
+    contact: 'Contact',
     cvEnLigne: 'Online résumé',
     mesure: 'Visits are counted without cookies and without keeping IP addresses.',
   },
@@ -364,6 +400,11 @@ const EN: Textes = {
   },
   projet: {
     filAriane: 'Breadcrumb',
+    autresProjets: 'More projects',
+    precedent: 'Previous project',
+    suivant: 'Next project',
+    contactTexte: 'A question about this project, or a similar need?',
+    contactLien: 'Get in touch',
     accueil: 'Home',
     labo: 'Technical lab',
     professionnel: 'Professional project',

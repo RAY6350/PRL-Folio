@@ -2,11 +2,11 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { projetResource } from '../api/contenu';
+import { projetResource, projetsResource } from '../api/contenu';
 import { textes } from '../i18n/textes';
 import { Indisponible } from '../erreur/indisponible';
 import { Introuvable } from '../introuvable/introuvable';
-import { apercuDePartage } from '../mise-en-page/apercu';
+import { apercuDePartage, IMAGE_PARTAGE } from '../mise-en-page/apercu';
 import { SchemaDeploiement } from './schema-deploiement';
 
 @Component({
@@ -133,6 +133,32 @@ import { SchemaDeploiement } from './schema-deploiement';
             </ul>
           </section>
         }
+
+        <!-- Suite de la visite : inviter à écrire, puis proposer le projet précédent et le suivant. -->
+        <aside class="mt-14 border-t border-trait pt-8" [attr.aria-label]="t().projet.autresProjets">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <p class="max-w-prose font-medium">{{ t().projet.contactTexte }}</p>
+            <a [routerLink]="t().chemins.accueil" fragment="contact" class="bouton bouton-primaire">{{ t().projet.contactLien }}</a>
+          </div>
+          @if (voisins().precedent || voisins().suivant) {
+            <nav [attr.aria-label]="t().projet.autresProjets" class="mt-8 grid gap-4 sm:grid-cols-2">
+              @if (voisins().precedent; as precedent) {
+                <a [routerLink]="[t().chemins.projets, precedent.slug]" class="carte carte-interactive block p-5">
+                  <span class="text-sm text-discret">← {{ t().projet.precedent }}</span>
+                  <span class="mt-1 block font-semibold">{{ precedent.nom }}</span>
+                </a>
+              } @else {
+                <span></span>
+              }
+              @if (voisins().suivant; as suivant) {
+                <a [routerLink]="[t().chemins.projets, suivant.slug]" class="carte carte-interactive block p-5 sm:text-right">
+                  <span class="text-sm text-discret">{{ t().projet.suivant }} →</span>
+                  <span class="mt-1 block font-semibold">{{ suivant.nom }}</span>
+                </a>
+              }
+            </nav>
+          }
+        </aside>
       </article>
     } @else if (ressource.statusCode() === 404) {
       <!-- Projet inconnu ou non publié : l'API répond 404, la page aussi. -->
@@ -145,7 +171,15 @@ import { SchemaDeploiement } from './schema-deploiement';
 export class PageProjet {
   readonly slug = input.required<string>();
   protected readonly ressource = projetResource(this.slug);
+  private readonly liste = projetsResource();
   protected readonly t = textes();
+  /** Projets voisins dans l'ordre du site (production puis labs, comme sur l'accueil). Rien tant que la liste n'est pas chargée. */
+  protected readonly voisins = computed(() => {
+    if (!this.liste.hasValue()) return { precedent: undefined, suivant: undefined };
+    const projets = this.liste.value();
+    const i = projets.findIndex((p) => p.slug === this.slug());
+    return i === -1 ? { precedent: undefined, suivant: undefined } : { precedent: projets[i - 1], suivant: projets[i + 1] };
+  });
   // Rien pendant le chargement ; en erreur, le gabarit choisit Introuvable (404) ou Indisponible (503).
   protected readonly projet = computed(() => (this.ressource.hasValue() ? this.ressource.value() : undefined));
 
@@ -156,7 +190,8 @@ export class PageProjet {
       const projet = this.projet();
       if (!projet) return;
       titre.setTitle(`${projet.nom} — Pepe Raymond Lamah`);
-      apercu(`${projet.nom} — Pepe Raymond Lamah`, projet.resume, projet.captures[0]);
+      // Sans capture : l'image de partage du site, pour un aperçu soigné quand le lien est collé sur LinkedIn.
+      apercu(`${projet.nom} — Pepe Raymond Lamah`, projet.resume, projet.captures[0] ?? IMAGE_PARTAGE);
     });
   }
 }

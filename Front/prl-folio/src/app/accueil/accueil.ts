@@ -2,7 +2,7 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { domainesResource, parcoursResource, PROFIL, projetsResource } from '../api/contenu';
 import { Indisponible } from '../erreur/indisponible';
 import { textes } from '../i18n/textes';
-import { apercuDePartage, donneesStructurees } from '../mise-en-page/apercu';
+import { apercuDePartage, donneesStructurees, IMAGE_PARTAGE } from '../mise-en-page/apercu';
 import { CarteProjet } from './carte-projet';
 import { CeSite } from './ce-site';
 import { Contact } from './contact';
@@ -17,7 +17,7 @@ import { Parcours } from './parcours';
   template: `
     <!-- Pendant le chargement : rien (dans le navigateur, le cache de transfert fournit déjà les données). -->
     @if (contenu(); as contenu) {
-      <app-hero [profil]="contenu.profil" />
+      <app-hero [profil]="contenu.profil" [projets]="contenu.projets" />
       <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
       <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
@@ -71,7 +71,7 @@ export class Accueil {
     const apercu = apercuDePartage();
     // Image de partage 1200×630 (format LinkedIn), composée à partir de la vraie photo : public/partage.jpg.
     // Titre et description : ceux de la route et de src/index.html, dans la langue de la page.
-    apercu(this.t().titreAccueil, this.t().descriptionAccueil, { src: '/partage.jpg', alt: '', largeur: 1200, hauteur: 630 });
+    apercu(this.t().titreAccueil, this.t().descriptionAccueil, IMAGE_PARTAGE);
     const personne = donneesStructurees();
     effect(() => {
       const contenu = this.contenu();
