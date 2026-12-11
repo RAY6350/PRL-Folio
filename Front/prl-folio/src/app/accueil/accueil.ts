@@ -17,7 +17,7 @@ import { Parcours } from './parcours';
   template: `
     <!-- Pendant le chargement : rien (dans le navigateur, le cache de transfert fournit déjà les données). -->
     @if (contenu(); as contenu) {
-      <app-hero [profil]="contenu.profil" [projets]="contenu.projets" />
+      <app-hero [profil]="contenu.profil" />
       <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
       <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
         <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">

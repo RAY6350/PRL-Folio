@@ -31,13 +31,6 @@ const FR = {
     cvEnLigne: 'CV en ligne',
     contacter: 'Me contacter',
     specialites: 'Spécialités',
-    reperesTitre: 'Repères',
-    // Calculés sur les projets du site : rien d'écrit à la main.
-    reperes: {
-      enLigne: (n: number): string => (n > 1 ? 'applications en production' : 'application en production'),
-      interne: (n: number): string => (n > 1 ? 'applications internes' : 'application interne'),
-      labs: (n: number): string => (n > 1 ? 'laboratoires techniques' : 'laboratoire technique'),
-    },
   },
   domaines: {
     titre: 'Compétences',
@@ -251,12 +244,6 @@ const EN: Textes = {
     cvEnLigne: 'Online résumé',
     contacter: 'Contact me',
     specialites: 'Specialties',
-    reperesTitre: 'At a glance',
-    reperes: {
-      enLigne: (n: number): string => (n > 1 ? 'applications in production' : 'application in production'),
-      interne: (n: number): string => (n > 1 ? 'internal applications' : 'internal application'),
-      labs: (n: number): string => (n > 1 ? 'technical labs' : 'technical lab'),
-    },
   },
   domaines: {
     titre: 'Skills',

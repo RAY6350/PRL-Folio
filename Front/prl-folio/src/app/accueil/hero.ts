@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Profil, Projet } from '../data/types';
+import { Profil } from '../data/types';
 import { Icone } from '../mise-en-page/icone';
 import { textes } from '../i18n/textes';
 
@@ -48,20 +48,6 @@ import { textes } from '../i18n/textes';
               <li class="badge font-mono text-[0.78rem]">{{ s }}</li>
             }
           </ul>
-
-          <!-- Repères calculés sur les projets du site (statut saisi dans l'administration) : jamais écrits à la main. -->
-          @if (reperes().length) {
-            <h2 class="sr-only">{{ t().hero.reperesTitre }}</h2>
-            <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t border-trait pt-6">
-              @for (repere of reperes(); track repere.cle) {
-                <!-- Dans le HTML : le libellé (dt) puis le nombre (dd), comme il se lit ; à l'écran, le nombre passe devant. -->
-                <div class="flex items-baseline gap-2">
-                  <dt class="text-sm text-discret">{{ repere.libelle }}</dt>
-                  <dd class="order-first font-titre text-3xl font-bold text-accent">{{ repere.nombre }}</dd>
-                </div>
-              }
-            </dl>
-          }
         </div>
 
         <div class="order-1 justify-self-center md:order-2 md:justify-self-end">
@@ -84,21 +70,7 @@ import { textes } from '../i18n/textes';
 })
 export class Hero {
   readonly profil = input.required<Profil>();
-  readonly projets = input<Projet[]>([]);
   protected readonly t = textes();
-  protected readonly reperes = computed(() => {
-    const projets = this.projets();
-    const production = projets.filter((p) => p.type === 'production');
-    const nombres = {
-      enLigne: production.filter((p) => (p.statut ?? (p.lien ? 'en-ligne' : 'interne')) === 'en-ligne').length,
-      interne: production.filter((p) => (p.statut ?? (p.lien ? 'en-ligne' : 'interne')) === 'interne').length,
-      labs: projets.filter((p) => p.type === 'lab').length,
-    };
-    const libelles = this.t().hero.reperes;
-    return (Object.keys(nombres) as (keyof typeof nombres)[])
-      .filter((cle) => nombres[cle] > 0)
-      .map((cle) => ({ cle, nombre: nombres[cle], libelle: libelles[cle](nombres[cle]) }));
-  });
   // Domaines réellement pratiqués (voir les cartes « Domaines » pour le détail et le statut de chaque compétence).
   protected readonly specialites = ['MikroTik', 'Linux', 'Docker', 'Windows Server', 'Zabbix', 'GitHub Actions'];
 }
