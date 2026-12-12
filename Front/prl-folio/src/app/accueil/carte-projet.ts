@@ -57,7 +57,7 @@ const PASTILLES = {
           <a [routerLink]="[t().chemins.projets, p.slug]" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
             >{{ t().projets.details }}<span class="sr-only">{{ t().lang === 'fr' ? ' :' : ':' }} {{ p.nom }}</span><app-icone nom="fleche" [taille]="15" /></a>
           @if (p.lien; as lien) {
-            <a [href]="lien" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
+            <a [href]="lien" target="_blank" rel="noopener" data-mesure="site" class="inline-flex items-center gap-1 text-accent underline-offset-4 hover:underline"
               >{{ t().projets.voirSite }}<span class="sr-only"> {{ p.nom }}{{ t().nouvelOnglet }}</span><app-icone nom="lienExterne" [taille]="14" /></a>
           }
         </div>

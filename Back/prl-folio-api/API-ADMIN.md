@@ -212,11 +212,16 @@ aujourd'hui compris (fuseau Africa/Conakry) → 200 :
 }
 ```
 
-- **Mesure d'audience** (`POST /api/stats/vue`, publique, toujours 204) : corps `{ "chemin", "entree"?, "ref"?, "referent"? }`.
-  Seule la première page d'un chargement du site (`entree: true`) porte la provenance : `ref` = lien de suivi
-  (`/?ref=linkedin`, `[a-z0-9_-]{1,40}`), sinon `referent` = nom du site d'où vient le visiteur, sinon « direct » ;
-  l'appareil (« mobile » / « ordinateur ») se déduit du navigateur. Au plus 100 provenances différentes par jour
-  (les suivantes sont rangées sous « autres »). Robots ignorés.
+- **Mesure d'audience** (`POST /api/stats/vue`, publique, toujours 204) : une page vue `{ "chemin", "entree"?, "ref"?,
+  "referent"? }` ou un signe d'intérêt `{ "action" }` (`courriel`, `linkedin`, `site`, `pdf`). Une même page ou une même
+  action compte **une fois par visiteur et par jour** (un rechargement ne recompte pas). La provenance (`ref` = lien de
+  suivi `/?ref=linkedin`, `[a-z0-9_-]{1,40}`, sinon `referent` = nom du site d'origine, sinon « direct ») et l'appareil
+  sont notés à la première arrivée du jour (`entree: true`). Au plus 100 provenances différentes par jour (les suivantes
+  sous « autres »). Robots ignorés. Côté site : une page n'est envoyée qu'après 5 s à l'écran, et le navigateur du
+  propriétaire (connecté à l'administration) n'envoie rien.
+- `actions` : `[ { "valeur": "courriel", "total": 2 } ]`, nombre de visiteurs (par jour) ayant fait chaque action.
+- `DELETE /api/admin/stats` (204) : remise à zéro des vues, visiteurs, provenances, actions et téléchargements du CV.
+  Les messages ne sont pas touchés.
 - `visiteursParJour` : visiteurs différents chaque jour, comptés avec une empreinte (hachage de l'IP et du navigateur,
   sel aléatoire gardé en mémoire pour la journée). Ni cookie, ni IP conservée ; un visiteur qui revient un autre jour
   compte à nouveau, et un redémarrage de l'API peut compter deux fois le même visiteur dans la journée.

@@ -41,15 +41,20 @@ class AdminStatsTest {
 		jdbc.update("delete from vue_jour");
 		jdbc.update("delete from mesure_jour");
 		jdbc.update("delete from visiteur_jour");
+		jdbc.update("delete from vue_visiteur");
 		jdbc.update("delete from telechargement_cv_jour");
 		jdbc.update("delete from message");
 	}
 
 	void vue(String chemin) throws Exception {
+		vue(chemin, "Mozilla/5.0 Firefox/140.0");
+	}
+
+	void vue(String chemin, String agent) throws Exception {
 		try (var client = HttpClient.newHttpClient()) {
 			var r = client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/stats/vue"))
 				.header("Content-Type", "application/json")
-				.header("User-Agent", "Mozilla/5.0 Firefox/140.0")
+				.header("User-Agent", agent)
 				.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(Map.of("chemin", chemin))))
 				.build(), HttpResponse.BodyHandlers.discarding());
 			assertThat(r.statusCode()).isEqualTo(204);
@@ -58,9 +63,11 @@ class AdminStatsTest {
 
 	@Test
 	void statsDuTableauDeBord() throws Exception {
+		// Trois visites de « / » par le même navigateur : une seule vue.
 		for (int i = 0; i < 3; i++) {
 			vue("/");
 		}
+		vue("/", "Mozilla/5.0 Chrome/140.0");
 		vue("/projets/aga");
 		assertThat(admin.get("/api/cv").statusCode()).isEqualTo(200);
 		jdbc.update("""
@@ -70,14 +77,15 @@ class AdminStatsTest {
 		Map<String, Object> stats = admin.lire("/api/admin/stats");
 		var jour = aujourdhui.toString();
 		assertThat(stats).isEqualTo(Map.of(
-				"vuesParJour", List.of(Map.of("date", jour, "total", 4)),
-				"vuesParPage", List.of(Map.of("chemin", "/", "total", 3), Map.of("chemin", "/projets/aga", "total", 1)),
+				"vuesParJour", List.of(Map.of("date", jour, "total", 3)),
+				"vuesParPage", List.of(Map.of("chemin", "/", "total", 2), Map.of("chemin", "/projets/aga", "total", 1)),
 				"cvParJour", List.of(Map.of("date", jour, "total", 1)),
 				"messagesNonLus", 2,
-				// Quatre vues d'un même navigateur : un seul visiteur ; aucune « entrée » : ni source ni appareil.
+				// Deux navigateurs : deux visiteurs ; aucune « entrée » : ni source ni appareil.
 				"sources", List.of(),
 				"appareils", List.of(),
-				"visiteursParJour", List.of(Map.of("date", jour, "total", 1))));
+				"visiteursParJour", List.of(Map.of("date", jour, "total", 2)),
+				"actions", List.of()));
 	}
 
 	@Test
@@ -93,6 +101,23 @@ class AdminStatsTest {
 				List.of(Map.of("valeur", "ref:linkedin", "total", 6), Map.of("valeur", "direct", "total", 2)));
 		assertThat(stats.get("appareils")).isEqualTo(
 				List.of(Map.of("valeur", "mobile", "total", 6), Map.of("valeur", "ordinateur", "total", 3)));
+	}
+
+	@Test
+	void remiseAZeroSansToucherAuxMessages() throws Exception {
+		vue("/");
+		assertThat(admin.get("/api/cv").statusCode()).isEqualTo(200);
+		jdbc.update("insert into message (nom, email, texte) values ('A', 'a@exemple.gn', 'Message.')");
+		assertThat(admin.envoyer("DELETE", "/api/admin/stats", null).statusCode()).isEqualTo(204);
+		Map<String, Object> stats = admin.lire("/api/admin/stats");
+		assertThat(stats.get("vuesParJour")).isEqualTo(List.of());
+		assertThat(stats.get("cvParJour")).isEqualTo(List.of());
+		assertThat(stats.get("visiteursParJour")).isEqualTo(List.of());
+		assertThat(stats.get("messagesNonLus")).isEqualTo(1);
+		// Après la remise à zéro, la même personne compte à nouveau.
+		vue("/");
+		assertThat(admin.<Map<String, Object>>lire("/api/admin/stats").get("vuesParJour"))
+			.isEqualTo(List.of(Map.of("date", aujourdhui.toString(), "total", 1)));
 	}
 
 	@Test

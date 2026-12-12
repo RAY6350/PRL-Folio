@@ -39,6 +39,7 @@ class StatsTest {
 		jdbc.update("delete from vue_jour");
 		jdbc.update("delete from mesure_jour");
 		jdbc.update("delete from visiteur_jour");
+		jdbc.update("delete from vue_visiteur");
 	}
 
 	@AfterEach
@@ -96,7 +97,7 @@ class StatsTest {
 	@Test
 	void vueCompteeParJourEtChemin() throws Exception {
 		assertThat(vue("/")).isEqualTo(204);
-		assertThat(vue("/")).isEqualTo(204);
+		assertThat(vue("/", MOBILE)).isEqualTo(204);
 		assertThat(vue("/projets/aga")).isEqualTo(204);
 		assertThat(total("/")).isEqualTo(2);
 		assertThat(total("/projets/aga")).isEqualTo(1);
@@ -131,7 +132,7 @@ class StatsTest {
 	void provenanceEtAppareilSeulementALEntree() throws Exception {
 		assertThat(entree("LinkedIn", "www.linkedin.com", MOBILE)).isEqualTo(204);
 		assertThat(entree(null, "www.Google.com", ORDINATEUR)).isEqualTo(204);
-		assertThat(entree(null, null, ORDINATEUR)).isEqualTo(204);
+		assertThat(entree(null, null, ORDINATEUR + " autre")).isEqualTo(204);
 		// Pas la première page du chargement : vue comptée, mais ni provenance ni appareil.
 		assertThat(vue("/projets/aga", MOBILE)).isEqualTo(204);
 		// Le lien de suivi passe avant le site référent ; le site référent est ramené à son nom.
@@ -144,7 +145,7 @@ class StatsTest {
 	void provenanceInvalideRamenee() throws Exception {
 		assertThat(entree("a b;drop", "javascript:alert(1)", ORDINATEUR)).isEqualTo(204);
 		// Lien de suivi invalide mais site référent valide : on garde le site référent.
-		assertThat(entree("x".repeat(80), "exemple.org", ORDINATEUR)).isEqualTo(204);
+		assertThat(entree("x".repeat(80), "exemple.org", MOBILE)).isEqualTo(204);
 		assertThat(mesures("source")).isEqualTo(Map.of("direct", 1, "exemple.org", 1));
 	}
 
@@ -157,7 +158,7 @@ class StatsTest {
 		}
 		assertThat(entree("nouveau", null, ORDINATEUR)).isEqualTo(204);
 		// Une source déjà connue continue d'être comptée ; une nouvelle va dans « autres ».
-		assertThat(entree("s7", null, ORDINATEUR)).isEqualTo(204);
+		assertThat(entree("s7", null, MOBILE)).isEqualTo(204);
 		var sources = mesures("source");
 		assertThat(sources).containsEntry("autres", 1).containsEntry("ref:s7", 2).doesNotContainKey("ref:nouveau");
 	}
@@ -171,6 +172,31 @@ class StatsTest {
 		// Une empreinte courte, jamais l'IP en clair.
 		assertThat(jdbc.queryForList("select empreinte from visiteur_jour", String.class))
 			.allSatisfy(e -> assertThat(e).matches("[0-9a-f]{16}"));
+	}
+
+	@Test
+	void rechargerOuRevenirNeRecomptePasLeMemeJour() throws Exception {
+		entree(null, null, ORDINATEUR);
+		entree("linkedin", null, ORDINATEUR);
+		vue("/projets/aga");
+		vue("/projets/aga");
+		assertThat(total("/")).isEqualTo(1);
+		assertThat(total("/projets/aga")).isEqualTo(1);
+		// Une visite par personne : la provenance retenue est celle de sa première arrivée.
+		assertThat(mesures("source")).isEqualTo(Map.of("direct", 1));
+		assertThat(mesures("appareil")).isEqualTo(Map.of("ordinateur", 1));
+	}
+
+	@Test
+	void signesDInteretUneFoisParVisiteur() throws Exception {
+		assertThat(vue(Map.of("action", "courriel"), ORDINATEUR)).isEqualTo(204);
+		vue(Map.of("action", "courriel"), ORDINATEUR);
+		vue(Map.of("action", "courriel"), MOBILE);
+		vue(Map.of("action", "site"), MOBILE);
+		assertThat(vue(Map.of("action", "autre chose"), MOBILE)).isEqualTo(204);
+		assertThat(mesures("action")).isEqualTo(Map.of("courriel", 2, "site", 1));
+		// Un clic n'est pas une page vue.
+		assertThat(jdbc.queryForObject("select count(*) from vue_jour", Integer.class)).isZero();
 	}
 
 	@Test

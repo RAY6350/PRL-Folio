@@ -56,7 +56,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
       <div class="mx-auto max-w-4xl px-4 py-8 print:max-w-none print:p-0">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
           <a [routerLink]="t().chemins.accueil" class="underline underline-offset-4 hover:text-accent">{{ t().cv.retour }}</a>
-          <button type="button" class="bouton bouton-primaire" (click)="imprimer()">{{ t().cv.enregistrer }}</button>
+          <button type="button" class="bouton bouton-primaire" data-mesure="pdf" (click)="imprimer()">{{ t().cv.enregistrer }}</button>
         </div>
 
         <!-- Choix de la version : mêmes données, présentées pour les réseaux ou pour le DevOps. -->

@@ -33,7 +33,7 @@ import { SchemaDeploiement } from './schema-deploiement';
         </p>
         @if (projet.lien; as lien) {
           <p class="mt-6">
-            <a [href]="lien" target="_blank" rel="noopener" class="bouton bouton-primaire"
+            <a [href]="lien" target="_blank" rel="noopener" data-mesure="site" class="bouton bouton-primaire"
               >{{ t().projets.voirSite }}<span class="sr-only"> {{ projet.nom }}{{ t().nouvelOnglet }}</span></a
             >
           </p>

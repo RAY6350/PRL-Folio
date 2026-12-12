@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,15 +17,16 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Compteurs par jour : pages vues, provenance des visites, appareil, visiteurs différents. Ni cookie, ni IP conservée
- * (voir EmpreinteVisiteur). Toujours 204, compté ou non.
+ * Compteurs par jour : pages vues, provenance des visites, appareil, visiteurs différents, signes d'intérêt. Une même
+ * page (ou un même clic) compte une fois par visiteur et par jour. Ni cookie, ni IP conservée (voir
+ * EmpreinteVisiteur). Toujours 204, compté ou non.
  */
 @RestController
 class StatsController {
 
 	private static final ZoneId ZONE = ZoneId.of("Africa/Conakry");
 
-	private static final Pattern ROBOT = Pattern.compile("bot|crawl|spider|slurp|preview", Pattern.CASE_INSENSITIVE);
+	private static final Pattern ROBOT = Pattern.compile("bot|crawl|spider|slurp|preview|headless|lighthouse", Pattern.CASE_INSENSITIVE);
 
 	private static final Pattern MOBILE = Pattern.compile("Mobi|Android|iPhone|iPad", Pattern.CASE_INSENSITIVE);
 
@@ -41,8 +43,11 @@ class StatsController {
 
 	private static final String PREFIXE_PROJET_EN = "/en/projects/";
 
-	/** « entree » : première page du chargement du site ; seule elle porte la provenance et compte l'appareil. */
-	record Vue(String chemin, String ref, String referent, Boolean entree) {
+	/** Signes d'intérêt : écrire, LinkedIn, ouvrir un projet en ligne, enregistrer le CV en ligne. */
+	private static final Set<String> ACTIONS = Set.of("courriel", "linkedin", "site", "pdf");
+
+	/** Une page vue (« chemin ») ou un signe d'intérêt (« action »). « entree » : première page comptée, avec sa provenance. */
+	record Vue(String chemin, String ref, String referent, Boolean entree, String action) {
 	}
 
 	private final JdbcTemplate jdbc;
@@ -62,19 +67,36 @@ class StatsController {
 	void vue(@RequestBody Vue vue, @RequestHeader(value = "User-Agent", required = false) String agent,
 			HttpServletRequest requete) {
 		// Sans User-Agent : client scripté, pas un navigateur.
-		if (agent == null || ROBOT.matcher(agent).find() || !pageConnue(vue.chemin())) {
+		if (agent == null || ROBOT.matcher(agent).find()) {
 			return;
 		}
 		var jour = LocalDate.ofInstant(horloge.instant(), ZONE);
-		jdbc.update("""
-				insert into vue_jour (jour, chemin, total) values (?, ?, 1)
-				on conflict (jour, chemin) do update set total = vue_jour.total + 1""", jour, vue.chemin());
-		jdbc.update("insert into visiteur_jour (jour, empreinte) values (?, ?) on conflict do nothing", jour,
-				empreintes.de(jour, LimiteurParIp.ipDe(requete), agent));
-		if (Boolean.TRUE.equals(vue.entree())) {
+		var empreinte = empreintes.de(jour, LimiteurParIp.ipDe(requete), agent);
+		if (vue.action() != null) {
+			if (ACTIONS.contains(vue.action()) && premiereFois(jour, empreinte, "action:" + vue.action())) {
+				compter(jour, "action", vue.action());
+			}
+			return;
+		}
+		if (!pageConnue(vue.chemin())) {
+			return;
+		}
+		if (premiereFois(jour, empreinte, vue.chemin())) {
+			jdbc.update("""
+					insert into vue_jour (jour, chemin, total) values (?, ?, 1)
+					on conflict (jour, chemin) do update set total = vue_jour.total + 1""", jour, vue.chemin());
+		}
+		var nouveau = jdbc.update("insert into visiteur_jour (jour, empreinte) values (?, ?) on conflict do nothing",
+				jour, empreinte) == 1;
+		if (nouveau && Boolean.TRUE.equals(vue.entree())) {
 			compter(jour, "source", source(vue));
 			compter(jour, "appareil", MOBILE.matcher(agent).find() ? "mobile" : "ordinateur");
 		}
+	}
+
+	private boolean premiereFois(LocalDate jour, String empreinte, String cle) {
+		return jdbc.update("insert into vue_visiteur (jour, empreinte, cle) values (?, ?, ?) on conflict do nothing",
+				jour, empreinte, cle) == 1;
 	}
 
 	/** Lien de suivi s'il y en a un, sinon le site d'où vient la visite, sinon « direct ». */

@@ -5,9 +5,13 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Tableau de bord. Les jours sans vue ni téléchargement sont absents des listes (le front complète par 0). */
@@ -27,7 +31,7 @@ class AdminStatsController {
 	}
 
 	record Stats(List<ParJour> vuesParJour, List<ParPage> vuesParPage, List<ParJour> cvParJour, int messagesNonLus,
-			List<Compte> sources, List<Compte> appareils, List<ParJour> visiteursParJour) {
+			List<Compte> sources, List<Compte> appareils, List<ParJour> visiteursParJour, List<Compte> actions) {
 	}
 
 	private final JdbcTemplate jdbc;
@@ -58,7 +62,18 @@ class AdminStatsController {
 				jdbc.queryForObject("select count(*) from message where not lu", Integer.class),
 				comptes("source", depuis), comptes("appareil", depuis),
 				jdbc.query("select jour, count(*) from visiteur_jour where jour >= ? group by jour order by jour",
-						(r, i) -> new ParJour(r.getObject(1, LocalDate.class), r.getInt(2)), depuis));
+						(r, i) -> new ParJour(r.getObject(1, LocalDate.class), r.getInt(2)), depuis),
+				comptes("action", depuis));
+	}
+
+	/** Remise à zéro de la mesure (chiffres d'essai). Les messages ne sont pas touchés. */
+	@DeleteMapping("/api/admin/stats")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	void remettreAZero() {
+		for (var table : List.of("vue_jour", "vue_visiteur", "visiteur_jour", "mesure_jour", "telechargement_cv_jour")) {
+			jdbc.update("delete from " + table);
+		}
 	}
 
 	private List<Compte> comptes(String dimension, LocalDate depuis) {

@@ -1,6 +1,7 @@
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminApi, TotalParJour } from '../api/admin';
+import { DELAI_LECTURE_MS, exclureMoi, moiExclu } from '../api/mesure-vues';
 
 const JOURS = 30;
 const JOUR_MS = 86_400_000;
@@ -19,6 +20,13 @@ function parJour(points: TotalParJour[]): Map<string, number> {
 }
 
 const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
+
+const ACTIONS = [
+  { valeur: 'courriel', libelle: 'Clic sur ton adresse e-mail' },
+  { valeur: 'linkedin', libelle: 'Clic vers ton LinkedIn' },
+  { valeur: 'site', libelle: "Ouverture d'un de tes projets en ligne" },
+  { valeur: 'pdf', libelle: '« Enregistrer en PDF » sur le CV en ligne' },
+];
 
 @Component({
   selector: 'app-tableau-de-bord',
@@ -49,6 +57,22 @@ const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
           </dd>
         </div>
       </dl>
+
+      <section class="mt-10" aria-labelledby="titre-interet">
+        <h2 id="titre-interet" class="text-xl font-semibold">Signes d'intérêt</h2>
+        <p class="mt-2 max-w-prose text-sm text-discret">Nombre de personnes qui ont fait ce geste (une fois par jour et par personne).</p>
+        <table class="mt-4 w-full text-left text-sm">
+          <caption class="sr-only">Signes d'intérêt sur {{ jours }} jours</caption>
+          <thead>
+            <tr class="border-b border-trait"><th scope="col" class="py-1">Geste</th><th scope="col">Personnes</th></tr>
+          </thead>
+          <tbody>
+            @for (action of interets(); track action.libelle) {
+              <tr class="border-b border-trait"><th scope="row" class="py-1 font-normal">{{ action.libelle }}</th><td>{{ action.total }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
 
       <section class="mt-10" aria-labelledby="titre-vues">
         <h2 id="titre-vues" class="text-xl font-semibold">Vues par jour</h2>
@@ -141,6 +165,23 @@ const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
           <p class="mt-4 text-discret">Aucune visite mesurée sur la période.</p>
         }
       </section>
+
+      <section class="mt-10" aria-labelledby="titre-reglages">
+        <h2 id="titre-reglages" class="text-xl font-semibold">Réglages de la mesure</h2>
+        <p class="mt-2 max-w-prose text-sm text-discret">
+          Une page compte après {{ delai }} secondes à l'écran, une seule fois par personne et par jour. Les robots ne comptent pas.
+        </p>
+        <label class="mt-4 flex items-start gap-3">
+          <input type="checkbox" class="mt-1 size-4" [checked]="exclu()" (change)="basculer($event)" />
+          <span>Ne pas compter mes visites depuis ce navigateur
+            <span class="block text-sm text-discret">À faire aussi sur ton téléphone : connecte-toi une fois à l'administration avec.</span>
+          </span>
+        </label>
+        <button type="button" class="bouton bouton-secondaire mt-4" (click)="remettreAZero()">Remettre les compteurs à zéro</button>
+        @if (erreur()) {
+          <p role="alert" class="mt-2 font-medium text-erreur">La remise à zéro a échoué. Recharge la page puis réessaie.</p>
+        }
+      </section>
     } @else if (stats.error()) {
       <p role="alert" class="mt-8 font-medium text-erreur">Les statistiques n'ont pas pu être chargées. Rechargez la page.</p>
     } @else {
@@ -152,6 +193,31 @@ export class TableauDeBord {
   private readonly api = inject(AdminApi);
   protected readonly jours = JOURS;
   protected readonly stats = resource({ loader: () => this.api.stats(JOURS) });
+  protected readonly delai = DELAI_LECTURE_MS / 1000;
+  protected readonly exclu = signal(moiExclu());
+  protected readonly erreur = signal(false);
+
+  protected readonly interets = computed(() => {
+    const comptes = this.stats.hasValue() ? this.stats.value().actions : [];
+    return ACTIONS.map((a) => ({ libelle: a.libelle, total: comptes.find((c) => c.valeur === a.valeur)?.total ?? 0 }));
+  });
+
+  protected basculer(e: Event): void {
+    const oui = (e.target as HTMLInputElement).checked;
+    exclureMoi(oui);
+    this.exclu.set(oui);
+  }
+
+  protected async remettreAZero(): Promise<void> {
+    if (!confirm('Effacer toutes les vues, visiteurs, provenances, gestes et téléchargements de CV comptés ? Les messages sont gardés.')) return;
+    this.erreur.set(false);
+    try {
+      await this.api.remettreStatsAZero();
+      this.stats.reload();
+    } catch {
+      this.erreur.set(true);
+    }
+  }
 
   protected readonly lignes = computed(() => {
     if (!this.stats.hasValue()) return [];

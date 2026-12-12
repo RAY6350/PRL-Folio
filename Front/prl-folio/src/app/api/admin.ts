@@ -23,6 +23,8 @@ export interface Stats {
   appareils: { valeur: string; total: number }[];
   /** Visiteurs différents chaque jour (un visiteur revenu un autre jour compte à nouveau). */
   visiteursParJour: TotalParJour[];
+  /** Visiteurs ayant cliqué : « courriel », « linkedin », « site » (projet en ligne), « pdf » (CV en ligne). */
+  actions: { valeur: string; total: number }[];
 }
 
 /**
@@ -122,6 +124,10 @@ export class AdminApi {
 
   deconnexion(): Promise<unknown> {
     return firstValueFrom(this.http.post('/api/admin/deconnexion', null));
+  }
+
+  remettreStatsAZero(): Promise<void> {
+    return firstValueFrom(this.http.delete<void>('/api/admin/stats'));
   }
 
   stats(jours: number): Promise<Stats> {

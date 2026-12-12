@@ -34,6 +34,7 @@ const STATS: Stats = {
     { date: '2026-11-29', total: 3 },
     { date: '2026-11-30', total: 2 },
   ],
+  actions: [{ valeur: 'courriel', total: 4 }],
 };
 
 function configurer() {
@@ -107,6 +108,29 @@ describe('TableauDeBord', () => {
     expect(lignes(tableau('appareil'))).toEqual([['Mobile', '8'], ['Ordinateur', '3']]);
     // L'exemple de lien de suivi est écrit avec l'adresse réelle du site.
     expect(racine.textContent).toContain(`${location.origin}/?ref=linkedin`);
+  });
+
+  it('signes d’intérêt : les quatre gestes, à 0 quand personne ne les a faits', () => {
+    const tableau = Array.from(racine.querySelectorAll('table')).find((t) => t.caption?.textContent?.includes('intérêt'))!;
+    expect(Array.from(tableau.querySelectorAll('tbody td')).map((c) => c.textContent?.trim())).toEqual(['4', '0', '0', '0']);
+  });
+
+  it('réglages : ce navigateur exclu à la demande, remise à zéro seulement après confirmation', async () => {
+    const case_ = racine.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    case_.click();
+    expect(localStorage.getItem('prl-moi')).toBe(case_.checked ? '1' : '0');
+    localStorage.clear();
+
+    const bouton = Array.from(racine.querySelectorAll('button')).find((b) => b.textContent?.includes('zéro'))!;
+    const http = TestBed.inject(HttpTestingController);
+    const confirmer = vi.fn(() => false);
+    vi.stubGlobal('confirm', confirmer);
+    bouton.click();
+    http.expectNone({ method: 'DELETE', url: '/api/admin/stats' });
+    confirmer.mockReturnValue(true);
+    bouton.click();
+    http.expectOne({ method: 'DELETE', url: '/api/admin/stats' }).flush(null, { status: 204, statusText: 'No Content' });
+    vi.unstubAllGlobals();
   });
 
   it('axe : aucune violation', async () => {
