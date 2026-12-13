@@ -70,6 +70,12 @@ describe('PageProjet', () => {
     expect(racine.textContent).not.toContain('Voir le site');
   });
 
+  it('en ligne mais sans lien (ce portfolio) : jamais présenté comme une application interne', async () => {
+    const rh = PROJETS.find((p) => p.slug === 'gestion-rh')!;
+    const racine = await rendre('gestion-rh', { ...API, '/api/public/projets/gestion-rh': { ...rh, statut: 'en-ligne' } });
+    expect(racine.textContent).not.toContain('non publiée');
+  });
+
   it('application interne avec captures : précise qu\'elles utilisent des données fictives', async () => {
     const rh = PROJETS.find((p) => p.slug === 'gestion-rh')!;
     const avecCapture = { ...rh, captures: [{ src: '/api/fichiers/x', alt: 'Tableau de bord', largeur: 1440, hauteur: 900 }] };

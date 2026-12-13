@@ -61,8 +61,8 @@ const FR = {
   ceSite: {
     titre: 'Architecture & pipeline CI/CD',
     enBref:
-      "En bref : je modifie le site sur mon PC et je l'envoie sur GitHub. Tout le reste — tests, construction, "
-      + "mise en ligne et sauvegardes — se fait automatiquement, sans que j'aie à me connecter au serveur.",
+      "En bref : je modifie le site sur mon PC et je l'envoie sur GitHub. Les tests et la construction des images se "
+      + 'font automatiquement ; la mise en ligne, je la lance avec une seule commande sur le serveur.',
     intro:
       'Ce site tourne sur mon VPS, dans des conteneurs Docker : un front Angular (rendu serveur sous Node), une API '
       + 'Spring Boot et une base PostgreSQL. Voici ce qui se passe à chaque mise à jour.',
@@ -70,21 +70,20 @@ const FR = {
     auto: 'Automatisé',
     manuel: 'Manuel',
     operations: 'Opérations manuelles',
-    uneFois: 'Faites une seule fois, à la main :',
+    uneFois: 'À part, à la main :',
     etapes: [
       { titre: 'Git push', detail: 'Je pousse sur la branche principale.', mode: 'manuel', code: 'git push origin main' },
       { titre: 'GitHub Actions', detail: 'Lancé à chaque push sur main.', mode: 'auto' },
       { titre: "Tests du front et de l'API", detail: 'Vitest (Angular) et JUnit (Spring Boot). Un test en échec arrête tout.', mode: 'auto' },
       { titre: 'Images Docker', detail: "Deux images : le front Node (rendu serveur) et l'API Spring Boot.", mode: 'auto' },
       { titre: 'GitHub Container Registry', detail: 'Publication des deux images, étiquetées par commit.', mode: 'auto' },
-      { titre: 'Récupération sur le VPS', detail: 'Connexion SSH avec une clé limitée à une seule commande.', mode: 'auto', code: 'docker compose pull' },
-      { titre: 'Déploiement Docker Compose', detail: "Seuls les conteneurs du portfolio sont remplacés. Si l'API ne démarre pas, le déploiement échoue.", mode: 'auto', code: 'docker compose up -d --wait' },
+      { titre: 'Mise à jour du VPS', detail: 'Je lance une seule commande sur le serveur : elle sauvegarde la base, puis récupère les nouvelles images.', mode: 'manuel', code: 'update-portfolio' },
+      { titre: 'Déploiement Docker Compose', detail: "La même commande remplace les seuls conteneurs du portfolio. Si l'API ne démarre pas, elle s'arrête en erreur.", mode: 'manuel' },
       { titre: 'En service', detail: 'nginx (TLS) → front Node → API Spring Boot → PostgreSQL.', mode: 'auto' },
       { titre: 'Sauvegardes de la base', detail: 'Avant chaque mise à jour et chaque nuit ; restauration par script.', mode: 'auto' },
     ] as EtapeCi[],
     manuelles: [
       'Préparer le VPS : utilisateur de déploiement, DNS, certificat TLS.',
-      'Activer le déploiement automatique (variable GitHub).',
       'Restaurer une sauvegarde, si besoin, avec le script prévu.',
     ],
     schema: {
@@ -269,8 +268,8 @@ const EN: Textes = {
   ceSite: {
     titre: 'Architecture & CI/CD pipeline',
     enBref:
-      'In short: I edit the site on my PC and push it to GitHub. Everything else — tests, build, release and '
-      + 'backups — happens automatically, without me having to log in to the server.',
+      'In short: I edit the site on my PC and push it to GitHub. Tests and image builds run automatically; '
+      + 'I put it online with a single command on the server.',
     intro:
       'This site runs on my VPS, in Docker containers: an Angular front end (server-side rendering on Node), a Spring '
       + 'Boot API and a PostgreSQL database. Here is what happens on every update.',
@@ -278,21 +277,20 @@ const EN: Textes = {
     auto: 'Automated',
     manuel: 'Manual',
     operations: 'Manual operations',
-    uneFois: 'Done once, by hand:',
+    uneFois: 'Also by hand:',
     etapes: [
       { titre: 'Git push', detail: 'I push to the main branch.', mode: 'manuel', code: 'git push origin main' },
       { titre: 'GitHub Actions', detail: 'Triggered on every push to main.', mode: 'auto' },
       { titre: 'Front-end and API tests', detail: 'Vitest (Angular) and JUnit (Spring Boot). One failing test stops everything.', mode: 'auto' },
       { titre: 'Docker images', detail: 'Two images: the Node front end (server-side rendering) and the Spring Boot API.', mode: 'auto' },
       { titre: 'GitHub Container Registry', detail: 'Both images are published, tagged by commit.', mode: 'auto' },
-      { titre: 'Pull on the VPS', detail: 'SSH connection with a key restricted to a single command.', mode: 'auto', code: 'docker compose pull' },
-      { titre: 'Docker Compose deployment', detail: 'Only the portfolio containers are replaced. If the API does not start, the deployment fails.', mode: 'auto', code: 'docker compose up -d --wait' },
+      { titre: 'VPS update', detail: 'I run a single command on the server: it backs up the database, then pulls the new images.', mode: 'manuel', code: 'update-portfolio' },
+      { titre: 'Docker Compose deployment', detail: 'The same command replaces only the portfolio containers. If the API does not start, it stops with an error.', mode: 'manuel' },
       { titre: 'In service', detail: 'nginx (TLS) → Node front end → Spring Boot API → PostgreSQL.', mode: 'auto' },
       { titre: 'Database backups', detail: 'Before every update and every night; restore by script.', mode: 'auto' },
     ],
     manuelles: [
       'Prepare the VPS: deployment user, DNS, TLS certificate.',
-      'Enable automatic deployment (GitHub variable).',
       'Restore a backup, if needed, with the provided script.',
     ],
     schema: {

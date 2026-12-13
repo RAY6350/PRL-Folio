@@ -23,7 +23,7 @@ const ORDRE_DOMAINES: Record<Orientation, IdDomaine[]> = {
 };
 const ORDRE_PROJETS: Record<Orientation, string[]> = {
   reseau: ['lab-mikrotik-cisco', 'lab-supervision-linux', 'lab-active-directory', 'aga', 'ansg', 'gestion-rh'],
-  devops: ['aga', 'ansg', 'gestion-rh', 'lab-supervision-linux', 'lab-active-directory', 'lab-mikrotik-cisco'],
+  devops: ['prl-folio', 'aga', 'ansg', 'gestion-rh', 'lab-supervision-linux', 'lab-active-directory', 'lab-mikrotik-cisco'],
 };
 
 const trier = <T>(liste: T[], cle: (x: T) => string, ordre: string[]): T[] => {

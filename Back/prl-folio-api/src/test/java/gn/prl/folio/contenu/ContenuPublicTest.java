@@ -65,8 +65,8 @@ class ContenuPublicTest {
 	}
 
 	@Test
-	void sixProjetsDansLOrdreV1() throws Exception {
-		assertThat(slugsPublies()).containsExactly("aga", "ansg", "gestion-rh", "lab-active-directory",
+	void septProjetsDansLOrdre() throws Exception {
+		assertThat(slugsPublies()).containsExactly("aga", "ansg", "gestion-rh", "prl-folio", "lab-active-directory",
 				"lab-supervision-linux", "lab-mikrotik-cisco");
 	}
 
@@ -85,7 +85,7 @@ class ContenuPublicTest {
 		List<Map<String, Object>> domaines = lire("/api/public/domaines");
 		assertThat(domaines).hasSize(4);
 		assertThat(domaines).allSatisfy(d -> assertThat((List<String>) d.get("preuves")).doesNotContain("aga"));
-		assertThat((List<String>) domaines.get(2).get("preuves")).containsExactly("ansg", "gestion-rh");
+		assertThat((List<String>) domaines.get(2).get("preuves")).containsExactly("ansg", "gestion-rh", "prl-folio");
 	}
 
 	@Test

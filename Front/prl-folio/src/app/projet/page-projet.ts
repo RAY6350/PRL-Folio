@@ -37,7 +37,7 @@ import { SchemaDeploiement } from './schema-deploiement';
               >{{ t().projets.voirSite }}<span class="sr-only"> {{ projet.nom }}{{ t().nouvelOnglet }}</span></a
             >
           </p>
-        } @else if (projet.type === 'production') {
+        } @else if (projet.type === 'production' && (projet.statut ?? 'interne') === 'interne') {
           <p class="mt-6 max-w-prose text-sm text-discret">
             {{ projet.captures.length ? t().projet.interneCaptures : t().projet.interne }}
           </p>
