@@ -31,6 +31,7 @@ const FR = {
     cvEnLigne: 'CV en ligne',
     contacter: 'Me contacter',
     specialites: 'Spécialités',
+    apprentissage: "En cours d'apprentissage",
     ouvert: 'Ouvert aux opportunités · Conakry ou à distance',
   },
   domaines: {
@@ -244,6 +245,7 @@ const EN: Textes = {
     cvEnLigne: 'Online résumé',
     contacter: 'Contact me',
     specialites: 'Specialties',
+    apprentissage: 'Currently learning',
     ouvert: 'Open to opportunities · Conakry or remote',
   },
   domaines: {
