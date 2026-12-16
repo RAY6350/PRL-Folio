@@ -188,6 +188,14 @@ class StatsTest {
 	}
 
 	@Test
+	void auJournalLeLienDeSuiviLEmporte() throws Exception {
+		entree(null, null, ORDINATEUR);
+		entree("orange", null, ORDINATEUR);
+		entree(null, "google.com", ORDINATEUR);
+		assertThat(jdbc.queryForList("select source from visiteur_jour", String.class)).containsExactly("ref:orange");
+	}
+
+	@Test
 	void signesDInteretUneFoisParVisiteur() throws Exception {
 		assertThat(vue(Map.of("action", "courriel"), ORDINATEUR)).isEqualTo(204);
 		vue(Map.of("action", "courriel"), ORDINATEUR);

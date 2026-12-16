@@ -21,7 +21,19 @@ function parJour(points: TotalParJour[]): Map<string, number> {
 
 const somme = (valeurs: number[]) => valeurs.reduce((a, b) => a + b, 0);
 
+const FORMAT_HEURE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+
+const PAGES: Record<string, string> = {
+  '/': 'Accueil', '/en': 'Accueil (EN)', '/cv': 'CV Réseaux', '/cv/devops': 'CV DevOps', '/en/cv': 'CV Réseaux (EN)', '/en/cv/devops': 'CV DevOps (EN)',
+};
+
+const GESTES: Record<string, string> = {
+  cv: 'a téléchargé ton CV', courriel: 'a cliqué sur ton e-mail', linkedin: 'est allé sur ton LinkedIn',
+  site: 'a ouvert un projet en ligne', pdf: 'a enregistré ton CV en ligne',
+};
+
 const ACTIONS = [
+  { valeur: 'cv', libelle: 'Clic sur « Télécharger le CV »' },
   { valeur: 'courriel', libelle: 'Clic sur ton adresse e-mail' },
   { valeur: 'linkedin', libelle: 'Clic vers ton LinkedIn' },
   { valeur: 'site', libelle: "Ouverture d'un de tes projets en ligne" },
@@ -57,6 +69,36 @@ const ACTIONS = [
           </dd>
         </div>
       </dl>
+
+      <section class="mt-10" aria-labelledby="titre-visites">
+        <h2 id="titre-visites" class="text-xl font-semibold">Dernières visites</h2>
+        @if (visites().length) {
+          <div class="mt-4 overflow-x-auto" role="region" aria-label="Tableau des visites récentes" tabindex="0">
+            <table class="w-full min-w-[44rem] text-left text-sm">
+              <caption class="sr-only">Les dernières visites, la plus récente d'abord</caption>
+              <thead>
+                <tr class="border-b border-trait">
+                  <th scope="col" class="py-1 pr-4">Quand</th><th scope="col" class="pr-4">D'où</th><th scope="col" class="pr-4">Appareil</th>
+                  <th scope="col" class="pr-4">Pages lues</th><th scope="col">Ce que la personne a fait</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (visite of visites(); track $index) {
+                  <tr class="border-b border-trait align-top">
+                    <th scope="row" class="whitespace-nowrap py-1.5 pr-4 font-normal">{{ visite.quand }}</th>
+                    <td class="pr-4 font-medium">{{ visite.source }}</td>
+                    <td class="pr-4">{{ visite.appareil }}</td>
+                    <td class="pr-4">{{ visite.pages }}</td>
+                    <td>{{ visite.gestes }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="mt-4 text-discret">Personne pour l'instant. Une visite apparaît ici après 5 secondes de lecture.</p>
+        }
+      </section>
 
       <section class="mt-10" aria-labelledby="titre-interet">
         <h2 id="titre-interet" class="text-xl font-semibold">Signes d'intérêt</h2>
@@ -201,6 +243,16 @@ export class TableauDeBord {
     const comptes = this.stats.hasValue() ? this.stats.value().actions : [];
     return ACTIONS.map((a) => ({ libelle: a.libelle, total: comptes.find((c) => c.valeur === a.valeur)?.total ?? 0 }));
   });
+
+  protected readonly visites = computed(() =>
+    (this.stats.hasValue() ? this.stats.value().visites : []).map((v) => ({
+      quand: FORMAT_HEURE.format(new Date(v.debut)),
+      source: !v.source ? '—' : v.source === 'direct' ? 'Direct' : v.source.replace(/^ref:/, ''),
+      appareil: v.appareil === 'mobile' ? 'Mobile' : 'Ordinateur',
+      pages: v.pages.map((p) => PAGES[p] ?? p.split('/').pop()).join(' → '),
+      gestes: v.actions.map((a) => GESTES[a] ?? a).join(', ') || '—',
+    })),
+  );
 
   protected basculer(e: Event): void {
     const oui = (e.target as HTMLInputElement).checked;

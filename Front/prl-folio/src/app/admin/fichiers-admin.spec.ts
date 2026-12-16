@@ -16,7 +16,7 @@ const STATS: Stats = {
   messagesNonLus: 0,
   sources: [],
   appareils: [],
-  visiteursParJour: [], actions: [],
+  visiteursParJour: [], actions: [], visites: [],
 };
 
 describe('FichiersAdmin', () => {

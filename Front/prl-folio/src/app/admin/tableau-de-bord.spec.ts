@@ -35,6 +35,10 @@ const STATS: Stats = {
     { date: '2026-11-30', total: 2 },
   ],
   actions: [{ valeur: 'courriel', total: 4 }],
+  visites: [
+    { debut: '2026-11-30T14:32:00Z', source: 'ref:orange', appareil: 'mobile', pages: ['/', '/projets/aga', '/cv/devops'], actions: ['cv', 'courriel'] },
+    { debut: '2026-11-29T09:10:00Z', source: 'direct', appareil: 'ordinateur', pages: ['/'], actions: [] },
+  ],
 };
 
 function configurer() {
@@ -110,9 +114,18 @@ describe('TableauDeBord', () => {
     expect(racine.textContent).toContain(`${location.origin}/?ref=linkedin`);
   });
 
-  it('signes d’intérêt : les quatre gestes, à 0 quand personne ne les a faits', () => {
+  it('dernières visites : provenance, appareil, pages dans l’ordre et gestes, en clair', () => {
+    const tableau = Array.from(racine.querySelectorAll('table')).find((t) => t.caption?.textContent?.includes('dernières visites'))!;
+    const lignes = Array.from(tableau.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.querySelectorAll('td')).map((c) => c.textContent?.trim()));
+    expect(lignes).toEqual([
+      ['orange', 'Mobile', 'Accueil → aga → CV DevOps', 'a téléchargé ton CV, a cliqué sur ton e-mail'],
+      ['Direct', 'Ordinateur', 'Accueil', '—'],
+    ]);
+  });
+
+  it('signes d’intérêt : les cinq gestes, à 0 quand personne ne les a faits', () => {
     const tableau = Array.from(racine.querySelectorAll('table')).find((t) => t.caption?.textContent?.includes('intérêt'))!;
-    expect(Array.from(tableau.querySelectorAll('tbody td')).map((c) => c.textContent?.trim())).toEqual(['4', '0', '0', '0']);
+    expect(Array.from(tableau.querySelectorAll('tbody td')).map((c) => c.textContent?.trim())).toEqual(['0', '4', '0', '0', '0']);
   });
 
   it('réglages : ce navigateur exclu à la demande, remise à zéro seulement après confirmation', async () => {

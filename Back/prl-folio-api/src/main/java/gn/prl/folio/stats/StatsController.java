@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -43,8 +44,8 @@ class StatsController {
 
 	private static final String PREFIXE_PROJET_EN = "/en/projects/";
 
-	/** Signes d'intérêt : écrire, LinkedIn, ouvrir un projet en ligne, enregistrer le CV en ligne. */
-	private static final Set<String> ACTIONS = Set.of("courriel", "linkedin", "site", "pdf");
+	/** Signes d'intérêt : écrire, LinkedIn, ouvrir un projet en ligne, enregistrer le CV en ligne, télécharger le CV. */
+	private static final Set<String> ACTIONS = Set.of("courriel", "linkedin", "site", "pdf", "cv");
 
 	/** Une page vue (« chemin ») ou un signe d'intérêt (« action »). « entree » : première page comptée, avec sa provenance. */
 	record Vue(String chemin, String ref, String referent, Boolean entree, String action) {
@@ -86,17 +87,32 @@ class StatsController {
 					insert into vue_jour (jour, chemin, total) values (?, ?, 1)
 					on conflict (jour, chemin) do update set total = vue_jour.total + 1""", jour, vue.chemin());
 		}
-		var nouveau = jdbc.update("insert into visiteur_jour (jour, empreinte) values (?, ?) on conflict do nothing",
-				jour, empreinte) == 1;
-		if (nouveau && Boolean.TRUE.equals(vue.entree())) {
-			compter(jour, "source", source(vue));
-			compter(jour, "appareil", MOBILE.matcher(agent).find() ? "mobile" : "ordinateur");
+		var appareil = MOBILE.matcher(agent).find() ? "mobile" : "ordinateur";
+		var nouveau = jdbc.update("""
+				insert into visiteur_jour (jour, empreinte, debut, appareil) values (?, ?, ?, ?)
+				on conflict do nothing""", jour, empreinte, maintenant(), appareil) == 1;
+		if (Boolean.TRUE.equals(vue.entree())) {
+			var source = source(vue);
+			// Au journal, un lien de suivi l'emporte, même si la personne était déjà passée « en direct » ce jour-là.
+			jdbc.update("""
+					update visiteur_jour set source = ? where jour = ? and empreinte = ?
+					and (source is null or (source not like 'ref:%' and ? like 'ref:%'))""", source, jour, empreinte,
+					source);
+			if (nouveau) {
+				compter(jour, "source", source);
+				compter(jour, "appareil", appareil);
+			}
 		}
 	}
 
 	private boolean premiereFois(LocalDate jour, String empreinte, String cle) {
-		return jdbc.update("insert into vue_visiteur (jour, empreinte, cle) values (?, ?, ?) on conflict do nothing",
-				jour, empreinte, cle) == 1;
+		return jdbc.update("""
+				insert into vue_visiteur (jour, empreinte, cle, quand) values (?, ?, ?, ?)
+				on conflict do nothing""", jour, empreinte, cle, maintenant()) == 1;
+	}
+
+	private Object maintenant() {
+		return horloge.instant().atOffset(ZoneOffset.UTC);
 	}
 
 	/** Lien de suivi s'il y en a un, sinon le site d'où vient la visite, sinon « direct ». */

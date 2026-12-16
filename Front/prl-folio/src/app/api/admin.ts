@@ -25,6 +25,16 @@ export interface Stats {
   visiteursParJour: TotalParJour[];
   /** Visiteurs ayant cliqué : « courriel », « linkedin », « site » (projet en ligne), « pdf » (CV en ligne). */
   actions: { valeur: string; total: number }[];
+  /** Dernières visites, la plus récente d'abord : une personne un jour donné. */
+  visites: Visite[];
+}
+
+export interface Visite {
+  debut: string;
+  source: string | null;
+  appareil: string | null;
+  pages: string[];
+  actions: string[];
 }
 
 /**

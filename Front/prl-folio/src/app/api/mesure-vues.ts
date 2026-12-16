@@ -6,7 +6,7 @@ import { distinctUntilChanged, filter, map } from 'rxjs';
 
 interface Vue {
   chemin?: string;
-  /** Signe d'intérêt : « courriel », « linkedin », « site », « pdf ». */
+  /** Signe d'intérêt : « courriel », « linkedin », « site », « pdf », « cv ». */
   action?: string;
   /** Première page comptée du chargement : seule elle porte la provenance. */
   entree?: true;
@@ -60,19 +60,25 @@ export function mesurerLesVues(): void {
   let enAttente: string | null = null;
   let minuterie: ReturnType<typeof setTimeout> | undefined;
 
+  const compterLaPage = () => {
+    clearTimeout(minuterie);
+    if (enAttente === null) return;
+    if (!moiExclu()) envoyer({ chemin: enAttente, ...(premiere ? provenance : {}) });
+    premiere = false;
+    enAttente = null;
+  };
   // (Re)lance l'attente : au changement de page, et quand l'onglet revient à l'écran.
   const attendre = () => {
     clearTimeout(minuterie);
     if (enAttente === null || document.visibilityState !== 'visible') return;
-    minuterie = setTimeout(() => {
-      if (!moiExclu()) envoyer({ chemin: enAttente!, ...(premiere ? provenance : {}) });
-      premiere = false;
-      enAttente = null;
-    }, DELAI_LECTURE_MS);
+    minuterie = setTimeout(compterLaPage, DELAI_LECTURE_MS);
   };
   const clic = (e: Event) => {
     const action = actionDe(e.target);
-    if (action && !moiExclu() && !location.pathname.startsWith('/admin')) envoyer({ action });
+    if (!action || moiExclu() || location.pathname.startsWith('/admin')) return;
+    // Un geste prouve que la page est lue : elle compte tout de suite, avec sa provenance.
+    compterLaPage();
+    envoyer({ action });
   };
   document.addEventListener('visibilitychange', attendre);
   document.addEventListener('click', clic, true);
@@ -104,6 +110,7 @@ function actionDe(cible: EventTarget | null): string | null {
   const href = element.getAttribute('href') ?? '';
   if (element.dataset['mesure']) return element.dataset['mesure'];
   if (href.startsWith('mailto:')) return 'courriel';
+  if (/^\/api\/cv(\/|$)/.test(href)) return 'cv';
   return /^https?:\/\/([a-z]+\.)?linkedin\.com\//i.test(href) ? 'linkedin' : null;
 }
 

@@ -76,6 +76,8 @@ class AdminStatsTest {
 
 		Map<String, Object> stats = admin.lire("/api/admin/stats");
 		var jour = aujourdhui.toString();
+		// Le journal porte des heures : vérifié à part.
+		assertThat((List<?>) stats.remove("visites")).hasSize(2);
 		assertThat(stats).isEqualTo(Map.of(
 				"vuesParJour", List.of(Map.of("date", jour, "total", 3)),
 				"vuesParPage", List.of(Map.of("chemin", "/", "total", 2), Map.of("chemin", "/projets/aga", "total", 1)),
@@ -101,6 +103,27 @@ class AdminStatsTest {
 				List.of(Map.of("valeur", "ref:linkedin", "total", 6), Map.of("valeur", "direct", "total", 2)));
 		assertThat(stats.get("appareils")).isEqualTo(
 				List.of(Map.of("valeur", "mobile", "total", 6), Map.of("valeur", "ordinateur", "total", 3)));
+	}
+
+	@Test
+	void journalDesDernieresVisites() throws Exception {
+		vue("/");
+		vue("/projets/aga");
+		vue("/", "Mozilla/5.0 (Linux; Android 14) Mobile Chrome/140.0");
+		jdbc.update("update visiteur_jour set source = 'ref:orange' where appareil = 'mobile'");
+		// Une ligne d'avant le journal (sans heure) n'y figure pas.
+		jdbc.update("insert into visiteur_jour (jour, empreinte) values (?, 'ancienne')", aujourdhui);
+		List<Map<String, Object>> visites = admin.<Map<String, List<Map<String, Object>>>>lire("/api/admin/stats")
+			.get("visites");
+		assertThat(visites).hasSize(2);
+		// La plus récente d'abord.
+		assertThat(visites.get(0)).containsEntry("appareil", "mobile")
+			.containsEntry("source", "ref:orange")
+			.containsEntry("pages", List.of("/"))
+			.containsEntry("actions", List.of());
+		assertThat(visites.get(1)).containsEntry("appareil", "ordinateur")
+			.containsEntry("pages", List.of("/", "/projets/aga"));
+		assertThat(visites.get(1).get("debut")).asString().startsWith(aujourdhui.toString());
 	}
 
 	@Test

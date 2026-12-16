@@ -1,8 +1,12 @@
 package gn.prl.folio.admin.stats;
 
 import gn.prl.folio.admin.ErreurSaisie;
+import java.sql.Array;
+import java.sql.SQLException;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -30,8 +34,13 @@ class AdminStatsController {
 	record Compte(String valeur, int total) {
 	}
 
+	/** Une personne un jour donné : arrivée, provenance, appareil, pages lues puis gestes, dans l'ordre. */
+	record Visite(Instant debut, String source, String appareil, List<String> pages, List<String> actions) {
+	}
+
 	record Stats(List<ParJour> vuesParJour, List<ParPage> vuesParPage, List<ParJour> cvParJour, int messagesNonLus,
-			List<Compte> sources, List<Compte> appareils, List<ParJour> visiteursParJour, List<Compte> actions) {
+			List<Compte> sources, List<Compte> appareils, List<ParJour> visiteursParJour, List<Compte> actions,
+			List<Visite> visites) {
 	}
 
 	private final JdbcTemplate jdbc;
@@ -63,7 +72,25 @@ class AdminStatsController {
 				comptes("source", depuis), comptes("appareil", depuis),
 				jdbc.query("select jour, count(*) from visiteur_jour where jour >= ? group by jour order by jour",
 						(r, i) -> new ParJour(r.getObject(1, LocalDate.class), r.getInt(2)), depuis),
-				comptes("action", depuis));
+				comptes("action", depuis), visites(depuis));
+	}
+
+	/** Les 50 dernières visites de la période. */
+	private List<Visite> visites(LocalDate depuis) {
+		return jdbc.query("""
+				select v.debut, v.source, v.appareil,
+				       array_agg(k.cle order by k.quand) filter (where k.cle not like 'action:%'),
+				       array_agg(substring(k.cle from 8) order by k.quand) filter (where k.cle like 'action:%')
+				from visiteur_jour v left join vue_visiteur k on k.jour = v.jour and k.empreinte = v.empreinte
+				where v.debut is not null and v.jour >= ?
+				group by v.jour, v.empreinte order by v.debut desc limit 50""",
+				(r, i) -> new Visite(r.getObject(1, OffsetDateTime.class).toInstant(), r.getString(2), r.getString(3),
+						textes(r.getArray(4)), textes(r.getArray(5))),
+				depuis);
+	}
+
+	private static List<String> textes(Array tableau) throws SQLException {
+		return tableau == null ? List.of() : List.of((String[]) tableau.getArray());
 	}
 
 	/** Remise à zéro de la mesure (chiffres d'essai). Les messages ne sont pas touchés. */

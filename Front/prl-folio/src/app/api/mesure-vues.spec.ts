@@ -97,6 +97,22 @@ describe('mesurerLesVues', () => {
     expect(actions).toEqual([{ action: 'courriel' }, { action: 'linkedin' }, { action: 'pdf' }]);
   });
 
+  it('téléchargement du CV avant les 5 secondes : la page part d’abord, avec sa provenance, puis le geste', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', component: Vide }])] });
+    TestBed.runInInjectionContext(mesurerLesVues);
+    await aller('/?ref=orange', 1000);
+    const lien = document.body.appendChild(document.createElement('a'));
+    lien.href = '/api/cv';
+    lien.setAttribute('href', '/api/cv');
+    lien.addEventListener('click', (e) => e.preventDefault());
+    lien.click();
+    lien.remove();
+    expect(sendBeacon).toHaveBeenCalledTimes(2);
+    expect(await envoye(0)).toEqual({ chemin: '/', entree: true, ref: 'orange' });
+    expect(await envoye(1)).toEqual({ action: 'cv' });
+  });
+
   it('le propriétaire n’est pas compté ; son choix de réglage est respecté', async () => {
     marquerProprietaire();
     expect(moiExclu()).toBe(true);
