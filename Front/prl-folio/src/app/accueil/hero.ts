@@ -63,6 +63,9 @@ import { textes } from '../i18n/textes';
               class="relative size-56 rounded-2xl border border-trait bg-surface object-cover shadow-[0_20px_40px_-20px_rgb(16_29_53/0.45)] sm:size-72"
             />
           </div>
+          <p class="mx-auto mt-8 flex w-fit max-w-56 items-center gap-2.5 rounded-2xl border border-trait bg-surface px-4 py-2 text-sm font-medium sm:max-w-72">
+            <span aria-hidden="true" class="size-2.5 shrink-0 rounded-full bg-emerald-500"></span>{{ t().hero.ouvert }}
+          </p>
         </div>
       </div>
     </div>

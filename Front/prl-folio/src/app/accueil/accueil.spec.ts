@@ -56,6 +56,10 @@ describe('Accueil', () => {
     expect(hero.querySelector('dl')).toBeNull();
   });
 
+  it('le hero indique la disponibilité', () => {
+    expect(racine.querySelector('app-hero')?.textContent).toContain('Ouvert aux opportunités · Conakry ou à distance');
+  });
+
   it('une carte par projet reçu, production puis labs', () => {
     expect(racine.querySelectorAll('app-carte-projet').length).toBe(PROJETS.length);
     PROJETS.forEach((p) => expect(carte(p.slug)).toBeDefined());
