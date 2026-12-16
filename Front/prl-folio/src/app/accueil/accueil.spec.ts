@@ -56,10 +56,6 @@ describe('Accueil', () => {
     expect(hero.querySelector('dl')).toBeNull();
   });
 
-  it('le hero indique la disponibilité', () => {
-    expect(racine.querySelector('app-hero')?.textContent).toContain('Ouvert aux opportunités · Conakry ou à distance');
-  });
-
   it('le hero ne montre que les outils pratiqués', () => {
     const hero = racine.querySelector('app-hero')!.textContent ?? '';
     expect(hero).toContain('LibreNMS');
