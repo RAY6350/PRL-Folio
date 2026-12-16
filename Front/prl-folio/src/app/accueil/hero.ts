@@ -48,12 +48,6 @@ import { textes } from '../i18n/textes';
               <li class="badge font-mono text-[0.78rem]">{{ s }}</li>
             }
           </ul>
-          <h2 class="mt-4 text-sm text-discret">{{ t().hero.apprentissage }}</h2>
-          <ul class="mt-2 flex flex-wrap gap-2">
-            @for (s of enApprentissage; track s) {
-              <li class="badge border-dashed font-mono text-[0.78rem]">{{ s }}</li>
-            }
-          </ul>
         </div>
 
         <div class="order-1 justify-self-center md:order-2 md:justify-self-end">
@@ -82,5 +76,4 @@ export class Hero {
   protected readonly t = textes();
   // Domaines réellement pratiqués (voir les cartes « Domaines » pour le détail et le statut de chaque compétence).
   protected readonly specialites = ['MikroTik', 'Linux', 'Docker', 'Windows Server', 'Zabbix', 'LibreNMS', 'Monitoror', 'GitHub Actions'];
-  protected readonly enApprentissage = ['Grafana', 'Prometheus'];
 }

@@ -60,13 +60,12 @@ describe('Accueil', () => {
     expect(racine.querySelector('app-hero')?.textContent).toContain('Ouvert aux opportunités · Conakry ou à distance');
   });
 
-  it('le hero sépare les outils pratiqués de ceux en cours d’apprentissage', () => {
-    const listes = Array.from(racine.querySelectorAll('app-hero ul')).map((ul) => ul.textContent ?? '');
-    const pratiques = listes.find((t) => t.includes('MikroTik'))!;
-    expect(pratiques).toContain('LibreNMS');
-    expect(pratiques).toContain('Monitoror');
-    expect(pratiques).not.toContain('Grafana');
-    expect(listes.find((t) => t.includes('Grafana'))).toContain('Prometheus');
+  it('le hero ne montre que les outils pratiqués', () => {
+    const hero = racine.querySelector('app-hero')!.textContent ?? '';
+    expect(hero).toContain('LibreNMS');
+    expect(hero).toContain('Monitoror');
+    expect(hero).not.toContain('Grafana');
+    expect(hero).not.toContain('Prometheus');
   });
 
   it('une carte par projet reçu, production puis labs', () => {
