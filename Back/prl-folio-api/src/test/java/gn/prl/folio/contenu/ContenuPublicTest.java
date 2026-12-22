@@ -101,9 +101,12 @@ class ContenuPublicTest {
 		});
 		assertThat(competences).filteredOn(c -> c.get("texte").startsWith("Cisco IOS")).extracting(c -> c.get("statut"))
 			.containsExactly("lab");
-		// V6 : le déploiement automatisé est en cours d'apprentissage, et pas de GitLab.
-		assertThat(competences).filteredOn(c -> c.get("texte").startsWith("Déploiement automatisé"))
-			.extracting(c -> c.get("statut")).containsExactly("apprentissage");
+		// V19 : liste DevOps raccourcie, sans déploiement automatisé (pas en place) ; et pas de GitLab.
+		assertThat((List<Map<String, String>>) domaines.get(2).get("competences")).extracting(c -> c.get("texte"))
+			.containsExactly("Docker et Docker Compose", "nginx : reverse proxy, HTTPS (Let's Encrypt)",
+					"GitHub Actions : tests, build et publication des images (GHCR)",
+					"Mise en production sur VPS en une commande", "Sauvegardes et restaurations scriptées", "Git",
+					"Python (scripts)");
 		assertThat(competences).extracting(c -> c.get("texte")).noneMatch(t -> t.contains("GitLab"));
 		// V16 : Grafana et Prometheus, en cours d'apprentissage seulement.
 		assertThat(competences).filteredOn(c -> List.of("Grafana", "Prometheus").contains(c.get("texte")))
