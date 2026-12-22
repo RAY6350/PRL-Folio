@@ -255,10 +255,14 @@
 /* Impression (CV en ligne, mais aussi n'importe quelle page) : feuille A4 avec des marges raisonnables. */
 @page {
   size: A4;
-  margin: 14mm;
+  margin: 10mm;
 }
 @media print {
   html {
+    background: #ffffff;
+    font-size: 12px; /* textes et espacements en rem réduits d'un quart */
+  }
+  body {
     background: #ffffff;
   }
 }
