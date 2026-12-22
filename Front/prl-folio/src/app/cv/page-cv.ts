@@ -36,9 +36,9 @@ const trier = <T>(liste: T[], cle: (x: T) => string, ordre: string[]): T[] => {
 
 /** Pastille de statut : la forme (pleine, creuse, pointillée) porte l'info en plus de la couleur, comme sur le site. */
 const PASTILLES: Record<StatutCompetence, string> = {
-  production: 'bg-blue-700',
-  lab: 'border-2 border-blue-700 bg-white',
-  apprentissage: 'border-2 border-dashed border-slate-500 bg-white',
+  production: 'bg-marque',
+  lab: 'border-2 border-marque bg-white',
+  apprentissage: 'border-2 border-dashed border-neutral-500 bg-white',
 };
 
 /**
@@ -70,15 +70,15 @@ const PASTILLES: Record<StatutCompetence, string> = {
         </nav>
         <p class="mb-5 max-w-prose text-sm text-discret print:hidden">{{ t().cv.note }}</p>
 
-        <article class="overflow-hidden bg-white text-[0.95rem] leading-relaxed text-slate-900 shadow-md ring-1 ring-slate-200 [print-color-adjust:exact] print:text-[9.5pt] print:shadow-none print:ring-0">
+        <article class="overflow-hidden bg-white text-[0.95rem] leading-relaxed text-neutral-900 shadow-md ring-1 ring-neutral-200 [print-color-adjust:exact] print:text-[9.5pt] print:shadow-none print:ring-0">
           <!-- Même structure que le CV PDF : colonne grise à gauche (photo, contact, compétences, langues),
                nom, titre et parcours à droite. Le contenu principal vient d'abord dans le HTML (lecture, logiciels de tri) ;
                la colonne se place à gauche par la grille. -->
           <div class="grid md:grid-cols-[17rem_1fr] print:grid-cols-[60mm_1fr]">
             <div class="min-w-0 px-8 py-8 md:col-start-2 md:row-start-1 print:px-6 print:py-6">
-              <h1 class="font-titre text-3xl font-bold uppercase leading-tight tracking-wide text-[#101d35] print:text-[20pt]">{{ c.profil.nom }}</h1>
-              <p id="cv-titre" class="mt-1 text-lg font-semibold text-blue-800 print:text-[12pt]">{{ c.titre }}</p>
-              <p id="cv-resume" class="mt-3 text-slate-800">{{ c.resume }}</p>
+              <h1 class="font-titre text-3xl font-bold uppercase leading-tight tracking-wide text-[#161616] print:text-[20pt]">{{ c.profil.nom }}</h1>
+              <p id="cv-titre" class="mt-1 text-lg font-semibold text-marque print:text-[12pt]">{{ c.titre }}</p>
+              <p id="cv-resume" class="mt-3 text-neutral-800">{{ c.resume }}</p>
 
               <div class="mt-6 space-y-6">
                 @for (groupe of c.groupes; track groupe.categorie) {
@@ -86,18 +86,18 @@ const PASTILLES: Record<StatutCompetence, string> = {
                     <section [attr.aria-labelledby]="'cv-' + groupe.categorie">
                       <h2 [id]="'cv-' + groupe.categorie" [class]="titreSection">{{ t().parcours.groupes[groupe.categorie] }}</h2>
                       <!-- Frise : trait vertical et un point par étape. -->
-                      <ul class="mt-3 ml-1.5 space-y-4 border-l-2 border-slate-300">
+                      <ul class="mt-3 ml-1.5 space-y-4 border-l-2 border-neutral-300">
                         @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
                           <li class="relative break-inside-avoid pl-5">
-                            <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#101d35] ring-2 ring-white"></span>
+                            <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#161616] ring-2 ring-white"></span>
                             <p class="font-semibold leading-snug">{{ etape.titre }}</p>
-                            <p class="text-sm text-slate-700">
-                              <span class="text-slate-600">{{ etape.periode }}</span>
-                              <span aria-hidden="true"> · </span><span class="font-medium text-slate-900">{{ etape.organisation }}</span>
+                            <p class="text-sm text-neutral-700">
+                              <span class="text-neutral-600">{{ etape.periode }}</span>
+                              <span aria-hidden="true"> · </span><span class="font-medium text-neutral-900">{{ etape.organisation }}</span>
                               <span aria-hidden="true"> · </span>{{ etape.lieu }}
                             </p>
                             @if (etape.points.length) {
-                              <ul class="mt-1 list-disc space-y-0.5 pl-5 marker:text-blue-700">
+                              <ul class="mt-1 list-disc space-y-0.5 pl-5 marker:text-marque">
                                 @for (point of etape.points; track point) { <li>{{ point }}</li> }
                               </ul>
                             }
@@ -110,13 +110,13 @@ const PASTILLES: Record<StatutCompetence, string> = {
 
                 <section aria-labelledby="cv-projets">
                   <h2 id="cv-projets" [class]="titreSection">{{ t().projets.titre }}</h2>
-                  <ul class="mt-3 ml-1.5 space-y-3 border-l-2 border-slate-300">
+                  <ul class="mt-3 ml-1.5 space-y-3 border-l-2 border-neutral-300">
                     @for (projet of c.projets; track projet.slug) {
                       <li class="relative break-inside-avoid pl-5">
-                        <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#101d35] ring-2 ring-white"></span>
+                        <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#161616] ring-2 ring-white"></span>
                         <p class="leading-snug">
                           <span class="font-semibold">{{ projet.nom }}</span>
-                          <span class="text-sm text-slate-700"> — {{ statutProjet(projet) }}@if (projet.lien) { · {{ t().cv.enLigne }} : {{ adresse(projet.lien) }} }</span>
+                          <span class="text-sm text-neutral-700"> — {{ statutProjet(projet) }}@if (projet.lien) { · {{ t().cv.enLigne }} : {{ adresse(projet.lien) }} }</span>
                         </p>
                         <p class="text-sm">{{ projet.resume }}</p>
                       </li>
@@ -126,9 +126,9 @@ const PASTILLES: Record<StatutCompetence, string> = {
               </div>
             </div>
 
-            <aside class="min-w-0 bg-slate-100 pb-8 md:col-start-1 md:row-start-1 print:pb-6">
+            <aside class="min-w-0 bg-neutral-100 pb-8 md:col-start-1 md:row-start-1 print:pb-6">
               <!-- Bande sombre en biais, avec la photo qui la chevauche. -->
-              <div class="h-24 bg-[#101d35] [clip-path:polygon(0_0,100%_0,100%_40%,0_100%)]"></div>
+              <div class="h-24 bg-[#161616] [clip-path:polygon(0_0,100%_0,100%_40%,0_100%)]"></div>
               <img [src]="c.profil.photo.src" [width]="c.profil.photo.largeur" [height]="c.profil.photo.hauteur" [alt]="c.profil.photo.alt"
                 class="relative -mt-14 mx-auto size-32 rounded-full border-4 border-white bg-white object-cover shadow print:size-[32mm]" />
 
@@ -147,7 +147,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                   <div class="mt-2 space-y-3">
                     @for (domaine of c.domaines; track domaine.id) {
                       <div class="break-inside-avoid">
-                        <h3 class="text-sm font-semibold text-slate-900">{{ domaine.titre }}</h3>
+                        <h3 class="text-sm font-semibold text-neutral-900">{{ domaine.titre }}</h3>
                         <ul class="mt-1 space-y-1 text-[0.85rem] leading-snug print:text-[8.5pt]">
                           @for (competence of domaine.competences; track competence.texte) {
                             <li class="flex gap-2">
@@ -160,8 +160,8 @@ const PASTILLES: Record<StatutCompetence, string> = {
                     }
                   </div>
                   <!-- Légende des pastilles. -->
-                  <p class="mt-4 border-t border-slate-300 pt-2 text-xs text-slate-700">{{ t().cv.legende }}</p>
-                  <ul class="mt-1 space-y-1 text-xs text-slate-700">
+                  <p class="mt-4 border-t border-neutral-300 pt-2 text-xs text-neutral-700">{{ t().cv.legende }}</p>
+                  <ul class="mt-1 space-y-1 text-xs text-neutral-700">
                     @for (statut of statuts; track statut) {
                       <li class="flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2 shrink-0 rounded-full ' + pastilles[statut]"></span>{{ t().domaines.statuts[statut] }}</li>
                     }
@@ -172,7 +172,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                   <h2 id="cv-langues" [class]="titreSection">{{ t().cv.langues }}</h2>
                   <ul class="mt-2 space-y-1 text-sm">
                     @for (langue of t().cv.languesListe; track langue.nom) {
-                      <li><span class="font-semibold">{{ langue.nom }}</span> <span class="text-slate-700">— {{ langue.niveau }}</span></li>
+                      <li><span class="font-semibold">{{ langue.nom }}</span> <span class="text-neutral-700">— {{ langue.niveau }}</span></li>
                     }
                   </ul>
                 </section>
@@ -200,7 +200,7 @@ export class PageCv {
   protected readonly pastilles = PASTILLES;
   protected readonly statuts = Object.keys(PASTILLES) as StatutCompetence[];
   protected readonly titreSection =
-    'border-b-2 border-[#101d35] pb-1 text-sm font-bold uppercase tracking-wider text-[#101d35] print:text-[9.5pt]';
+    'border-b-2 border-[#161616] pb-1 text-sm font-bold uppercase tracking-wider text-[#161616] print:text-[9.5pt]';
 
   protected readonly indisponible = computed(() =>
     [this.profil, this.domaines, this.projets, this.parcours].some((r) => r.error()),

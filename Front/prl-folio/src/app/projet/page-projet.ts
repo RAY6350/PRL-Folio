@@ -82,7 +82,7 @@ import { SchemaDeploiement } from './schema-deploiement';
               <figure class="mt-4">
                 <figcaption class="font-medium">{{ extrait.titre }}</figcaption>
                 <!-- tabindex : le bloc défile horizontalement, il doit être atteignable au clavier. -->
-                <pre tabindex="0" class="mt-2 overflow-x-auto rounded-lg bg-nuit p-4 font-mono text-sm leading-relaxed text-slate-100"><code>{{ extrait.code }}</code></pre>
+                <pre tabindex="0" class="mt-2 overflow-x-auto rounded-lg bg-nuit p-4 font-mono text-sm leading-relaxed text-neutral-100"><code>{{ extrait.code }}</code></pre>
               </figure>
             }
           </section>

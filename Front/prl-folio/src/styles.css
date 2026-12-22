@@ -1,17 +1,31 @@
 @import 'tailwindcss';
 
-/* Polices auto-hébergées (licence OFL, voir public/polices/LICENCE-OFL.txt) : variables sur l'axe des graisses. */
+/* Polices auto-hébergées (licence OFL, voir public/polices/LICENCE-OFL.txt). */
 @font-face {
-  font-family: 'Inter';
-  src: url('/polices/inter.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Poppins';
+  src: url('/polices/poppins-400.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Space Grotesk';
-  src: url('/polices/space-grotesk.woff2') format('woff2');
-  font-weight: 300 700;
+  font-family: 'Poppins';
+  src: url('/polices/poppins-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/polices/poppins-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/polices/poppins-700.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -23,40 +37,45 @@
   font-display: swap;
 }
 
-/* Identité « hybride premium » : interface claire, sections techniques en bleu nuit.
-   Les noms de jetons restent ceux de la v1 : tous les composants (site et admin) héritent de la nouvelle palette. */
+/* Couleurs et arrondis du thème « light » fourni (format daisyUI, repris ici sans la dépendance).
+   Les noms de jetons restent ceux de la v1 : tous les composants (site et admin) héritent de la palette. */
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-titre: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-titre: 'Poppins', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  --color-fond: #f8fafc;
-  --color-surface: #ffffff;
-  --color-encre: #172033;
-  --color-discret: #64748b; /* 4,7:1 sur le fond, 4,8:1 sur blanc : AA */
-  --color-trait: #e2e8f0;
-  --color-accent: #2563eb; /* 5,2:1 sur blanc : AA */
-  --color-sur-accent: #ffffff;
-  --color-nuit: #101d35;
-  /* Cyan : 2,4:1 sur blanc, donc jamais pour du texte sur fond clair — décoration, ou texte sur bleu nuit (7,5:1). */
-  --color-cyan: #06b6d4;
-  --color-erreur: #b42318;
-  --color-succes: #047857;
+  --color-fond: oklch(97% 0 0); /* base-200 */
+  --color-surface: oklch(98% 0 0); /* base-100 */
+  --color-trait: oklch(92% 0 0); /* base-300 */
+  --color-encre: oklch(20% 0 0); /* base-content */
+  --color-discret: oklch(50% 0 0);
+  /* Boutons : primary et primary-content du thème. */
+  --color-primaire: oklch(70% 0.213 47.604);
+  --color-sur-primaire: oklch(98% 0.016 73.684);
+  /* Liens et petits textes : le même orange, assombri pour rester lisible sur fond clair. */
+  --color-marque: oklch(54% 0.168 44); /* fixe : sert aussi au CV, toujours sur blanc */
+  --color-accent: oklch(54% 0.168 44);
+  --color-sur-accent: oklch(98% 0.016 73.684);
+  --color-nuit: oklch(20% 0 0); /* neutral */
+  /* Éclat (décor, et texte sur fond sombre) : accent du thème. Le nom « cyan » date de la v1. */
+  --color-cyan: oklch(72% 0.219 149.579);
+  --color-erreur: oklch(53% 0.22 5);
+  --color-succes: oklch(50% 0.1 184.704);
 }
 
-/* Thème nuit : choisi par le bouton de l'en-tête (mémorisé), sinon selon le réglage de l'appareil.
-   L'attribut est posé avant l'affichage par le petit script de index.html (pas de flash clair). */
+/* Thème nuit (le thème fourni est clair seulement : mêmes teintes sur gris neutres). Choisi par le bouton de
+   l'en-tête (mémorisé), sinon selon le réglage de l'appareil ; attribut posé avant l'affichage (index.html). */
 :root[data-theme='sombre'] {
-  --color-fond: #0b1424;
-  --color-surface: #111d33;
-  --color-encre: #e2e8f0;
-  --color-discret: #94a3b8; /* 6,4:1 sur la surface */
-  --color-trait: #22314d;
-  --color-accent: #60a5fa; /* 6,6:1 sur la surface */
-  --color-sur-accent: #0b1424;
-  --color-nuit: #070e1c;
-  --color-erreur: #f97066;
-  --color-succes: #34d399;
+  --color-fond: oklch(17% 0 0);
+  --color-surface: oklch(22% 0 0);
+  --color-encre: oklch(93% 0 0);
+  --color-discret: oklch(72% 0 0);
+  --color-trait: oklch(31% 0 0);
+  --color-accent: oklch(75% 0.17 55);
+  --color-sur-accent: oklch(20% 0 0);
+  --color-nuit: oklch(13% 0 0);
+  --color-erreur: oklch(72% 0.18 20);
+  --color-succes: oklch(75% 0.13 180);
 }
 
 @layer base {
@@ -110,7 +129,7 @@
     width: 100%;
     margin-top: 0.3rem;
     border: 1px solid var(--color-trait);
-    border-radius: 0.6rem;
+    border-radius: 1rem;
     background-color: var(--color-surface);
     padding: 0.6rem 0.8rem;
     color: var(--color-encre);
@@ -129,9 +148,9 @@
 
   .carte {
     border: 1px solid var(--color-trait);
-    border-radius: 0.875rem;
+    border-radius: 1rem;
     background-color: var(--color-surface);
-    box-shadow: 0 1px 2px rgb(16 29 53 / 0.04);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
     transition:
       box-shadow 0.2s ease,
       border-color 0.2s ease,
@@ -139,7 +158,7 @@
   }
   .carte-interactive:hover {
     border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-trait));
-    box-shadow: 0 10px 30px -12px rgb(16 29 53 / 0.18);
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.18);
     transform: translateY(-2px);
   }
 
@@ -148,7 +167,7 @@
     align-items: center;
     gap: 0.35rem;
     border: 1px solid var(--color-trait);
-    border-radius: 999px;
+    border-radius: 0.25rem;
     background-color: var(--color-fond);
     padding: 0.15rem 0.65rem;
     font-size: 0.8rem;
@@ -168,7 +187,7 @@
     align-items: center;
     gap: 0.5rem;
     border: 1px solid var(--color-accent);
-    border-radius: 0.6rem;
+    border-radius: 1rem;
     padding: 0.625rem 1.1rem;
     font-weight: 600;
     line-height: 1.4;
@@ -178,12 +197,13 @@
       box-shadow 0.15s ease;
   }
   .bouton-primaire {
-    background-color: var(--color-accent);
-    color: var(--color-sur-accent);
+    border-color: var(--color-primaire);
+    background-color: var(--color-primaire);
+    color: var(--color-sur-primaire);
   }
   .bouton-primaire:hover {
-    background-color: color-mix(in srgb, var(--color-accent) 85%, black);
-    box-shadow: 0 6px 18px -8px rgb(37 99 235 / 0.6);
+    background-color: color-mix(in srgb, var(--color-primaire) 88%, black);
+    box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--color-primaire) 60%, transparent);
   }
   .bouton-secondaire {
     background-color: var(--color-surface);

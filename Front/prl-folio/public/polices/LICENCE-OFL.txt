@@ -1,9 +1,8 @@
-Polices sous licence SIL Open Font License 1.1 (OFL), fichiers issus des paquets @fontsource-variable 5.3.0 (sous-ensemble latin, axe wght) :
-- inter.woff2 : Inter — The Inter Project Authors
-- space-grotesk.woff2 : Space Grotesk — The Space Grotesk Project Authors
-- jetbrains-mono.woff2 : JetBrains Mono — The JetBrains Mono Project Authors
+Polices sous licence SIL Open Font License 1.1 (OFL), sous-ensemble latin :
+- poppins-400/500/600/700.woff2 : Poppins — The Poppins Project Authors (fichiers Google Fonts)
+- jetbrains-mono.woff2 : JetBrains Mono — The JetBrains Mono Project Authors (paquet @fontsource-variable 5.3.0)
 
-Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

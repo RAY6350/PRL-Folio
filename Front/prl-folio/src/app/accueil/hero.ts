@@ -11,7 +11,7 @@ import { textes } from '../i18n/textes';
   template: `
     <div class="relative overflow-hidden">
       <!-- Trame discrète « plan réseau » en fond, purement décorative. -->
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(16_29_53/0.07)_1px,transparent_0)] bg-[size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(0_0_0/0.07)_1px,transparent_0)] bg-[size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"></div>
       <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.35fr_1fr] md:py-20 lg:gap-16">
         <div class="order-2 md:order-1">
           <p class="surtitre inline-flex items-center gap-1.5">
@@ -60,7 +60,7 @@ import { textes } from '../i18n/textes';
               [height]="profil().photo.hauteur"
               [alt]="profil().photo.alt"
               priority
-              class="relative size-56 rounded-2xl border border-trait bg-surface object-cover shadow-[0_20px_40px_-20px_rgb(16_29_53/0.45)] sm:size-72"
+              class="relative size-56 rounded-2xl border border-trait bg-surface object-cover shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] sm:size-72"
             />
           </div>
         </div>
