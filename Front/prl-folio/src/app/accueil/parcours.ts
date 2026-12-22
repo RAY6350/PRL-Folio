@@ -15,20 +15,17 @@ const GROUPES: EtapeParcours['categorie'][] = ['experience', 'formation', 'forma
         @for (groupe of groupes(); track groupe.categorie) {
           <h3 class="mt-10 text-xl font-semibold">{{ groupe.titre }}</h3>
           @if (groupe.categorie === 'experience') {
-            <!-- Frise : date à gauche sur grand écran, au-dessus du poste sur mobile. -->
-            <ol class="relative mt-6 space-y-6 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-0.5 before:bg-trait md:before:left-[11.5rem]">
+            <!-- Liste sobre, comme un CV : date à gauche sur grand écran, au-dessus du poste sur mobile. -->
+            <ol class="mt-4 divide-y divide-trait border-y border-trait">
               @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
-                <li class="apparition relative grid gap-2 pl-8 md:grid-cols-[10.5rem_1fr] md:gap-10 md:pl-0">
-                  <span aria-hidden="true" class="absolute left-0 top-1.5 size-4 rounded-full border-[3px] border-accent bg-surface md:left-[11rem]"></span>
-                  <p class="font-mono text-sm font-medium text-accent md:pt-1 md:text-right">{{ etape.periode }}</p>
-                  <div class="carte p-5 md:ml-6">
+                <li class="grid gap-1 py-6 md:grid-cols-[11rem_1fr] md:gap-8">
+                  <p class="text-sm text-discret md:pt-1">{{ etape.periode }}</p>
+                  <div>
                     <h4 class="text-lg font-semibold">{{ etape.titre }}</h4>
                     <p class="mt-0.5 text-sm"><span class="font-medium">{{ etape.organisation }}</span><span class="text-discret"> · {{ etape.lieu }}</span></p>
                     @if (etape.points.length) {
-                      <ul class="mt-3 space-y-1.5 text-[0.95rem]">
-                        @for (point of etape.points; track point) {
-                          <li class="relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:size-1.5 before:rounded-full before:bg-cyan">{{ point }}</li>
-                        }
+                      <ul class="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-[0.95rem] marker:text-discret">
+                        @for (point of etape.points; track point) { <li>{{ point }}</li> }
                       </ul>
                     }
                   </div>
@@ -38,8 +35,8 @@ const GROUPES: EtapeParcours['categorie'][] = ['experience', 'formation', 'forma
           } @else {
             <ol class="mt-5 grid gap-4 sm:grid-cols-2">
               @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
-                <li class="carte apparition p-5">
-                  <p class="font-mono text-xs font-medium text-accent">{{ etape.periode }}</p>
+                <li class="carte p-5">
+                  <p class="text-sm text-discret">{{ etape.periode }}</p>
                   <h4 class="mt-1 font-semibold">{{ etape.titre }}</h4>
                   <p class="mt-0.5 text-sm text-discret">{{ etape.organisation }} · {{ etape.lieu }}</p>
                   @if (etape.points.length) {
