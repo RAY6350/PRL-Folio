@@ -10,15 +10,13 @@ import { textes } from '../i18n/textes';
   imports: [NgOptimizedImage, Icone, RouterLink],
   template: `
     <div class="relative overflow-hidden">
-      <!-- Trame discrète « plan réseau » en fond, purement décorative. -->
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(0_0_0/0.07)_1px,transparent_0)] bg-[size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"></div>
-      <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.35fr_1fr] md:py-20 lg:gap-16">
+      <div class="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 sm:px-6 md:gap-10 md:grid-cols-[1.35fr_1fr] md:py-20 lg:gap-16">
         <div class="order-2 md:order-1">
-          <p class="surtitre inline-flex items-center gap-1.5">
+          <p class="inline-flex items-center gap-1.5 text-sm text-discret">
             <app-icone nom="lieu" [taille]="15" />{{ profil().ville }}
           </p>
           <h1 class="mt-3 text-[2.25rem] font-bold leading-[1.1] sm:text-5xl">{{ profil().nom }}</h1>
-          <p class="mt-3 text-xl font-medium text-accent sm:text-2xl">{{ profil().titre }}</p>
+          <p class="mt-3 text-xl font-medium sm:text-2xl">{{ profil().titre }}</p>
           <p class="mt-5 max-w-prose text-[1.05rem] text-discret">{{ profil().accroche }}</p>
 
           <ul class="mt-7 flex flex-wrap gap-3">
@@ -52,15 +50,13 @@ import { textes } from '../i18n/textes';
 
         <div class="order-1 justify-self-center md:order-2 md:justify-self-end">
           <div class="relative">
-            <!-- Cadre décalé : seul ornement de la photo. -->
-            <div aria-hidden="true" class="absolute -bottom-3 -right-3 h-full w-full rounded-2xl border-2 border-cyan/60"></div>
             <img
               [ngSrc]="profil().photo.src"
               [width]="profil().photo.largeur"
               [height]="profil().photo.hauteur"
               [alt]="profil().photo.alt"
               priority
-              class="relative size-56 rounded-2xl border border-trait bg-surface object-cover shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] sm:size-72"
+              class="relative size-32 rounded-2xl border border-trait bg-surface object-cover shadow-[0_20px_40px_-20px_rgb(0_0_0/0.45)] sm:size-72"
             />
           </div>
         </div>

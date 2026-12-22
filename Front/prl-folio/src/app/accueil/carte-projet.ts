@@ -30,7 +30,7 @@ const PASTILLES = {
             class="h-full w-full object-cover object-top" />
         } @else {
           <!-- Pas encore de capture : panneau sobre (décoratif, le nom est répété dans le titre). -->
-          <div aria-hidden="true" class="flex h-full w-full flex-col items-center justify-center gap-3 bg-nuit text-cyan">
+          <div aria-hidden="true" class="flex h-full w-full flex-col items-center justify-center gap-3 bg-nuit text-white">
             <app-icone [nom]="estLab() ? 'labo' : 'mallette'" [taille]="34" />
             <span class="font-mono text-sm text-white/80">{{ p.nom }}</span>
           </div>

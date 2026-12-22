@@ -37,7 +37,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
           @for (domaine of avecPreuves(); track domaine.id) {
             <li class="carte carte-interactive apparition flex flex-col p-6">
               <div class="flex items-center gap-3">
-                <span class="inline-flex size-11 items-center justify-center rounded-xl bg-nuit text-cyan">
+                <span class="inline-flex size-11 items-center justify-center rounded-xl bg-nuit text-white">
                   <app-icone [nom]="icones[domaine.id] ?? 'reseau'" [taille]="22" />
                 </span>
                 <h3 class="text-xl font-semibold">{{ domaine.titre }}</h3>

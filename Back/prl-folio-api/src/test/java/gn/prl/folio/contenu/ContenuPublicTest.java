@@ -164,10 +164,8 @@ class ContenuPublicTest {
 	void formeIdentiqueAuxTypesDeLaV1() throws Exception {
 		Map<String, Object> profil = lire("/api/public/profil");
 		assertThat(profil).containsOnlyKeys("nom", "titre", "accroche", "ville", "email", "linkedin", "cv", "cvLangue", "photo");
-		assertThat(profil.get("accroche")).isEqualTo("Administrateur Systèmes et Réseaux, spécialisé dans l'exploitation "
-				+ "d'infrastructures télécoms, l'administration Linux et Windows Server et la supervision réseau. "
-				+ "Je développe également mes compétences en automatisation, conteneurisation et déploiement "
-				+ "d'applications dans une démarche DevOps.");
+		assertThat(profil.get("accroche")).isEqualTo("J'administre au quotidien le réseau d'un fournisseur d'accès Internet "
+				+ "(MikroTik, liaisons radio). Je déploie aussi mes applications avec Docker et GitHub Actions.");
 		assertThat(profil.get("photo")).isEqualTo(Map.of("src", "/api/fichiers/00000000-0000-4000-8000-000000000001",
 				"alt", "Portrait de Pepe Raymond Lamah", "largeur", 480, "hauteur", 480));
 

@@ -26,7 +26,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
         <!-- Profil absent (chargement, API en erreur) : ni nom ni CV, plutôt qu'un lien vide. -->
         @if (profil.hasValue()) {
           <a [routerLink]="t().chemins.accueil" class="mr-auto min-w-0 leading-tight">
-            <span class="block truncate font-titre text-base font-bold tracking-tight sm:text-lg">{{ profil.value().nom }}</span>
+            <span class="block font-titre text-sm font-bold tracking-tight sm:truncate sm:text-lg">{{ profil.value().nom }}</span>
             <span class="hidden truncate text-xs text-discret sm:block">{{ profil.value().titre }}</span>
           </a>
         }
