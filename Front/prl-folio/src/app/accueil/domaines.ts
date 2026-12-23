@@ -28,7 +28,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
 
         <!-- Légende des statuts : la même pastille est reprise devant chaque compétence. -->
         <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-discret" [attr.aria-label]="t().domaines.legende">
-          @for (s of statuts; track s) {
+          @for (s of statuts(); track s) {
             <li class="inline-flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2.5 rounded-full ' + pastilles[s]"></span>{{ t().domaines.statuts[s] }}</li>
           }
         </ul>
@@ -75,7 +75,9 @@ export class Domaines {
   protected readonly icones = ICONES;
   protected readonly pastilles = PASTILLES;
   protected readonly t = textes();
-  protected readonly statuts = Object.keys(LIBELLES_STATUT) as StatutCompetence[];
+  // Légende : les seuls statuts présents dans les compétences.
+  protected readonly statuts = computed(() => (Object.keys(LIBELLES_STATUT) as StatutCompetence[])
+    .filter((s) => this.domaines().some((d) => d.competences.some((c) => c.statut === s))));
 
   // Preuves = slugs : on garde les projets publiés, dans l'ordre donné.
   protected readonly avecPreuves = computed(() =>

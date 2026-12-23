@@ -162,7 +162,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                   <!-- Légende des pastilles. -->
                   <p class="mt-4 border-t border-neutral-300 pt-2 text-xs text-neutral-700">{{ t().cv.legende }}</p>
                   <ul class="mt-1 space-y-1 text-xs text-neutral-700">
-                    @for (statut of statuts; track statut) {
+                    @for (statut of c.statuts; track statut) {
                       <li class="flex items-center gap-2"><span aria-hidden="true" [class]="'inline-block size-2 shrink-0 rounded-full ' + pastilles[statut]"></span>{{ t().domaines.statuts[statut] }}</li>
                     }
                   </ul>
@@ -198,7 +198,6 @@ export class PageCv {
   protected readonly t = textes();
   protected readonly orientations: { id: Orientation }[] = [{ id: 'reseau' }, { id: 'devops' }];
   protected readonly pastilles = PASTILLES;
-  protected readonly statuts = Object.keys(PASTILLES) as StatutCompetence[];
   protected readonly titreSection =
     'border-b-2 border-[#161616] pb-1 text-sm font-bold uppercase tracking-wider text-[#161616] print:text-[9.5pt]';
 
@@ -218,6 +217,9 @@ export class PageCv {
       titre: presentation.titre || this.profil.value().titre,
       resume: presentation.resume,
       domaines: trier(this.domaines.value(), (d) => d.id, ORDRE_DOMAINES[orientation]),
+      // Légende : les seuls statuts présents dans les compétences.
+      statuts: (Object.keys(PASTILLES) as StatutCompetence[])
+        .filter((s) => this.domaines.value()!.some((d) => d.competences.some((comp) => comp.statut === s))),
       projets: trier(this.projets.value(), (p) => p.slug, ORDRE_PROJETS[orientation]),
       groupes: CATEGORIES.map((categorie) => ({ categorie, etapes: parcours.filter((e) => e.categorie === categorie) })),
     };

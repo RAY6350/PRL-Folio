@@ -108,9 +108,9 @@ class ContenuPublicTest {
 					"Mise en production sur VPS en une commande", "Sauvegardes et restaurations scriptées", "Git",
 					"Python (scripts)");
 		assertThat(competences).extracting(c -> c.get("texte")).noneMatch(t -> t.contains("GitLab"));
-		// V16 : Grafana et Prometheus, en cours d'apprentissage seulement.
-		assertThat(competences).filteredOn(c -> List.of("Grafana", "Prometheus").contains(c.get("texte")))
-			.extracting(c -> c.get("statut")).containsExactly("apprentissage", "apprentissage");
+		// V21 : carte Supervision allégée.
+		assertThat(competences).extracting(c -> c.get("texte")).doesNotContain("Grafana", "Prometheus", "Nagios",
+				"Kaaptivate", "Supervision de serveurs Ubuntu");
 		assertThat((List<String>) domaines.get(3).get("preuves")).containsExactly("lab-supervision-linux");
 		// La supervision a quitté la carte Réseau.
 		assertThat((List<Map<String, String>>) domaines.get(0).get("competences")).extracting(c -> c.get("texte"))
@@ -146,8 +146,7 @@ class ContenuPublicTest {
 		List<Map<String, Object>> domaines = lire("/api/public/domaines");
 		var supervision = domaines.stream().filter(d -> "supervision".equals(d.get("id"))).findFirst().orElseThrow();
 		assertThat(((List<Map<String, String>>) supervision.get("competences")).stream().map(c -> c.get("texte")))
-			.containsExactly("LibreNMS", "Zabbix", "Monitoror", "Nagios", "Kaaptivate",
-					"Suivi des alertes et des performances", "Supervision de serveurs Ubuntu", "Grafana", "Prometheus");
+			.containsExactly("LibreNMS", "Zabbix", "Monitoror", "Suivi des alertes et des performances");
 		Map<String, Object> lab = lire("/api/public/projets/lab-mikrotik-cisco?lang=en");
 		assertThat(lab.get("nom")).isEqualTo("MikroTik and Cisco Labs");
 	}
