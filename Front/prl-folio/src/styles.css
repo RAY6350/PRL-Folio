@@ -49,8 +49,8 @@
   --color-trait: oklch(92% 0 0); /* base-300 */
   --color-encre: oklch(20% 0 0); /* base-content */
   --color-discret: oklch(50% 0 0);
-  /* Boutons : primary et primary-content du thème. */
-  --color-primaire: oklch(70% 0.213 47.604);
+  /* Boutons : l'orange des liens (texte clair lisible, 5:1 ; le primary du thème n'atteignait que 2,75:1). */
+  --color-primaire: oklch(54% 0.168 44);
   --color-sur-primaire: oklch(98% 0.016 73.684);
   /* Liens et petits textes : le même orange, assombri pour rester lisible sur fond clair. */
   --color-marque: oklch(54% 0.168 44); /* fixe : sert aussi au CV, toujours sur blanc */
