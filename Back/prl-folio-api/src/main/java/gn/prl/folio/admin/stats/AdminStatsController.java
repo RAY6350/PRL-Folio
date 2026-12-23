@@ -35,7 +35,8 @@ class AdminStatsController {
 	}
 
 	/** Une personne un jour donné : arrivée, provenance, appareil, pages lues puis gestes, dans l'ordre. */
-	record Visite(Instant debut, String source, String appareil, List<String> pages, List<String> actions) {
+	record Visite(Instant debut, String source, String appareil, String ville, String reseau, List<String> pages,
+			List<String> actions) {
 	}
 
 	record Stats(List<ParJour> vuesParJour, List<ParPage> vuesParPage, List<ParJour> cvParJour, int messagesNonLus,
@@ -78,14 +79,14 @@ class AdminStatsController {
 	/** Les 50 dernières visites de la période. */
 	private List<Visite> visites(LocalDate depuis) {
 		return jdbc.query("""
-				select v.debut, v.source, v.appareil,
-				       array_agg(k.cle order by k.quand) filter (where k.cle not like 'action:%'),
+				select v.debut, v.source, v.appareil, v.ville, v.reseau,
+				       array_agg(k.cle order by k.quand) filter (where k.cle like '/%'),
 				       array_agg(substring(k.cle from 8) order by k.quand) filter (where k.cle like 'action:%')
 				from visiteur_jour v left join vue_visiteur k on k.jour = v.jour and k.empreinte = v.empreinte
 				where v.debut is not null and v.jour >= ?
 				group by v.jour, v.empreinte order by v.debut desc limit 50""",
 				(r, i) -> new Visite(r.getObject(1, OffsetDateTime.class).toInstant(), r.getString(2), r.getString(3),
-						textes(r.getArray(4)), textes(r.getArray(5))),
+						r.getString(4), r.getString(5), textes(r.getArray(6)), textes(r.getArray(7))),
 				depuis);
 	}
 

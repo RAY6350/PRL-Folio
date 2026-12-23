@@ -36,8 +36,8 @@ const STATS: Stats = {
   ],
   actions: [{ valeur: 'courriel', total: 4 }],
   visites: [
-    { debut: '2026-11-30T14:32:00Z', source: 'ref:orange', appareil: 'mobile', pages: ['/', '/projets/aga', '/cv/devops'], actions: ['cv', 'courriel'] },
-    { debut: '2026-11-29T09:10:00Z', source: 'direct', appareil: 'ordinateur', pages: ['/'], actions: [] },
+    { debut: '2026-11-30T14:32:00Z', source: 'ref:orange', appareil: 'mobile', ville: 'Conakry, Guinée', reseau: 'Orange Guinée', pages: ['/', '/projets/aga', '/cv/devops'], actions: ['cv', 'courriel'] },
+    { debut: '2026-11-29T09:10:00Z', source: 'direct', appareil: 'ordinateur', ville: null, reseau: null, pages: ['/'], actions: [] },
   ],
 };
 
@@ -85,6 +85,16 @@ describe('TableauDeBord', () => {
     expect(cellules(29).slice(1)).toEqual(['4', '1']);
   });
 
+  it('crée le lien de suivi d’un recruteur et montre la ville et le réseau', async () => {
+    const champ = racine.querySelector<HTMLInputElement>('#nom-lien')!;
+    champ.value = 'M. Diallo — Société Générale';
+    champ.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(racine.querySelector('code')?.textContent).toBe(`${location.origin}/?ref=m-diallo-societe-generale`);
+    expect(racine.textContent).toContain('Orange Guinée');
+    expect(racine.textContent).toContain('Conakry, Guinée');
+  });
+
   it('graphique SVG accessible : role img, titre et description', () => {
     const svg = racine.querySelector('svg')!;
     expect(svg.getAttribute('role')).toBe('img');
@@ -110,16 +120,14 @@ describe('TableauDeBord', () => {
       ['Direct (adresse tapée, favori, application)', '2'],
     ]);
     expect(lignes(tableau('appareil'))).toEqual([['Mobile', '8'], ['Ordinateur', '3']]);
-    // L'exemple de lien de suivi est écrit avec l'adresse réelle du site.
-    expect(racine.textContent).toContain(`${location.origin}/?ref=linkedin`);
   });
 
   it('dernières visites : provenance, appareil, pages dans l’ordre et gestes, en clair', () => {
     const tableau = Array.from(racine.querySelectorAll('table')).find((t) => t.caption?.textContent?.includes('dernières visites'))!;
     const lignes = Array.from(tableau.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.querySelectorAll('td')).map((c) => c.textContent?.trim()));
     expect(lignes).toEqual([
-      ['orange', 'Mobile', 'Accueil → aga → CV DevOps', 'a téléchargé ton CV, a cliqué sur ton e-mail'],
-      ['Direct', 'Ordinateur', 'Accueil', '—'],
+      ['orange', 'Conakry, Guinée', 'Orange Guinée', 'Mobile', 'Accueil → aga → CV DevOps', 'a téléchargé ton CV, a cliqué sur ton e-mail'],
+      ['Direct', '—', '—', 'Ordinateur', 'Accueil', '—'],
     ]);
   });
 

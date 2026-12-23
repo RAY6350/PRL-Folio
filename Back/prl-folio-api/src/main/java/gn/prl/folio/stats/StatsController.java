@@ -27,8 +27,6 @@ class StatsController {
 
 	private static final ZoneId ZONE = ZoneId.of("Africa/Conakry");
 
-	private static final Pattern ROBOT = Pattern.compile("bot|crawl|spider|slurp|preview|headless|lighthouse", Pattern.CASE_INSENSITIVE);
-
 	private static final Pattern MOBILE = Pattern.compile("Mobi|Android|iPhone|iPad", Pattern.CASE_INSENSITIVE);
 
 	/** Lien de suivi : /?ref=linkedin. */
@@ -57,7 +55,10 @@ class StatsController {
 
 	private final EmpreinteVisiteur empreintes;
 
-	StatsController(JdbcTemplate jdbc, Clock horloge, EmpreinteVisiteur empreintes) {
+	private final Localisation localisation;
+
+	StatsController(JdbcTemplate jdbc, Clock horloge, EmpreinteVisiteur empreintes, Localisation localisation) {
+		this.localisation = localisation;
 		this.jdbc = jdbc;
 		this.horloge = horloge;
 		this.empreintes = empreintes;
@@ -67,12 +68,11 @@ class StatsController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void vue(@RequestBody Vue vue, @RequestHeader(value = "User-Agent", required = false) String agent,
 			HttpServletRequest requete) {
-		// Sans User-Agent : client scripté, pas un navigateur.
-		if (agent == null || ROBOT.matcher(agent).find()) {
+		var jour = LocalDate.ofInstant(horloge.instant(), ZONE);
+		var empreinte = empreintes.de(jour, requete);
+		if (empreinte == null) {
 			return;
 		}
-		var jour = LocalDate.ofInstant(horloge.instant(), ZONE);
-		var empreinte = empreintes.de(jour, LimiteurParIp.ipDe(requete), agent);
 		if (vue.action() != null) {
 			if (ACTIONS.contains(vue.action()) && premiereFois(jour, empreinte, "action:" + vue.action())) {
 				compter(jour, "action", vue.action());
@@ -88,9 +88,10 @@ class StatsController {
 					on conflict (jour, chemin) do update set total = vue_jour.total + 1""", jour, vue.chemin());
 		}
 		var appareil = MOBILE.matcher(agent).find() ? "mobile" : "ordinateur";
+		var lieu = localisation.de(LimiteurParIp.ipDe(requete));
 		var nouveau = jdbc.update("""
-				insert into visiteur_jour (jour, empreinte, debut, appareil) values (?, ?, ?, ?)
-				on conflict do nothing""", jour, empreinte, maintenant(), appareil) == 1;
+				insert into visiteur_jour (jour, empreinte, debut, appareil, ville, reseau) values (?, ?, ?, ?, ?, ?)
+				on conflict do nothing""", jour, empreinte, maintenant(), appareil, lieu.ville(), lieu.reseau()) == 1;
 		if (Boolean.TRUE.equals(vue.entree())) {
 			var source = source(vue);
 			// Au journal, un lien de suivi l'emporte, même si la personne était déjà passée « en direct » ce jour-là.

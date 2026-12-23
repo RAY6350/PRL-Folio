@@ -69,7 +69,9 @@ class AdminStatsTest {
 		}
 		vue("/", "Mozilla/5.0 Chrome/140.0");
 		vue("/projets/aga");
+		// Mon téléchargement (connecté) ne compte pas ; celui d'un anonyme compte.
 		assertThat(admin.get("/api/cv").statusCode()).isEqualTo(200);
+		assertThat(ClientAdmin.anonyme(port, json).get("/api/cv").statusCode()).isEqualTo(200);
 		jdbc.update("""
 				insert into message (nom, email, texte, lu) values ('A', 'a@exemple.gn', 'Message lu.', true),
 				('B', 'b@exemple.gn', 'Message non lu.', false), ('C', 'c@exemple.gn', 'Autre non lu.', false)""");

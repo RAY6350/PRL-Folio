@@ -4,8 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import gn.prl.folio.contact.LimiteurParIp;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.HexFormat;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
@@ -15,13 +18,21 @@ import org.springframework.stereotype.Component;
  * jour-là peut l'être une seconde fois.
  */
 @Component
-class EmpreinteVisiteur {
+public class EmpreinteVisiteur {
+
+	private static final Pattern ROBOT = Pattern.compile("bot|crawl|spider|slurp|preview|headless|lighthouse", Pattern.CASE_INSENSITIVE);
 
 	private final SecureRandom alea = new SecureRandom();
 
 	private LocalDate jourDuSel;
 
 	private byte[] sel;
+
+	/** Empreinte du jour de qui fait cette requête ; null pour un robot ou un client sans User-Agent (scripté). */
+	public String de(LocalDate jour, HttpServletRequest requete) {
+		var agent = requete.getHeader("User-Agent");
+		return agent == null || ROBOT.matcher(agent).find() ? null : de(jour, LimiteurParIp.ipDe(requete), agent);
+	}
 
 	synchronized String de(LocalDate jour, String ip, String agent) {
 		if (!jour.equals(jourDuSel)) {

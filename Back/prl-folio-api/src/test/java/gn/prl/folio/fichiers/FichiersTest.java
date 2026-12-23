@@ -88,6 +88,10 @@ class FichiersTest {
 	void cvTelechargeEtCompte() throws Exception {
 		var jour = LocalDate.now(ZoneId.of("Africa/Conakry"));
 		jdbc.update("delete from telechargement_cv_jour");
+		jdbc.update("delete from vue_visiteur");
+		// Un robot reçoit le fichier sans être compté.
+		assertThat(get("/api/cv", "User-Agent", "LinkedInBot/1.0").statusCode()).isEqualTo(200);
+		assertThat(cvDuJour()).isZero();
 		for (int i = 0; i < 2; i++) {
 			var reponse = get("/api/cv");
 			assertThat(reponse.statusCode()).isEqualTo(200);
@@ -98,7 +102,7 @@ class FichiersTest {
 			assertThat(reponse.body()).hasSize(998105);
 		}
 		assertThat(jdbc.queryForObject("select total from telechargement_cv_jour where jour = ?", Integer.class, jour))
-			.isEqualTo(2);
+			.isEqualTo(1);
 	}
 
 	@Test
@@ -182,6 +186,7 @@ class FichiersTest {
 	@Test
 	void cvCompteSeulementAuPremierOctet() throws Exception {
 		jdbc.update("delete from telechargement_cv_jour");
+		jdbc.update("delete from vue_visiteur");
 		assertThat(get("/api/cv", "Range", "bytes=100-199").statusCode()).isEqualTo(206);
 		assertThat(cvDuJour()).isZero();
 		assertThat(get("/api/cv", "Range", "bytes=0-").statusCode()).isIn(200, 206);

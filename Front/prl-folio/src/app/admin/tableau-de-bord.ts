@@ -70,15 +70,31 @@ const ACTIONS = [
         </div>
       </dl>
 
+      <section class="mt-10" aria-labelledby="titre-lien">
+        <h2 id="titre-lien" class="text-xl font-semibold">Un lien par recruteur</h2>
+        <p class="mt-2 max-w-prose text-sm text-discret">
+          Écris son nom, copie le lien et envoie-le-lui. Quand il l'ouvre, ce nom s'affiche dans la colonne « D'où ».
+        </p>
+        <label class="mt-4 block text-sm font-medium" for="nom-lien">Nom du recruteur ou de l'entreprise</label>
+        <input id="nom-lien" class="champ max-w-sm" placeholder="Orange" [value]="nomLien()" (input)="saisirNom($event)" />
+        @if (lien()) {
+          <p class="mt-3 flex flex-wrap items-center gap-3">
+            <code class="break-all font-mono text-sm">{{ lien() }}</code>
+            <button type="button" class="bouton bouton-secondaire px-3 py-1.5 text-sm" (click)="copier()">{{ copie() ? 'Copié' : 'Copier' }}</button>
+          </p>
+        }
+      </section>
+
       <section class="mt-10" aria-labelledby="titre-visites">
         <h2 id="titre-visites" class="text-xl font-semibold">Dernières visites</h2>
         @if (visites().length) {
           <div class="mt-4 overflow-x-auto" role="region" aria-label="Tableau des visites récentes" tabindex="0">
-            <table class="w-full min-w-[44rem] text-left text-sm">
+            <table class="w-full min-w-[60rem] text-left text-sm">
               <caption class="sr-only">Les dernières visites, la plus récente d'abord</caption>
               <thead>
                 <tr class="border-b border-trait">
-                  <th scope="col" class="py-1 pr-4">Quand</th><th scope="col" class="pr-4">D'où</th><th scope="col" class="pr-4">Appareil</th>
+                  <th scope="col" class="py-1 pr-4">Quand</th><th scope="col" class="pr-4">D'où</th><th scope="col" class="pr-4">Ville</th>
+                  <th scope="col" class="pr-4">Réseau</th><th scope="col" class="pr-4">Appareil</th>
                   <th scope="col" class="pr-4">Pages lues</th><th scope="col">Ce que la personne a fait</th>
                 </tr>
               </thead>
@@ -87,6 +103,8 @@ const ACTIONS = [
                   <tr class="border-b border-trait align-top">
                     <th scope="row" class="whitespace-nowrap py-1.5 pr-4 font-normal">{{ visite.quand }}</th>
                     <td class="pr-4 font-medium">{{ visite.source }}</td>
+                    <td class="pr-4">{{ visite.ville }}</td>
+                    <td class="pr-4">{{ visite.reseau }}</td>
                     <td class="pr-4">{{ visite.appareil }}</td>
                     <td class="pr-4">{{ visite.pages }}</td>
                     <td>{{ visite.gestes }}</td>
@@ -95,6 +113,10 @@ const ACTIONS = [
               </tbody>
             </table>
           </div>
+          <p class="mt-2 text-xs text-discret">
+            Ville et réseau approximatifs, d'après l'adresse Internet (non conservée).
+            <a href="https://db-ip.com" target="_blank" rel="noopener" class="underline">IP Geolocation by DB-IP</a>
+          </p>
         } @else {
           <p class="mt-4 text-discret">Personne pour l'instant. Une visite apparaît ici après 5 secondes de lecture.</p>
         }
@@ -168,9 +190,7 @@ const ACTIONS = [
       <section class="mt-10" aria-labelledby="titre-provenance">
         <h2 id="titre-provenance" class="text-xl font-semibold">D'où viennent les visites</h2>
         <p class="mt-2 max-w-prose text-sm text-discret">
-          Pour savoir quel canal ou quel recruteur a ouvert ton lien, ajoute <code class="font-mono">?ref=</code> et un mot à l'adresse,
-          par exemple <code class="font-mono break-all">{{ origine }}/?ref=linkedin</code> ou <code class="font-mono break-all">{{ origine }}/?ref=nom-entreprise</code>
-          (lettres minuscules, chiffres, tirets). Une visite sans lien de suivi est rattachée au site d'où elle vient, ou à « direct ».
+          Une visite sans lien de suivi est rattachée au site d'où elle vient, ou à « direct ».
         </p>
         @if (stats.value().sources.length) {
           <table class="mt-4 w-full text-left text-sm">
@@ -248,6 +268,8 @@ export class TableauDeBord {
     (this.stats.hasValue() ? this.stats.value().visites : []).map((v) => ({
       quand: FORMAT_HEURE.format(new Date(v.debut)),
       source: !v.source ? '—' : v.source === 'direct' ? 'Direct' : v.source.replace(/^ref:/, ''),
+      ville: v.ville ?? '—',
+      reseau: v.reseau ?? '—',
       appareil: v.appareil === 'mobile' ? 'Mobile' : 'Ordinateur',
       pages: v.pages.map((p) => PAGES[p] ?? p.split('/').pop()).join(' → '),
       gestes: v.actions.map((a) => GESTES[a] ?? a).join(', ') || '—',
@@ -286,8 +308,24 @@ export class TableauDeBord {
   protected readonly totalVisiteurs = computed(() =>
     this.stats.hasValue() ? somme(this.stats.value().visiteursParJour.map((j) => j.total)) : 0,
   );
-  /** Adresse du site, pour les exemples de liens de suivi (page rendue dans le navigateur seulement). */
-  protected readonly origine = location.origin;
+  protected readonly nomLien = signal('');
+  protected readonly copie = signal(false);
+  /** Lien de suivi du nom saisi (lettres minuscules, chiffres, tirets : ce que l'API accepte). */
+  protected readonly lien = computed(() => {
+    const ref = this.nomLien().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '');
+    return ref ? `${location.origin}/?ref=${ref}` : '';
+  });
+
+  protected saisirNom(e: Event): void {
+    this.nomLien.set((e.target as HTMLInputElement).value);
+    this.copie.set(false);
+  }
+
+  protected async copier(): Promise<void> {
+    await navigator.clipboard.writeText(this.lien());
+    this.copie.set(true);
+  }
 
   protected libelleSource(valeur: string): string {
     if (valeur === 'direct') return 'Direct (adresse tapée, favori, application)';

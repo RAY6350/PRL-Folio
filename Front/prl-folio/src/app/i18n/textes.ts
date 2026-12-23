@@ -140,7 +140,7 @@ const FR = {
     cvPdf: 'CV au format PDF',
     contact: 'Contact',
     cvEnLigne: 'CV en ligne',
-    mesure: "Les visites sont comptées sans cookie et sans conserver l'adresse IP.",
+    mesure: "Les visites sont comptées sans cookie et sans conserver l'adresse IP (seuls la ville et le réseau approximatifs sont gardés).",
   },
   cv: {
     onglet: 'Pepe Raymond Lamah — CV',
@@ -347,7 +347,7 @@ const EN: Textes = {
     cvPdf: 'Résumé (PDF)',
     contact: 'Contact',
     cvEnLigne: 'Online résumé',
-    mesure: 'Visits are counted without cookies and without keeping IP addresses.',
+    mesure: 'Visits are counted without cookies and without keeping IP addresses (only the approximate city and network are kept).',
   },
   cv: {
     onglet: 'Pepe Raymond Lamah — Résumé',

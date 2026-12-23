@@ -226,6 +226,10 @@ aujourd'hui compris (fuseau Africa/Conakry) → 200 :
   sel aléatoire gardé en mémoire pour la journée). Ni cookie, ni IP conservée ; un visiteur qui revient un autre jour
   compte à nouveau, et un redémarrage de l'API peut compter deux fois le même visiteur dans la journée.
 
+Chaque visite du journal porte aussi `ville` et `reseau` (approximatifs, `null` si inconnus), tirés des bases DB-IP
+« lite » placées dans l'image (`app.geo-dir`). Le CV téléchargé compte une fois par personne et par jour, sans les robots
+ni l'administrateur connecté.
+
 - Les jours sans vue (ou sans téléchargement) sont **absents** de `vuesParJour` / `cvParJour` : le front complète
   par 0 pour dessiner les barres. Listes par date croissante.
 - `vuesParPage` : du plus vu au moins vu. `messagesNonLus` : tous les messages non lus, sans limite de date.

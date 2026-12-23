@@ -1,6 +1,7 @@
 package gn.prl.folio.fichiers;
 
 import gn.prl.folio.fichiers.StockageFichiers.FichierLu;
+import gn.prl.folio.stats.EmpreinteVisiteur;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -29,7 +30,11 @@ class FichiersController {
 	private final FichierRepository fichiers;
 	private final JdbcTemplate jdbc;
 
-	FichiersController(StockageFichiers stockage, FichierRepository fichiers, JdbcTemplate jdbc) {
+	private final EmpreinteVisiteur empreintes;
+
+	FichiersController(StockageFichiers stockage, FichierRepository fichiers, JdbcTemplate jdbc,
+			EmpreinteVisiteur empreintes) {
+		this.empreintes = empreintes;
 		this.stockage = stockage;
 		this.fichiers = fichiers;
 		this.jdbc = jdbc;
@@ -69,15 +74,26 @@ class FichiersController {
 		}
 		// Un téléchargement = un GET entier ou depuis le premier octet ; ni les reprises, ni HEAD.
 		if ("GET".equals(requete.getMethod()) && (plage == null || plage.strip().equals("bytes=0-"))) {
-			jdbc.update("""
-					insert into telechargement_cv_jour (jour, total) values (?, 1)
-					on conflict (jour) do update set total = telechargement_cv_jour.total + 1""", LocalDate.now(ZONE));
+			compter(requete);
 		}
 		var lu = cv.get();
 		return reponse(lu).cacheControl(CacheControl.noCache())
 			.header("Content-Disposition",
 					ContentDisposition.attachment().filename(nom).build().toString())
 			.body(new FileSystemResource(lu.chemin()));
+	}
+
+	/** Une personne compte une fois par jour ; ni les robots, ni moi quand je suis connecté à l'administration. */
+	private void compter(HttpServletRequest requete) {
+		var jour = LocalDate.now(ZONE);
+		var empreinte = requete.getUserPrincipal() == null ? empreintes.de(jour, requete) : null;
+		if (empreinte != null && jdbc.update("""
+				insert into vue_visiteur (jour, empreinte, cle, quand) values (?, ?, 'fichier:cv', now())
+				on conflict do nothing""", jour, empreinte) == 1) {
+			jdbc.update("""
+					insert into telechargement_cv_jour (jour, total) values (?, 1)
+					on conflict (jour) do update set total = telechargement_cv_jour.total + 1""", jour);
+		}
 	}
 
 	private static ResponseEntity.BodyBuilder reponse(FichierLu lu) {

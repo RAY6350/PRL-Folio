@@ -33,6 +33,8 @@ export interface Visite {
   debut: string;
   source: string | null;
   appareil: string | null;
+  ville: string | null;
+  reseau: string | null;
   pages: string[];
   actions: string[];
 }
