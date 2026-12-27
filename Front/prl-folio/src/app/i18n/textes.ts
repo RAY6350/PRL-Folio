@@ -134,7 +134,6 @@ const FR = {
     },
   },
   pied: {
-    administration: 'Administration',
     explorer: 'Explorer',
     cvTitre: 'CV',
     cvPdf: 'CV au format PDF',
@@ -341,7 +340,6 @@ const EN: Textes = {
     },
   },
   pied: {
-    administration: 'Admin',
     explorer: 'Explore',
     cvTitre: 'Résumé',
     cvPdf: 'Résumé (PDF)',

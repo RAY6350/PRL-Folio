@@ -17,9 +17,8 @@ describe('Pied', () => {
     racine = await servir(TestBed.createComponent(Pied));
   });
 
-  it('lien discret « Administration » vers /admin, comme les autres liens ; axe', async () => {
-    const lien = racine.querySelector<HTMLAnchorElement>('footer a[href="/admin"]');
-    expect(lien?.textContent?.trim()).toBe('Administration');
+  it('aucun lien public vers l’administration ; axe', async () => {
+    expect(racine.querySelector('footer a[href^="/admin"]')).toBeNull();
     const { violations } = await axe.run(racine);
     expect(violations.map((v) => v.id)).toEqual([]);
   });

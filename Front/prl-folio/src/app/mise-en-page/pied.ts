@@ -49,7 +49,6 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
         <div class="border-t border-trait px-4 py-4 text-center text-xs text-discret">
           <p>
             © {{ annee }} {{ profil.nom }}<span aria-hidden="true"> · </span><br class="sm:hidden" />{{ t().pied.mesure }}
-            <span aria-hidden="true"> · </span><a routerLink="/admin" class="hover:text-accent">{{ t().pied.administration }}</a>
           </p>
         </div>
       }
