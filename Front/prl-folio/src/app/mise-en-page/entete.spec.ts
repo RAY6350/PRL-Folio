@@ -32,6 +32,15 @@ describe('Entete', () => {
     expect(racine.querySelector('header a[href="/"]')?.textContent).toContain('Pepe Raymond Lamah');
   });
 
+  it('raccourci « Admin » : absent pour un visiteur, présent sur un appareil déjà connecté', async () => {
+    expect(racine.querySelector('a[href="/admin"]')).toBeNull();
+    localStorage.setItem('prl-moi', '1');
+    const fixture = TestBed.createComponent(Entete);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('nav a[href="/admin"]')?.textContent?.trim()).toBe('Admin');
+    localStorage.removeItem('prl-moi');
+  });
+
   it('propose les 4 ancres de navigation', () => {
     const liens = Array.from(racine.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
     expect(liens).toEqual(['/#domaines', '/#projets', '/#parcours', '/#contact']);

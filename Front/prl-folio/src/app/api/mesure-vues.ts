@@ -30,6 +30,15 @@ export function moiExclu(): boolean {
   }
 }
 
+/** Ce navigateur s'est déjà connecté à l'administration : sert seulement à lui montrer le raccourci « Admin ». */
+export function estProprietaire(): boolean {
+  try {
+    return localStorage.getItem(CLE_MOI) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function exclureMoi(oui: boolean): void {
   try {
     localStorage.setItem(CLE_MOI, oui ? '1' : '0');

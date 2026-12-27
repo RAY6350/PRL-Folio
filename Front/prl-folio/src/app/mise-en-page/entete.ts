@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PROFIL } from '../api/contenu';
+import { estProprietaire } from '../api/mesure-vues';
 import { equivalent, LangueCourante } from '../i18n/langue';
 import { textes } from '../i18n/textes';
 import { Icone } from './icone';
@@ -43,6 +44,13 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
                   >{{ t().entete.liens[lien.fragment] }}</a>
               </li>
             }
+            <!-- Raccourci visible seulement sur les appareils du propriétaire (déjà connectés à l'administration). -->
+            @if (proprietaire()) {
+              <li>
+                <a routerLink="/admin" (click)="menuOuvert.set(false)"
+                  class="block rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-accent transition-colors hover:bg-fond">Admin</a>
+              </li>
+            }
           </ul>
         </nav>
         <div class="flex shrink-0 items-center gap-2" [class.mr-auto]="!profil.hasValue()">
@@ -79,6 +87,7 @@ export class Entete {
   protected readonly profil = inject(PROFIL);
   protected readonly theme = inject(Theme);
   protected readonly menuOuvert = signal(false);
+  protected readonly proprietaire = signal(false);
   /** Section de l'accueil actuellement à l'écran (navigateur seulement). */
   protected readonly active = signal<string | null>(null);
   protected readonly liens = SECTIONS.map((fragment) => ({ fragment }));
@@ -94,6 +103,8 @@ export class Entete {
     const detruire = inject(DestroyRef);
     // Section active : la dernière dont le haut est passé sous l'en-tête. Écoute passive, calcul une fois par image.
     afterNextRender(() => {
+      // Lu après l'affichage : le rendu serveur ne connaît pas l'appareil.
+      this.proprietaire.set(estProprietaire());
       let enAttente = false;
       const calculer = () => {
         enAttente = false;
