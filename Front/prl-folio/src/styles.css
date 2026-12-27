@@ -193,16 +193,16 @@
       color 0.15s ease,
       box-shadow 0.15s ease;
   }
-  /* En-tête et pied de page : bande bleu nuit. On redéfinit les jetons, tout ce qu'ils contiennent suit. */
+  /* En-tête et pied de page : noir pur. On redéfinit les jetons, tout ce qu'ils contiennent suit. */
   .bandeau {
-    --color-surface: oklch(28% 0.075 258);
-    --color-fond: oklch(35% 0.08 258);
-    --color-trait: oklch(42% 0.065 258);
-    --color-encre: oklch(98% 0.006 250);
-    --color-discret: oklch(84% 0.03 250);
-    --color-accent: oklch(86% 0.08 245);
-    --color-primaire: oklch(98% 0.006 250);
-    --color-sur-primaire: oklch(28% 0.075 258);
+    --color-surface: #000;
+    --color-fond: #262626;
+    --color-trait: #333;
+    --color-encre: #fff;
+    --color-discret: #ccc;
+    --color-accent: #fff;
+    --color-primaire: #fff;
+    --color-sur-primaire: #000;
     background-color: var(--color-surface);
     color: var(--color-encre);
   }
