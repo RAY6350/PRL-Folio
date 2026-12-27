@@ -41,6 +41,10 @@ describe('Entete', () => {
     localStorage.removeItem('prl-moi');
   });
 
+  it('pas de boîte autour de l’en-tête, sinon « sticky » ne le retient pas en haut', () => {
+    expect(racine.classList).toContain('contents');
+  });
+
   it('propose les 4 ancres de navigation', () => {
     const liens = Array.from(racine.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
     expect(liens).toEqual(['/#domaines', '/#projets', '/#parcours', '/#contact']);
