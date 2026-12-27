@@ -15,7 +15,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
   // « contents » : sans boîte propre, l'en-tête collant reste en haut pendant tout le défilement de la page.
   host: { class: 'contents print:hidden' },
   template: `
-    <header class="sticky top-0 z-40 border-b border-trait bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+    <header class="bandeau sticky top-0 z-40 border-b border-trait">
       <!-- Premier élément focalisable de la page, placé dans un repère (règle axe « region »). -->
       <a
         [routerLink]="[]"

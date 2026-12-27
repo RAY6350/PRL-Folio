@@ -10,7 +10,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
   imports: [RouterLink],
   host: { class: 'print:hidden' },
   template: `
-    <footer class="border-t border-trait bg-surface">
+    <footer class="bandeau border-t border-trait">
       @if (ressource.hasValue()) {
         @let profil = ressource.value();
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
