@@ -28,7 +28,7 @@ describe('Connexion', () => {
   const statut = () => racine.querySelector('[aria-live]')!.textContent!.trim();
 
   async function seConnecter(email = 'admin@exemple.gn', motDePasse = 'secret-de-test') {
-    for (const [id, valeur] of [['connexion-email', email], ['connexion-mot-de-passe', motDePasse]]) {
+    for (const [id, valeur] of [['connexion-email', email], ['connexion-mot-de-passe', motDePasse], ['connexion-code', '123456']]) {
       champ(id).value = valeur;
       champ(id).dispatchEvent(new Event('input'));
     }
@@ -39,16 +39,16 @@ describe('Connexion', () => {
   async function repondre(status: number) {
     const requete = http.expectOne('/api/admin/connexion');
     expect(requete.request.method).toBe('POST');
-    expect(requete.request.body).toEqual({ email: 'admin@exemple.gn', motDePasse: 'secret-de-test' });
+    expect(requete.request.body).toEqual({ email: 'admin@exemple.gn', motDePasse: 'secret-de-test', code: '123456' });
     requete.flush(status === 204 ? null : { erreur: 'Erreur' }, { status, statusText: 'Réponse' });
     await new Promise((fin) => setTimeout(fin));
     await fixture.whenStable();
   }
 
-  it('connexion réussie → /admin ; 401 → « Email ou mot de passe incorrect. »', async () => {
+  it('connexion réussie → /admin ; 401 → « Email, mot de passe ou code incorrect. »', async () => {
     await seConnecter();
     await repondre(401);
-    expect(statut()).toBe('Email ou mot de passe incorrect.');
+    expect(statut()).toBe('Email, mot de passe ou code incorrect.');
     expect(document.activeElement).toBe(champ('connexion-email'));
     expect(naviguer).not.toHaveBeenCalled();
 

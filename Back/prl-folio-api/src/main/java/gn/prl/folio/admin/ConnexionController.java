@@ -27,7 +27,7 @@ class ConnexionController {
 
 	private static final Duration FENETRE = Duration.ofMinutes(15);
 
-	record Identifiants(String email, String motDePasse) {
+	record Identifiants(String email, String motDePasse, String code) {
 	}
 
 	private final AdminRepository admins;
@@ -43,9 +43,12 @@ class ConnexionController {
 	/** Comparé quand l'email est inconnu, pour que la durée de réponse ne trahisse pas l'email. */
 	private final String hashFactice;
 
+	private final Totp totp;
+
 	private final SecurityContextRepository depot = new HttpSessionSecurityContextRepository();
 
-	ConnexionController(AdminRepository admins, PasswordEncoder encodeur, Clock horloge) {
+	ConnexionController(AdminRepository admins, PasswordEncoder encodeur, Clock horloge, Totp totp) {
+		this.totp = totp;
 		this.admins = admins;
 		this.encodeur = encodeur;
 		this.echecs = new LimiteurParIp(horloge);
@@ -64,8 +67,9 @@ class ConnexionController {
 		var admin = id.email() == null ? null : admins.findByEmail(id.email().trim()).orElse(null);
 		var mdp = id.motDePasse() == null ? "" : id.motDePasse();
 		var ok = encodeur.matches(mdp, admin == null ? hashFactice : admin.motDePasseHash) && admin != null;
-		if (!ok) {
-			return ResponseEntity.status(401).body(Map.of("erreur", "Email ou mot de passe incorrect."));
+		// Le code n'est vérifié (et consommé) qu'après un bon mot de passe ; même réponse dans les deux cas.
+		if (!ok || !totp.accepter(id.code())) {
+			return ResponseEntity.status(401).body(Map.of("erreur", "Email, mot de passe ou code incorrect."));
 		}
 		echecs.rembourser(ip, "connexion");
 		// Fixation de session : nouvel identifiant si une session existait déjà.

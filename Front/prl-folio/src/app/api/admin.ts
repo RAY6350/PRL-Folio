@@ -130,8 +130,8 @@ export class AdminApi {
     return firstValueFrom(this.http.get<Moi>('/api/admin/moi'));
   }
 
-  connexion(email: string, motDePasse: string): Promise<unknown> {
-    return firstValueFrom(this.http.post('/api/admin/connexion', { email, motDePasse }));
+  connexion(email: string, motDePasse: string, code: string): Promise<unknown> {
+    return firstValueFrom(this.http.post('/api/admin/connexion', { email, motDePasse, code }));
   }
 
   deconnexion(): Promise<unknown> {

@@ -203,6 +203,7 @@ Si la v1 tourne déjà (`prl-folio-web-1` servant les pages statiques) :
 4. Remettre `DEPLOIEMENT_ACTIF` à `true` si on l'avait coupé. La ligne `authorized_keys` de la clé ne change pas.
 
 ## 11. Mises à jour courantes
+- Code à 6 chiffres sur la connexion admin (Microsoft Authenticator) : `bash /opt/prl-folio/deploiement/activer-2fa.sh`, puis relancer la mise à jour. Téléphone perdu : supprimer la ligne `ADMIN_TOTP_SECRET` de `.env` et relancer la mise à jour.
 - Fusionner dans `main` : la CI teste, construit les images et les met en ligne toute seule (avec une sauvegarde juste avant).
 - À la main (ou si la CI ne peut pas joindre le VPS), en tant que `prl-deploiement` : `/opt/prl-folio/deploiement/mettre-a-jour.sh <sha>`
 - Retour arrière : la même commande avec le sha d'une version précédente (liste des images : GitHub > Packages > `prl-folio-web`). Si la nouvelle version avait modifié le schéma de la base, restaurer aussi la sauvegarde prise juste avant la mise à jour (étape 9).

@@ -52,6 +52,13 @@ const CHAMP = 'mt-1 block w-full rounded border border-trait bg-surface px-3 py-
           @if (eMotDePasse) { <p id="erreur-connexion-mot-de-passe" class="mt-1 text-sm text-erreur">{{ eMotDePasse }}</p> }
         </div>
 
+        <div>
+          <label for="connexion-code" class="block font-medium">Code à 6 chiffres</label>
+          <input id="connexion-code" type="text" inputmode="numeric" autocomplete="one-time-code"
+            [formField]="f.code" [class]="champ" aria-describedby="aide-connexion-code" />
+          <p id="aide-connexion-code" class="mt-1 text-sm text-discret">Affiché par Microsoft Authenticator.</p>
+        </div>
+
         <button type="submit" [disabled]="f().submitting()"
           class="w-full rounded border border-accent bg-accent px-4 py-2.5 font-medium text-sur-accent disabled:opacity-60">
           {{ f().submitting() ? 'Connexion…' : 'Se connecter' }}
@@ -70,7 +77,7 @@ export class Connexion {
   /** Adresse demandée avant la connexion (paramètre ?returnUrl=, posé par la garde). */
   readonly returnUrl = input<string>();
 
-  private readonly modele = signal({ email: '', motDePasse: '' });
+  private readonly modele = signal({ email: '', motDePasse: '', code: '' });
   protected readonly f = form(this.modele, (c) => {
     required(c.email, { message: 'Indiquez votre email.' });
     required(c.motDePasse, { message: 'Indiquez votre mot de passe.' });
@@ -102,14 +109,14 @@ export class Connexion {
   }
 
   private async envoyer() {
-    const { email, motDePasse } = this.modele();
+    const { email, motDePasse, code } = this.modele();
     try {
-      await this.api.connexion(email, motDePasse);
+      await this.api.connexion(email, motDePasse, code);
     } catch (e) {
       const status = e instanceof HttpErrorResponse ? e.status : 0;
       this.statut.set(
         status === 401
-          ? 'Email ou mot de passe incorrect.'
+          ? 'Email, mot de passe ou code incorrect.'
           : status === 429
             ? 'Trop de tentatives. Réessayez dans 15 minutes.'
             : "La connexion n'a pas abouti. Réessayez dans un instant.",

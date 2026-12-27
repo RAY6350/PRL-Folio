@@ -54,6 +54,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD manquant dans .env}"
       ADMIN_EMAIL: "${ADMIN_EMAIL:?ADMIN_EMAIL manquant dans .env}"
       ADMIN_PASSWORD: "${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant dans .env}"
+      # Code à 6 chiffres à la connexion (activer-2fa.sh) ; vide = désactivé.
+      ADMIN_TOTP_SECRET: "${ADMIN_TOTP_SECRET:-}"
       # Le site est servi en HTTPS (TLS terminé par le nginx de scout-card) : cookie de session Secure.
       COOKIE_SECURE: "true"
       FICHIERS_DIR: /data/fichiers

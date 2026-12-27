@@ -42,7 +42,7 @@ remplace les vides par `null` et retire les vides en fin de liste alignée.
 
 | Méthode | Route | Corps | Réponse |
 |---|---|---|---|
-| POST | `/api/admin/connexion` | `{email, motDePasse}` | 204 + cookie de session ; 401 ; 429 après 5 échecs (15 min) |
+| POST | `/api/admin/connexion` | `{email, motDePasse, code}` | 204 + cookie de session ; 401 ; 429 après 5 échecs (15 min). `code` : 6 chiffres (TOTP), exigé si `ADMIN_TOTP_SECRET` est défini |
 | GET | `/api/admin/moi` | | `{email}` (pose aussi le cookie `XSRF-TOKEN`) |
 | POST | `/api/admin/deconnexion` | | 204 |
 
