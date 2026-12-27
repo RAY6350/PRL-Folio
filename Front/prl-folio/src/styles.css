@@ -37,43 +37,40 @@
   font-display: swap;
 }
 
-/* Couleurs et arrondis du thème « light » fourni (format daisyUI, repris ici sans la dépendance).
-   Les noms de jetons restent ceux de la v1 : tous les composants (site et admin) héritent de la palette. */
+/* Couleurs : le vert profond du feuillage de la photo et des neutres à peine teintés. Une seule couleur d'accent.
+   Tous les composants (site et admin) héritent de ces jetons. */
 @theme {
   --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-titre: 'Poppins', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  --color-fond: oklch(97% 0 0); /* base-200 */
-  --color-surface: oklch(98% 0 0); /* base-100 */
-  --color-trait: oklch(92% 0 0); /* base-300 */
-  --color-encre: oklch(20% 0 0); /* base-content */
-  --color-discret: oklch(50% 0 0);
-  /* Boutons : l'orange des liens (texte clair lisible, 5:1 ; le primary du thème n'atteignait que 2,75:1). */
-  --color-primaire: oklch(54% 0.168 44);
-  --color-sur-primaire: oklch(98% 0.016 73.684);
-  /* Liens et petits textes : le même orange, assombri pour rester lisible sur fond clair. */
-  --color-marque: oklch(54% 0.168 44); /* fixe : sert aussi au CV, toujours sur blanc */
-  --color-accent: oklch(54% 0.168 44);
-  --color-sur-accent: oklch(98% 0.016 73.684);
-  --color-nuit: oklch(20% 0 0); /* neutral */
-  /* Éclat sur fond sombre : le même orange (une seule couleur). Le nom « cyan » date de la v1. */
-  --color-cyan: oklch(70% 0.213 47.604);
+  --color-fond: oklch(97.3% 0.005 140);
+  --color-surface: oklch(99% 0.003 140);
+  --color-trait: oklch(91% 0.01 145);
+  --color-encre: oklch(23% 0.018 160);
+  --color-discret: oklch(47% 0.018 160);
+  --color-primaire: oklch(43% 0.082 155);
+  --color-sur-primaire: oklch(98% 0.008 140);
+  --color-marque: oklch(43% 0.082 155); /* fixe : sert aussi au CV, toujours sur blanc */
+  --color-accent: oklch(43% 0.082 155);
+  --color-sur-accent: oklch(98% 0.008 140);
+  --color-nuit: oklch(23% 0.022 160);
+  --color-cyan: oklch(77% 0.1 152);
   --color-erreur: oklch(53% 0.22 5);
   --color-succes: oklch(50% 0.1 184.704);
 }
 
-/* Thème nuit (le thème fourni est clair seulement : mêmes teintes sur gris neutres). Choisi par le bouton de
+/* Thème nuit : mêmes teintes, plus sombres. Choisi par le bouton de
    l'en-tête (mémorisé), sinon selon le réglage de l'appareil ; attribut posé avant l'affichage (index.html). */
 :root[data-theme='sombre'] {
-  --color-fond: oklch(17% 0 0);
-  --color-surface: oklch(22% 0 0);
-  --color-encre: oklch(93% 0 0);
-  --color-discret: oklch(72% 0 0);
-  --color-trait: oklch(31% 0 0);
-  --color-accent: oklch(75% 0.17 55);
-  --color-sur-accent: oklch(20% 0 0);
-  --color-nuit: oklch(13% 0 0);
+  --color-fond: oklch(18% 0.01 160);
+  --color-surface: oklch(22.5% 0.012 160);
+  --color-encre: oklch(93% 0.008 140);
+  --color-discret: oklch(73% 0.015 150);
+  --color-trait: oklch(31% 0.015 160);
+  --color-accent: oklch(77% 0.1 152);
+  --color-sur-accent: oklch(20% 0.02 160);
+  --color-nuit: oklch(14% 0.012 160);
   --color-erreur: oklch(72% 0.18 20);
   --color-succes: oklch(75% 0.13 180);
 }
