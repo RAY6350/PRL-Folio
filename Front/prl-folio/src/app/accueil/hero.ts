@@ -56,7 +56,7 @@ type Vue = 'reseau' | 'hebergement';
               class="rounded-md px-3 py-2 text-discret transition-colors hover:text-encre aria-pressed:bg-surface aria-pressed:text-encre aria-pressed:shadow-sm">{{ t().hero.vues[v].nom }}</button>
           }
         </div>
-        <app-schema class="mt-4 aspect-[360/322]" [diagramme]="diagramme()" />
+        <app-schema class="mt-4 aspect-[360/326]" [diagramme]="diagramme()" />
         <p class="mt-4 border-t border-trait pt-3 text-sm text-discret" aria-live="polite">{{ t().hero.vues[vue()].legende }}</p>
       </div>
     </div>

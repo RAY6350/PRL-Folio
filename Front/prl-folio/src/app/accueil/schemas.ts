@@ -7,13 +7,13 @@ export type Langue = 'fr' | 'en';
 export function reseau(langue: Langue): Diagramme {
   const fr = langue === 'fr';
   return {
-    largeur: 360, hauteur: 322,
+    largeur: 360, hauteur: 326,
     titre: fr ? "Réseau d'un fournisseur d'accès Internet" : 'Internet service provider network',
     noeuds: [
       { id: 'internet', x: 12, y: 8, l: 196, nom: 'Internet' },
       { id: 'coeur', x: 12, y: 74, l: 196, nom: fr ? 'Cœur MikroTik' : 'MikroTik core', details: ['RouterOS v7', 'VLAN · OSPF'] },
-      { id: 'radio', x: 12, y: 178, l: 196, nom: fr ? 'Liaisons radio' : 'Radio links', details: ['Ubiquiti'] },
-      { id: 'clients', x: 12, y: 265, l: 196, nom: fr ? 'Clients du FAI' : 'ISP customers' },
+      { id: 'radio', x: 12, y: 178, l: 196, nom: fr ? 'Faisceaux hertziens' : 'Microwave links', details: [fr ? 'Ubiquiti · point à point' : 'Ubiquiti · point-to-point'] },
+      { id: 'clients', x: 12, y: 265, l: 196, nom: fr ? 'Clients du FAI' : 'ISP customers', details: [fr ? 'CPE radio' : 'wireless CPE'] },
       { id: 'supervision', x: 232, y: 113, l: 116, nom: 'Supervision', details: ['LibreNMS', 'Zabbix', 'Monitoror'], pointille: true },
     ],
     liens: [
