@@ -82,7 +82,7 @@ class VersionAnglaiseTest {
 		assertThat(jdbc.queryForObject("select count(*) from projet where en is null", Integer.class)).isZero();
 		assertThat(jdbc.queryForObject("select count(*) from etape_parcours where en is null", Integer.class)).isZero();
 		Map<String, Object> profil = admin.lire("/api/public/profil?lang=en");
-		assertThat(profil.get("titre")).isEqualTo("IT Infrastructure & Systems Engineer");
+		assertThat(profil.get("titre")).isEqualTo("Systems and Network Administrator — DevOps focus");
 		Map<String, Object> ansg = admin.lire("/api/public/projets/ansg?lang=en");
 		assertThat((String) ansg.get("probleme")).startsWith("Scout membership cards");
 		assertThat(((Map<String, Object>) ansg.get("architecture")).get("etapes")).asList().first()

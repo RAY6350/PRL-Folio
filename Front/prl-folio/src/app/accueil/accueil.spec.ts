@@ -8,7 +8,7 @@ import { API, ErreurApi, ID_PHOTO, PROFIL, PROJETS, servir } from '../api/fixtur
 import { Accueil } from './accueil';
 
 const DESCRIPTION_ACCUEIL =
-  'Ingénieur Infrastructure & Systèmes : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
+  'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
   + 'Linux, Windows Server, Docker et sites en production.';
 
 function configurer(reponse: ResponseInit | null = null) {
@@ -152,7 +152,7 @@ describe('Accueil', () => {
     const meta = TestBed.inject(Meta);
     expect(meta.getTag('name="description"')?.content).toBe(DESCRIPTION_ACCUEIL);
     expect(meta.getTag('property="og:description"')?.content).toBe(DESCRIPTION_ACCUEIL);
-    expect(meta.getTag('property="og:title"')?.content).toBe('Pepe Raymond Lamah — Ingénieur Infrastructure & Systèmes');
+    expect(meta.getTag('property="og:title"')?.content).toBe('Pepe Raymond Lamah — Administrateur Systèmes et Réseaux');
   });
 
   it("Ce site décrit le rendu serveur, l'API et PostgreSQL", () => {

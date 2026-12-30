@@ -10,9 +10,9 @@ const FR = {
   lang: 'fr',
   ogLocale: 'fr_FR',
   chemins: { accueil: '/', projets: '/projets', cv: '/cv', cvDevops: '/cv/devops' },
-  titreAccueil: 'Pepe Raymond Lamah — Ingénieur Infrastructure & Systèmes',
+  titreAccueil: 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux',
   descriptionAccueil:
-    'Ingénieur Infrastructure & Systèmes : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
+    'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
     + 'Linux, Windows Server, Docker et sites en production.',
   nouvelOnglet: ' (nouvel onglet)',
   pdf: ' au format PDF',
@@ -256,9 +256,9 @@ const EN: Textes = {
   lang: 'en',
   ogLocale: 'en_US',
   chemins: { accueil: '/en', projets: '/en/projects', cv: '/en/cv', cvDevops: '/en/cv/devops' },
-  titreAccueil: 'Pepe Raymond Lamah — IT Infrastructure & Systems Engineer',
+  titreAccueil: 'Pepe Raymond Lamah — Systems and Network Administrator',
   descriptionAccueil:
-    'IT Infrastructure & Systems Engineer: ISP network (MikroTik core, Ubiquiti radio links), '
+    'Systems and Network Administrator with a DevOps focus: ISP network (MikroTik core, Ubiquiti radio links), '
     + 'Linux, Windows Server, Docker and sites in production.',
   nouvelOnglet: ' (new tab)',
   pdf: ' (PDF)',
