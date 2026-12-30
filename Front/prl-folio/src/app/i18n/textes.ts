@@ -32,8 +32,8 @@ const FR = {
     contacter: 'Me contacter',
     schemas: 'Schémas de mes infrastructures',
     vues: {
-      reseau: { nom: 'Réseau', legende: "Le type de réseau que j'exploite au quotidien, chez un fournisseur d'accès Internet. Schéma simplifié." },
-      hebergement: { nom: 'Hébergement', legende: 'Comment je mets en production et exploite mes applications sur un VPS. Schéma simplifié.' },
+      reseau: { nom: 'Réseau', legende: "Du cœur MikroTik jusqu'aux clients : le réseau que j'exploite et supervise chaque jour." },
+      hebergement: { nom: 'Hébergement', legende: "Du visiteur jusqu'à la base de données : comment je fais tourner mes applications sur mon VPS." },
     },
   },
   aPropos: {
@@ -277,8 +277,8 @@ const EN: Textes = {
     contacter: 'Contact me',
     schemas: 'Diagrams of my infrastructure',
     vues: {
-      reseau: { nom: 'Network', legende: 'The kind of network I operate every day at an internet service provider. Simplified diagram.' },
-      hebergement: { nom: 'Hosting', legende: 'How I ship and run my applications on a VPS. Simplified diagram.' },
+      reseau: { nom: 'Network', legende: 'From the MikroTik core to the customers: the network I operate and monitor every day.' },
+      hebergement: { nom: 'Hosting', legende: 'From the visitor to the database: how I run my applications on my VPS.' },
     },
   },
   aPropos: {
