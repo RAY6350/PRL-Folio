@@ -45,9 +45,9 @@ describe('Entete', () => {
     expect(racine.classList).toContain('contents');
   });
 
-  it('propose les 4 ancres de navigation', () => {
+  it('propose les ancres de navigation, dans l’ordre de la page', () => {
     const liens = Array.from(racine.querySelectorAll('nav a')).map((a) => a.getAttribute('href'));
-    expect(liens).toEqual(['/#domaines', '/#projets', '/#parcours', '/#contact']);
+    expect(liens).toEqual(['/#a-propos', '/#domaines', '/#parcours', '/#projets', '/#labs', '/#formation', '/#contact']);
   });
 
   it("le lien d'évitement est le premier enfant de <header> (dans un repère)", () => {
@@ -57,7 +57,7 @@ describe('Entete', () => {
 
   it("l'ordre du DOM suit l'ordre visuel : évitement, nom, navigation, CV", () => {
     const liens = Array.from(racine.querySelectorAll('header a')).map((a) => a.getAttribute('href'));
-    expect(liens).toEqual(['/#contenu', '/', '/#domaines', '/#projets', '/#parcours', '/#contact', '/en', '/api/cv']);
+    expect(liens).toEqual(['/#contenu', '/', '/#a-propos', '/#domaines', '/#parcours', '/#projets', '/#labs', '/#formation', '/#contact', '/en', '/api/cv']);
     expect(racine.querySelector('header')?.innerHTML).not.toMatch(/\border-/);
   });
 

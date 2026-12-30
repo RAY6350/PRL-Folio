@@ -3,38 +3,37 @@ import { domainesResource, parcoursResource, PROFIL, projetsResource } from '../
 import { Indisponible } from '../erreur/indisponible';
 import { textes } from '../i18n/textes';
 import { apercuDePartage, donneesStructurees, IMAGE_PARTAGE } from '../mise-en-page/apercu';
+import { Section } from '../mise-en-page/section';
+import { APropos } from './a-propos';
 import { CarteProjet } from './carte-projet';
 import { CeSite } from './ce-site';
 import { Contact } from './contact';
 import { Domaines } from './domaines';
 import { Hero } from './hero';
-import { Parcours } from './parcours';
+import { Formation, Parcours } from './parcours';
+import { Projets } from './projets';
 
 
 @Component({
   selector: 'app-accueil',
-  imports: [Hero, Domaines, CarteProjet, Parcours, CeSite, Contact, Indisponible],
+  imports: [Hero, APropos, Domaines, Parcours, Projets, CeSite, Section, CarteProjet, Formation, Contact, Indisponible],
   template: `
     <!-- Pendant le chargement : rien (dans le navigateur, le cache de transfert fournit déjà les données). -->
     @if (contenu(); as contenu) {
       <app-hero [profil]="contenu.profil" />
+      <app-a-propos [profil]="contenu.profil" [etapes]="contenu.parcours" />
       <app-domaines [domaines]="contenu.domaines" [projets]="contenu.projets" />
-      <section id="projets" tabindex="-1" aria-labelledby="titre-projets" class="border-t border-trait outline-none">
-        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <h2 id="titre-projets" class="text-3xl font-bold sm:text-4xl">{{ t().projets.titre }}</h2>
-          @for (groupe of groupes(); track groupe.libelle) {
-            <!-- Intertitre h3 visible, cartes en h4 : même hiérarchie que le Parcours. -->
-            <h3 class="mt-10 text-xl font-semibold">{{ groupe.libelle }}</h3>
-            <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              @for (projet of groupe.projets; track projet.slug) {
-                <li><app-carte-projet [projet]="projet" /></li>
-              }
-            </ul>
-          }
-        </div>
-      </section>
       <app-parcours [etapes]="contenu.parcours" />
+      <app-projets [projets]="production()" />
       <app-ce-site />
+      <app-section ancre="labs" [titre]="t().projets.labs" [intro]="t().projets.introLabs">
+        <ul class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          @for (projet of labs(); track projet.slug) {
+            <li><app-carte-projet [projet]="projet" /></li>
+          }
+        </ul>
+      </app-section>
+      <app-formation [etapes]="contenu.parcours" />
       <app-contact [profil]="contenu.profil" />
     } @else if (indisponible()) {
       <app-indisponible />
@@ -58,14 +57,8 @@ export class Accueil {
       : undefined,
   );
 
-  // Production d'abord, puis les labs.
-  protected readonly groupes = computed(() => {
-    const projets = this.contenu()?.projets ?? [];
-    return [
-      { libelle: this.t().projets.professionnels, projets: projets.filter((p) => p.type === 'production') },
-      { libelle: this.t().projets.labs, projets: projets.filter((p) => p.type === 'lab') },
-    ];
-  });
+  protected readonly production = computed(() => (this.contenu()?.projets ?? []).filter((p) => p.type === 'production'));
+  protected readonly labs = computed(() => (this.contenu()?.projets ?? []).filter((p) => p.type === 'lab'));
 
   constructor() {
     const apercu = apercuDePartage();

@@ -83,14 +83,14 @@ describe('PageProjet', () => {
     expect(racine.textContent).toContain('Application interne, non publiée : captures réalisées avec des données fictives.');
   });
 
-  it('un lab sans exploitation n\'affiche ni exploitation ni schéma', async () => {
+  it('un lab sans exploitation n\'affiche ni exploitation ni architecture, mais son schéma de principe', async () => {
     const racine = await rendre('lab-active-directory');
     expect(section(racine, 'Déploiement et exploitation')).toBeUndefined();
     expect(section(racine, 'Architecture de déploiement')).toBeUndefined();
     expect(section(racine, 'Environnement')).toBeDefined();
     expect(section(racine, 'Mis en place')).toBeDefined();
     expect(racine.textContent).toContain('Laboratoire technique');
-    expect(racine.querySelector('svg')).toBeNull();
+    expect(section(racine, 'Schéma de principe')?.querySelector('svg[role="img"]')).toBeTruthy();
   });
 
   it('AGA affiche son schéma « Architecture de déploiement » accessible', async () => {

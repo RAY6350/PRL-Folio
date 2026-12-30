@@ -5,9 +5,9 @@ import { textes } from '../i18n/textes';
 @Component({
   selector: 'app-ce-site',
   template: `
-    <section id="ce-site" tabindex="-1" aria-labelledby="titre-ce-site" class="bg-nuit text-neutral-300 outline-none">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <h2 id="titre-ce-site" class="text-3xl font-bold text-white sm:text-4xl">{{ t().ceSite.titre }}</h2>
+    <section id="ce-site" tabindex="-1" aria-labelledby="titre-ce-site" class="bg-nuit text-slate-300 outline-none">
+      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <h2 id="titre-ce-site" class="text-3xl font-semibold text-white sm:text-4xl">{{ t().ceSite.titre }}</h2>
         <p class="mt-4 max-w-3xl text-lg text-white">{{ t().ceSite.enBref }}</p>
         <p class="mt-3 max-w-3xl">{{ t().ceSite.intro }}</p>
 
@@ -18,7 +18,7 @@ import { textes } from '../i18n/textes';
 
         <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           @for (etape of t().ceSite.etapes; track etape.titre; let i = $index) {
-            <li class="apparition relative rounded-xl border border-white/10 bg-white/[0.04] p-5">
+            <li class="relative rounded-xl border border-white/10 bg-white/[0.04] p-5">
               <div class="flex items-center justify-between gap-3">
                 <span class="font-mono text-sm text-cyan">{{ (i + 1).toString().padStart(2, '0') }}</span>
                 <span class="inline-flex items-center gap-1.5 text-xs">
@@ -65,7 +65,7 @@ import { textes } from '../i18n/textes';
               <rect x="412" y="8" width="104" height="52" rx="8" />
             </g>
             <rect x="2" y="102" width="516" height="226" rx="12" fill="none" stroke="rgb(255 255 255 / 0.15)" stroke-dasharray="5 4" />
-            <text x="18" y="126" fill="#a1a1a1" font-size="12" font-weight="600">VPS · Docker Compose</text>
+            <text x="18" y="126" fill="#94a3b8" font-size="12" font-weight="600">VPS · Docker Compose</text>
             <g fill="rgb(255 255 255 / 0.06)" stroke="rgb(255 255 255 / 0.25)" stroke-width="1.5">
               <rect x="18" y="194" width="110" height="52" rx="8" />
               <rect x="168" y="150" width="150" height="52" rx="8" />
@@ -95,7 +95,7 @@ import { textes } from '../i18n/textes';
               <text x="432" y="264">PostgreSQL</text>
               <text x="432" y="174">{{ t().ceSite.schema.sauvegardes }}</text>
             </g>
-            <g fill="#a1a1a1" font-size="12" text-anchor="middle">
+            <g fill="#94a3b8" font-size="12" text-anchor="middle">
               <text x="56" y="48">git push</text>
               <text x="192" y="48">{{ t().ceSite.schema.depot }}</text>
               <text x="328" y="48">tests + build</text>

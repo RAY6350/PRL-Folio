@@ -76,7 +76,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                la colonne se place à gauche par la grille. -->
           <div class="grid md:grid-cols-[17rem_1fr] print:grid-cols-[56mm_1fr]">
             <div class="min-w-0 px-8 py-8 md:col-start-2 md:row-start-1 print:col-start-2 print:row-start-1 print:px-5 print:py-0">
-              <h1 class="font-titre text-3xl font-bold uppercase leading-tight tracking-wide text-[#161616] print:text-[20pt]">{{ c.profil.nom }}</h1>
+              <h1 class="font-titre text-3xl font-bold uppercase leading-tight tracking-wide text-[#0b1220] print:text-[20pt]">{{ c.profil.nom }}</h1>
               <p id="cv-titre" class="mt-1 text-lg font-semibold text-marque print:text-[12pt]">{{ c.titre }}</p>
               <p id="cv-resume" class="mt-3 text-neutral-800">{{ c.resume }}</p>
 
@@ -89,7 +89,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                       <ul class="mt-3 ml-1.5 space-y-4 border-l-2 border-neutral-300 print:mt-2 print:space-y-2">
                         @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
                           <li class="relative break-inside-avoid pl-5">
-                            <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#161616] ring-2 ring-white"></span>
+                            <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#0b1220] ring-2 ring-white"></span>
                             <p class="font-semibold leading-snug">{{ etape.titre }}</p>
                             <p class="text-sm text-neutral-700">
                               <span class="text-neutral-600">{{ etape.periode }}</span>
@@ -113,7 +113,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                   <ul class="mt-3 ml-1.5 space-y-3 border-l-2 border-neutral-300 print:mt-2 print:space-y-1">
                     @for (projet of c.projets; track projet.slug) {
                       <li class="relative break-inside-avoid pl-5">
-                        <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#161616] ring-2 ring-white"></span>
+                        <span aria-hidden="true" class="absolute -left-[7px] top-[0.45em] size-3 rounded-full bg-[#0b1220] ring-2 ring-white"></span>
                         <p class="leading-snug">
                           <span class="font-semibold">{{ projet.nom }}</span>
                           <span class="text-sm text-neutral-700"> — {{ statutProjet(projet) }}@if (projet.lien) { · {{ t().cv.enLigne }} : {{ adresse(projet.lien) }} }</span>
@@ -128,7 +128,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
 
             <aside class="min-w-0 bg-neutral-100 pb-8 md:col-start-1 md:row-start-1 print:col-start-1 print:row-start-1 print:pb-3">
               <!-- Bande sombre en biais, avec la photo qui la chevauche. -->
-              <div class="h-24 print:h-16 bg-[#161616] [clip-path:polygon(0_0,100%_0,100%_40%,0_100%)]"></div>
+              <div class="h-24 print:h-16 bg-[#0b1220] [clip-path:polygon(0_0,100%_0,100%_40%,0_100%)]"></div>
               <img [src]="c.profil.photo.src" [width]="c.profil.photo.largeur" [height]="c.profil.photo.hauteur" [alt]="c.profil.photo.alt"
                 class="relative -mt-14 mx-auto size-32 rounded-full border-4 border-white bg-white object-cover shadow print:size-[26mm]" />
 
@@ -143,7 +143,7 @@ const PASTILLES: Record<StatutCompetence, string> = {
                 </section>
 
                 <section aria-labelledby="cv-competences">
-                  <h2 id="cv-competences" [class]="titreSection">{{ t().domaines.titre }}</h2>
+                  <h2 id="cv-competences" [class]="titreSection">{{ t().cv.competences }}</h2>
                   <div class="mt-2 space-y-3 print:space-y-2">
                     @for (domaine of c.domaines; track domaine.id) {
                       <div class="break-inside-avoid">
@@ -199,7 +199,7 @@ export class PageCv {
   protected readonly orientations: { id: Orientation }[] = [{ id: 'reseau' }, { id: 'devops' }];
   protected readonly pastilles = PASTILLES;
   protected readonly titreSection =
-    'border-b-2 border-[#161616] pb-1 text-sm font-bold uppercase tracking-wider text-[#161616] print:text-[9.5pt]';
+    'border-b-2 border-[#0b1220] pb-1 text-sm font-bold uppercase tracking-wider text-[#0b1220] print:text-[9.5pt]';
 
   protected readonly indisponible = computed(() =>
     [this.profil, this.domaines, this.projets, this.parcours].some((r) => r.error()),

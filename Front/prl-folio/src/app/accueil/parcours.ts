@@ -1,44 +1,57 @@
 import { Component, computed, input } from '@angular/core';
 import { EtapeParcours } from '../data/types';
 import { textes } from '../i18n/textes';
+import { Section } from '../mise-en-page/section';
 
-const GROUPES: EtapeParcours['categorie'][] = ['experience', 'formation', 'formation-complementaire'];
-
-/** Parcours : intitulés, dates et missions repris tels quels ; seule la présentation change. */
+/** Expérience professionnelle : intitulés, dates et missions repris tels quels. */
 @Component({
   selector: 'app-parcours',
+  imports: [Section],
   template: `
-    <section id="parcours" tabindex="-1" aria-labelledby="titre-parcours" class="border-t border-trait outline-none">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <h2 id="titre-parcours" class="text-3xl font-bold sm:text-4xl">{{ t().parcours.titre }}</h2>
+    <app-section ancre="parcours" [titre]="t().parcours.titre">
+      <ol class="mt-10 border-l border-trait">
+        @for (etape of experiences(); track etape.titre + etape.organisation; let premiere = $first) {
+          <li class="relative grid gap-2 pb-12 pl-6 last:pb-0 md:grid-cols-[12rem_1fr] md:gap-8 md:pl-10">
+            <span aria-hidden="true" class="absolute -left-[5px] top-2 size-[9px] rounded-full ring-4 ring-fond"
+              [class]="premiere ? 'bg-accent' : 'bg-discret'"></span>
+            <p class="text-sm text-discret md:pt-1">{{ etape.periode }}</p>
+            <div>
+              <h3 class="text-xl font-semibold">{{ etape.titre }}</h3>
+              <p class="mt-1 text-sm"><span class="font-medium text-accent">{{ etape.organisation }}</span><span class="text-discret">, {{ etape.lieu }}</span></p>
+              @if (etape.points.length) {
+                <ul class="mt-4 max-w-prose list-disc space-y-1.5 pl-5 text-[0.95rem] marker:text-discret">
+                  @for (point of etape.points; track point) { <li>{{ point }}</li> }
+                </ul>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </app-section>
+  `,
+})
+export class Parcours {
+  readonly etapes = input.required<EtapeParcours[]>();
+  protected readonly t = textes();
+  protected readonly experiences = computed(() => this.etapes().filter((e) => e.categorie === 'experience'));
+}
 
+/** Diplômes et formations. Une formation de préparation n'est jamais présentée comme une certification obtenue. */
+@Component({
+  selector: 'app-formation',
+  imports: [Section],
+  template: `
+    <app-section ancre="formation" [titre]="t().formation.titre" [intro]="t().formation.intro">
+      <div class="mt-10 grid gap-10 lg:grid-cols-2">
         @for (groupe of groupes(); track groupe.categorie) {
-          <h3 class="mt-10 text-xl font-semibold">{{ groupe.titre }}</h3>
-          @if (groupe.categorie === 'experience') {
-            <!-- Liste sobre, comme un CV : date à gauche sur grand écran, au-dessus du poste sur mobile. -->
+          <div>
+            <h3 class="text-xl font-semibold">{{ t().parcours.groupes[groupe.categorie] }}</h3>
             <ol class="mt-4 divide-y divide-trait border-y border-trait">
               @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
-                <li class="grid gap-1 py-6 md:grid-cols-[11rem_1fr] md:gap-8">
-                  <p class="text-sm text-discret md:pt-1">{{ etape.periode }}</p>
-                  <div>
-                    <h4 class="text-lg font-semibold">{{ etape.titre }}</h4>
-                    <p class="mt-0.5 text-sm"><span class="font-medium">{{ etape.organisation }}</span><span class="text-discret"> · {{ etape.lieu }}</span></p>
-                    @if (etape.points.length) {
-                      <ul class="mt-3 max-w-prose list-disc space-y-1.5 pl-5 text-[0.95rem] marker:text-discret">
-                        @for (point of etape.points; track point) { <li>{{ point }}</li> }
-                      </ul>
-                    }
-                  </div>
-                </li>
-              }
-            </ol>
-          } @else {
-            <ol class="mt-5 grid gap-4 sm:grid-cols-2">
-              @for (etape of groupe.etapes; track etape.titre + etape.organisation) {
-                <li class="carte p-5">
+                <li class="py-4">
+                  <h4 class="font-semibold">{{ etape.titre }}</h4>
+                  <p class="mt-1 text-sm text-discret">{{ etape.organisation }}, {{ etape.lieu }}</p>
                   <p class="text-sm text-discret">{{ etape.periode }}</p>
-                  <h4 class="mt-1 font-semibold">{{ etape.titre }}</h4>
-                  <p class="mt-0.5 text-sm text-discret">{{ etape.organisation }} · {{ etape.lieu }}</p>
                   @if (etape.points.length) {
                     <ul class="mt-2 space-y-1 text-sm">
                       @for (point of etape.points; track point) { <li>{{ point }}</li> }
@@ -47,19 +60,18 @@ const GROUPES: EtapeParcours['categorie'][] = ['experience', 'formation', 'forma
                 </li>
               }
             </ol>
-          }
+          </div>
         }
       </div>
-    </section>
+    </app-section>
   `,
 })
-export class Parcours {
+export class Formation {
   readonly etapes = input.required<EtapeParcours[]>();
   protected readonly t = textes();
   protected readonly groupes = computed(() =>
-    GROUPES.map((categorie) => ({
+    (['formation', 'formation-complementaire'] as const).map((categorie) => ({
       categorie,
-      titre: this.t().parcours.groupes[categorie],
       etapes: this.etapes().filter((e) => e.categorie === categorie),
     })),
   );

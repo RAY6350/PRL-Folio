@@ -10,9 +10,9 @@ const FR = {
   lang: 'fr',
   ogLocale: 'fr_FR',
   chemins: { accueil: '/', projets: '/projets', cv: '/cv', cvDevops: '/cv/devops' },
-  titreAccueil: 'Pepe Raymond Lamah — Administrateur Systèmes et Réseaux',
+  titreAccueil: 'Pepe Raymond Lamah — Ingénieur Infrastructure & Systèmes',
   descriptionAccueil:
-    'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
+    'Ingénieur Infrastructure & Systèmes : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
     + 'Linux, Windows Server, Docker et sites en production.',
   nouvelOnglet: ' (nouvel onglet)',
   pdf: ' au format PDF',
@@ -22,7 +22,7 @@ const FR = {
   entete: {
     allerAuContenu: 'Aller au contenu',
     navigation: 'Navigation principale',
-    liens: { domaines: 'Domaines', projets: 'Projets', parcours: 'Parcours', contact: 'Contact' },
+    liens: { 'a-propos': 'Profil', domaines: 'Expertise', parcours: 'Parcours', projets: 'Projets', labs: 'Labs', formation: 'Formation', contact: 'Contact' },
     themeNuit: 'Thème nuit',
     menu: 'Menu',
   },
@@ -30,18 +30,46 @@ const FR = {
     telechargerCv: 'Télécharger le CV',
     cvEnLigne: 'CV en ligne',
     contacter: 'Me contacter',
-    specialites: 'Spécialités',
+    schemas: 'Schémas de mes infrastructures',
+    vues: {
+      reseau: { nom: 'Réseau', legende: "Le type de réseau que j'exploite au quotidien, chez un fournisseur d'accès Internet. Schéma simplifié." },
+      hebergement: { nom: 'Hébergement', legende: 'Comment je mets en production et exploite mes applications sur un VPS. Schéma simplifié.' },
+    },
+  },
+  aPropos: {
+    titre: 'À propos',
+    paragraphes: [
+      "Au quotidien, j'exploite le réseau d'un fournisseur d'accès Internet : routeurs MikroTik, liaisons radio Ubiquiti, VLAN, routage et supervision.",
+      "En parallèle, je mets en production et j'exploite des applications sur un VPS Linux, avec Docker, nginx et des sauvegardes scriptées.",
+      'Ce que je ne pratique pas encore en entreprise, je le travaille en laboratoire : Windows Server et Active Directory, Cisco IOS, EVE-NG et GNS3.',
+    ],
+    poste: 'Poste actuel',
+    diplome: 'Diplôme',
+    lieu: 'Basé à',
   },
   domaines: {
-    titre: 'Compétences',
+    titre: 'Expertise technique',
+    chaine: {
+      titre: 'Ma chaîne de supervision',
+      etapes: [
+        { titre: 'Équipements et serveurs', detail: 'Routeurs, liaisons radio et serveurs à surveiller.' },
+        { titre: 'Collecte et alertes', detail: 'LibreNMS et Zabbix.' },
+        { titre: "Vue d'ensemble", detail: 'Monitoror, en écran de supervision.' },
+        { titre: 'Analyse et remontée', detail: "J'analyse les alertes et je remonte les incidents." },
+      ],
+    },
     legende: 'Légende des statuts',
     voirPreuve: 'Voir la preuve : ',
     statuts: { production: 'En production', lab: 'En laboratoire', apprentissage: 'En apprentissage' } as Record<StatutCompetence, string>,
   },
   projets: {
     titre: 'Projets',
-    professionnels: 'Projets professionnels',
-    labs: 'Laboratoires techniques',
+    intro: 'Des applications réellement utilisées, avec la façon dont elles sont déployées et exploitées.',
+    labs: "Labs d'infrastructure",
+    introLabs: 'Des environnements de laboratoire, distincts de la production, avec leur schéma de principe.',
+    filtrer: 'Filtrer par technologie',
+    tous: 'Tous',
+    nombre: (n: number) => `${n} projet(s) affiché(s)`,
     statuts: {
       'en-ligne': 'En production',
       'en-developpement': 'En développement',
@@ -55,8 +83,12 @@ const FR = {
     voirSite: 'Voir le site',
   },
   parcours: {
-    titre: 'Parcours',
+    titre: 'Expérience professionnelle',
     groupes: { experience: 'Expériences', formation: 'Formations', 'formation-complementaire': 'Formations complémentaires' },
+  },
+  formation: {
+    titre: 'Certifications et apprentissage',
+    intro: 'Diplômes, formations suivies et préparation aux certifications MikroTik MTCNA et MTCRE.',
   },
   ceSite: {
     titre: 'Architecture & pipeline CI/CD',
@@ -148,6 +180,7 @@ const FR = {
     enregistrer: 'Enregistrer en PDF',
     note: "Ce CV est généré à partir du contenu du site : il est toujours à jour. Pour l'enregistrer, choisissez « Enregistrer en PDF » dans la fenêtre d'impression.",
     contact: 'Contact',
+    competences: 'Compétences',
     langues: 'Langues',
     // Repris du CV PDF de Pepe.
     languesListe: [
@@ -199,6 +232,7 @@ const FR = {
     extraits: 'Extraits de configuration',
     exploitation: 'Déploiement et exploitation',
     architecture: 'Architecture de déploiement',
+    schemaLab: 'Schéma de principe',
     captures: "Captures d'écran",
     schema: (etapes: string[], note?: string) =>
       `Architecture de déploiement : ${etapes.join(', puis ')}.` + (note ? ` À part : ${note}.` : ''),
@@ -222,9 +256,9 @@ const EN: Textes = {
   lang: 'en',
   ogLocale: 'en_US',
   chemins: { accueil: '/en', projets: '/en/projects', cv: '/en/cv', cvDevops: '/en/cv/devops' },
-  titreAccueil: 'Pepe Raymond Lamah — Systems and Network Administrator',
+  titreAccueil: 'Pepe Raymond Lamah — IT Infrastructure & Systems Engineer',
   descriptionAccueil:
-    'Systems and Network Administrator with a DevOps focus: ISP network (MikroTik core, Ubiquiti radio links), '
+    'IT Infrastructure & Systems Engineer: ISP network (MikroTik core, Ubiquiti radio links), '
     + 'Linux, Windows Server, Docker and sites in production.',
   nouvelOnglet: ' (new tab)',
   pdf: ' (PDF)',
@@ -233,7 +267,7 @@ const EN: Textes = {
   entete: {
     allerAuContenu: 'Skip to content',
     navigation: 'Main navigation',
-    liens: { domaines: 'Skills', projets: 'Projects', parcours: 'Background', contact: 'Contact' },
+    liens: { 'a-propos': 'About', domaines: 'Expertise', parcours: 'Experience', projets: 'Projects', labs: 'Labs', formation: 'Learning', contact: 'Contact' },
     themeNuit: 'Dark theme',
     menu: 'Menu',
   },
@@ -241,18 +275,46 @@ const EN: Textes = {
     telechargerCv: 'Download CV',
     cvEnLigne: 'Online résumé',
     contacter: 'Contact me',
-    specialites: 'Specialties',
+    schemas: 'Diagrams of my infrastructure',
+    vues: {
+      reseau: { nom: 'Network', legende: 'The kind of network I operate every day at an internet service provider. Simplified diagram.' },
+      hebergement: { nom: 'Hosting', legende: 'How I ship and run my applications on a VPS. Simplified diagram.' },
+    },
+  },
+  aPropos: {
+    titre: 'About',
+    paragraphes: [
+      'Day to day, I operate the network of an internet service provider: MikroTik routers, Ubiquiti radio links, VLANs, routing and monitoring.',
+      'Alongside that, I ship and run applications on a Linux VPS, with Docker, nginx and scripted backups.',
+      'What I do not yet practise at work, I practise in a lab: Windows Server and Active Directory, Cisco IOS, EVE-NG and GNS3.',
+    ],
+    poste: 'Current role',
+    diplome: 'Degree',
+    lieu: 'Based in',
   },
   domaines: {
-    titre: 'Skills',
+    titre: 'Technical expertise',
+    chaine: {
+      titre: 'My monitoring chain',
+      etapes: [
+        { titre: 'Devices and servers', detail: 'Routers, radio links and servers to watch.' },
+        { titre: 'Collection and alerts', detail: 'LibreNMS and Zabbix.' },
+        { titre: 'Overview', detail: 'Monitoror, as a wall dashboard.' },
+        { titre: 'Analysis and escalation', detail: 'I analyse alerts and escalate incidents.' },
+      ],
+    },
     legende: 'Status legend',
     voirPreuve: 'See it in practice: ',
     statuts: { production: 'In production', lab: 'In a lab', apprentissage: 'Learning' },
   },
   projets: {
     titre: 'Projects',
-    professionnels: 'Professional projects',
-    labs: 'Technical labs',
+    intro: 'Applications in real use, with how they are deployed and run.',
+    labs: 'Infrastructure labs',
+    introLabs: 'Lab environments, separate from production, each with an outline diagram.',
+    filtrer: 'Filter by technology',
+    tous: 'All',
+    nombre: (n: number) => `${n} project(s) shown`,
     statuts: { 'en-ligne': 'In production', 'en-developpement': 'In development', interne: 'Internal project', lab: 'Lab' },
     misEnPlace: 'Built',
     contribution: 'My contribution',
@@ -261,8 +323,12 @@ const EN: Textes = {
     voirSite: 'Visit the site',
   },
   parcours: {
-    titre: 'Background',
+    titre: 'Professional experience',
     groupes: { experience: 'Experience', formation: 'Education', 'formation-complementaire': 'Additional training' },
+  },
+  formation: {
+    titre: 'Certifications and learning',
+    intro: 'Degrees, completed courses and preparation for the MikroTik MTCNA and MTCRE certifications.',
   },
   ceSite: {
     titre: 'Architecture & CI/CD pipeline',
@@ -354,6 +420,7 @@ const EN: Textes = {
     enregistrer: 'Save as PDF',
     note: 'This résumé is generated from the site content, so it is always up to date. To save it, choose "Save as PDF" in the print dialog.',
     contact: 'Contact',
+    competences: 'Skills',
     langues: 'Languages',
     languesListe: [
       { nom: 'French', niveau: 'fluent' },
@@ -403,6 +470,7 @@ const EN: Textes = {
     extraits: 'Configuration excerpts',
     exploitation: 'Deployment and operations',
     architecture: 'Deployment architecture',
+    schemaLab: 'Outline diagram',
     captures: 'Screenshots',
     schema: (etapes: string[], note?: string) =>
       `Deployment architecture: ${etapes.join(', then ')}.` + (note ? ` Separately: ${note}.` : ''),

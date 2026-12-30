@@ -37,42 +37,42 @@
   font-display: swap;
 }
 
-/* Couleurs : noir et blanc ; seule la photo apporte la couleur. Une seule couleur d'accent.
-   Tous les composants (site et admin) héritent de ces jetons. */
+/* Couleurs : marine et ardoise, bleu #2563EB pour l'action ; le bleu ciel #38BDF8 ne sert que sur fond sombre
+   (trop clair pour du texte sur blanc). Tous les composants (site et admin) héritent de ces jetons. */
 @theme {
   --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-titre: 'Poppins', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  --color-fond: oklch(100% 0 0);
-  --color-surface: oklch(100% 0 0);
-  --color-trait: oklch(91% 0 0);
-  --color-encre: #111;
-  --color-discret: #555;
-  --color-primaire: #000;
+  --color-fond: #f8fafc;
+  --color-surface: #fff;
+  --color-relief: #f1f5f9;
+  --color-trait: #e2e8f0;
+  --color-encre: #0f172a;
+  --color-discret: #475569;
+  --color-primaire: #2563eb;
   --color-sur-primaire: #fff;
-  --color-marque: #000; /* fixe : sert aussi au CV, toujours sur blanc */
-  --color-accent: #000;
+  --color-marque: #1d4ed8; /* fixe : sert au CV, toujours sur blanc */
+  --color-accent: #1d4ed8;
   --color-sur-accent: #fff;
-  --color-nuit: #000;
-  --color-cyan: #fff;
+  --color-nuit: #0b1220;
+  --color-cyan: #38bdf8;
   --color-erreur: oklch(53% 0.22 5);
   --color-succes: oklch(50% 0.1 184.704);
 }
 
-/* Thème nuit : mêmes teintes, plus sombres. Choisi par le bouton de
-   l'en-tête (mémorisé), sinon selon le réglage de l'appareil ; attribut posé avant l'affichage (index.html). */
+/* Thème sombre. Choisi par le bouton de l'en-tête (mémorisé), sinon selon le réglage de l'appareil ;
+   attribut posé avant l'affichage (index.html). */
 :root[data-theme='sombre'] {
-  --color-fond: oklch(17% 0 0);
-  --color-surface: oklch(21% 0 0);
-  --color-encre: #eee;
-  --color-discret: #aaa;
-  --color-trait: oklch(31% 0 0);
-  --color-accent: #fff;
-  --color-sur-accent: #000;
-  --color-primaire: #fff;
-  --color-sur-primaire: #000;
-  --color-nuit: oklch(13% 0 0);
+  --color-fond: #0b1220;
+  --color-surface: #111c30;
+  --color-relief: #162238;
+  --color-trait: #24324d;
+  --color-encre: #e8eef8;
+  --color-discret: #a3b2cb;
+  --color-accent: #38bdf8;
+  --color-sur-accent: #0b1220;
+  --color-nuit: #162238;
   --color-erreur: oklch(72% 0.18 20);
   --color-succes: oklch(75% 0.13 180);
 }
@@ -103,7 +103,7 @@
   h3,
   h4 {
     font-family: var(--font-titre);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
   }
 
   code,
@@ -128,7 +128,7 @@
     width: 100%;
     margin-top: 0.3rem;
     border: 1px solid var(--color-trait);
-    border-radius: 1rem;
+    border-radius: 0.625rem;
     background-color: var(--color-surface);
     padding: 0.6rem 0.8rem;
     color: var(--color-encre);
@@ -147,7 +147,7 @@
 
   .carte {
     border: 1px solid var(--color-trait);
-    border-radius: 1rem;
+    border-radius: 0.875rem;
     background-color: var(--color-surface);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
     transition:
@@ -166,7 +166,7 @@
     align-items: center;
     gap: 0.35rem;
     border: 1px solid var(--color-trait);
-    border-radius: 0.25rem;
+    border-radius: 0.375rem;
     background-color: var(--color-fond);
     padding: 0.15rem 0.65rem;
     font-size: 0.8rem;
@@ -186,7 +186,7 @@
     align-items: center;
     gap: 0.5rem;
     border: 1px solid var(--color-accent);
-    border-radius: 1rem;
+    border-radius: 0.625rem;
     padding: 0.625rem 1.1rem;
     font-weight: 600;
     line-height: 1.4;
@@ -195,26 +195,6 @@
       color 0.15s ease,
       box-shadow 0.15s ease;
   }
-  /* En-tête et pied de page : noir pur. On redéfinit les jetons, tout ce qu'ils contiennent suit. */
-  .bandeau {
-    --color-surface: #000;
-    --color-fond: #262626;
-    --color-trait: #333;
-    --color-encre: #fff;
-    --color-discret: #ccc;
-    --color-accent: #fff;
-    --color-primaire: #fff;
-    --color-sur-primaire: #000;
-    background-color: var(--color-surface);
-    color: var(--color-encre);
-  }
-
-  /* Liens en noir : le soulignement les distingue du texte. */
-  main a.text-accent:not(.bouton) {
-    text-decoration-line: underline;
-    text-underline-offset: 4px;
-  }
-
   .bouton-primaire {
     border-color: var(--color-primaire);
     background-color: var(--color-primaire);
@@ -225,8 +205,9 @@
     box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--color-primaire) 60%, transparent);
   }
   .bouton-secondaire {
+    border-color: var(--color-trait);
     background-color: var(--color-surface);
-    color: var(--color-accent);
+    color: var(--color-encre);
   }
   .bouton-secondaire:hover {
     background-color: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
@@ -240,23 +221,16 @@
     scroll-behavior: smooth;
   }
 
-  @supports (animation-timeline: view()) {
-    .apparition {
-      animation: apparition linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+  /* La seule animation du site : le sens du flux sur les liaisons des schémas. */
+  .flux {
+    stroke-dasharray: 6 5;
+    animation: flux 1.6s linear infinite;
   }
 }
 
-@keyframes apparition {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
+@keyframes flux {
   to {
-    opacity: 1;
-    transform: none;
+    stroke-dashoffset: -22;
   }
 }
 

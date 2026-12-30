@@ -2,15 +2,14 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PROFIL } from '../api/contenu';
 import { textes } from '../i18n/textes';
-
-const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
+import { SECTIONS } from './entete';
 
 @Component({
   selector: 'app-pied',
   imports: [RouterLink],
   host: { class: 'print:hidden' },
   template: `
-    <footer class="bandeau border-t border-trait">
+    <footer class="border-t border-trait bg-surface">
       @if (ressource.hasValue()) {
         @let profil = ressource.value();
         <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">

@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { RESPONSE_INIT } from '@angular/core';
+import { ApplicationRef, RESPONSE_INIT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -8,7 +8,7 @@ import { API, ErreurApi, ID_PHOTO, PROFIL, PROJETS, servir } from '../api/fixtur
 import { Accueil } from './accueil';
 
 const DESCRIPTION_ACCUEIL =
-  'Administrateur Systèmes et Réseaux orienté DevOps : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
+  'Ingénieur Infrastructure & Systèmes : réseau FAI (cœur MikroTik, liaisons radio Ubiquiti), '
   + 'Linux, Windows Server, Docker et sites en production.';
 
 function configurer(reponse: ResponseInit | null = null) {
@@ -64,11 +64,40 @@ describe('Accueil', () => {
     expect(hero).not.toContain('Prometheus');
   });
 
-  it('une carte par projet reçu, production puis labs', () => {
+  const noms = (selecteur: string) => Array.from(racine.querySelectorAll(selecteur)).map((e) => e.textContent?.trim());
+
+  it('une carte par projet reçu : la production dans Projets, les labs à part', () => {
     expect(racine.querySelectorAll('app-carte-projet').length).toBe(PROJETS.length);
     PROJETS.forEach((p) => expect(carte(p.slug)).toBeDefined());
-    const ordre = Array.from(racine.querySelectorAll('#projets app-carte-projet h4')).map((h) => h.textContent?.trim());
-    expect(ordre).toEqual(['AGA', 'MyANSG', 'Gestion RH', 'Lab Active Directory']);
+    expect(noms('#projets app-carte-projet h3')).toEqual(['AGA', 'MyANSG', 'Gestion RH']);
+    expect(noms('#labs app-carte-projet h3')).toEqual(['Lab Active Directory']);
+  });
+
+  it('un lab sans capture montre son schéma de principe, décrit pour les lecteurs d’écran', () => {
+    const svg = racine.querySelector('#labs app-schema svg[role="img"]');
+    expect(svg?.getAttribute('aria-label')).toContain('Contrôleur de domaine');
+  });
+
+  it('le filtre par technologie ne garde que les projets concernés, « Tous » les rend', async () => {
+    const boutons = () => Array.from(racine.querySelectorAll<HTMLButtonElement>('#projets button'));
+    const filtre = boutons()[1];
+    const attendus = PROJETS.filter((p) => p.type === 'production' && p.stack.includes(filtre.textContent!.trim()));
+    filtre.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(filtre.getAttribute('aria-pressed')).toBe('true');
+    expect(noms('#projets app-carte-projet h3')).toEqual(attendus.map((p) => p.nom));
+    boutons()[0].click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(noms('#projets app-carte-projet h3').length).toBe(3);
+  });
+
+  it('le schéma du hero passe du réseau à l’hébergement', async () => {
+    const hero = racine.querySelector('app-hero')!;
+    const description = () => hero.querySelector('svg[role="img"]')!.getAttribute('aria-label');
+    expect(description()).toContain('Cœur MikroTik');
+    hero.querySelectorAll<HTMLButtonElement>('button')[1].click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(description()).toContain('nginx');
   });
 
   it('les projets sans lien n\'ont pas de « Voir le site »', () => {
@@ -95,21 +124,16 @@ describe('Accueil', () => {
   });
 
   it('chaque section ciblée par une ancre reçoit le focus (tabindex -1)', () => {
-    ['domaines', 'projets', 'parcours', 'ce-site', 'contact'].forEach((id) =>
+    ['a-propos', 'domaines', 'parcours', 'projets', 'ce-site', 'labs', 'formation', 'contact'].forEach((id) =>
       expect(racine.querySelector(`section#${id}`)?.getAttribute('tabindex')).toBe('-1'),
     );
   });
 
-  it('le parcours ne présente aucune formation comme une certification', () => {
-    const titres = Array.from(racine.querySelectorAll('#parcours h3')).map((h) => h.textContent?.trim());
-    expect(titres).toEqual(['Expériences', 'Formations', 'Formations complémentaires']);
-    expect(racine.querySelectorAll('#parcours h4').length).toBe(3);
-  });
-
-  it('les groupes de projets ont un intertitre visible, les cartes un h4', () => {
-    const titres = Array.from(racine.querySelectorAll('#projets h3')).map((h) => h.textContent?.trim());
-    expect(titres).toEqual(['Projets professionnels', 'Laboratoires techniques']);
-    expect(racine.querySelectorAll('#projets app-carte-projet h4').length).toBe(PROJETS.length);
+  it('expérience et formations sont séparées, aucune formation présentée comme certification obtenue', () => {
+    expect(noms('#parcours h3').length).toBe(1);
+    expect(noms('#formation h3')).toEqual(['Formations', 'Formations complémentaires']);
+    expect(racine.querySelectorAll('#formation h4').length).toBe(2);
+    expect(racine.querySelector('#formation')!.textContent).toContain('préparation aux certifications');
   });
 
   it('les liens de contact ont un texte compréhensible hors contexte', () => {
@@ -128,7 +152,7 @@ describe('Accueil', () => {
     const meta = TestBed.inject(Meta);
     expect(meta.getTag('name="description"')?.content).toBe(DESCRIPTION_ACCUEIL);
     expect(meta.getTag('property="og:description"')?.content).toBe(DESCRIPTION_ACCUEIL);
-    expect(meta.getTag('property="og:title"')?.content).toBe('Pepe Raymond Lamah — Administrateur Systèmes et Réseaux');
+    expect(meta.getTag('property="og:title"')?.content).toBe('Pepe Raymond Lamah — Ingénieur Infrastructure & Systèmes');
   });
 
   it("Ce site décrit le rendu serveur, l'API et PostgreSQL", () => {

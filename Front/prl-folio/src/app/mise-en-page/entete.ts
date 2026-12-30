@@ -7,7 +7,8 @@ import { textes } from '../i18n/textes';
 import { Icone } from './icone';
 import { Theme } from './theme';
 
-const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
+// Dans l'ordre de la page : le repérage de la section active s'appuie dessus.
+export const SECTIONS = ['a-propos', 'domaines', 'parcours', 'projets', 'labs', 'formation', 'contact'] as const;
 
 @Component({
   selector: 'app-entete',
@@ -15,7 +16,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
   // « contents » : sans boîte propre, l'en-tête collant reste en haut pendant tout le défilement de la page.
   host: { class: 'contents print:hidden' },
   template: `
-    <header class="bandeau sticky top-0 z-40 border-b border-trait">
+    <header class="sticky top-0 z-40 border-b border-trait bg-surface/85 backdrop-blur-md">
       <!-- Premier élément focalisable de la page, placé dans un repère (règle axe « region »). -->
       <a
         [routerLink]="[]"
@@ -24,24 +25,24 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
         >{{ t().entete.allerAuContenu }}</a
       >
       <!-- Ordre du DOM = ordre visuel à toutes les largeurs : nom, navigation, actions (pas de classe « order »). -->
-      <div class="mx-auto flex max-w-6xl items-center gap-x-3 px-4 py-3 sm:gap-x-6 sm:px-6">
+      <div class="mx-auto flex max-w-6xl items-center gap-x-3 px-4 py-3 sm:gap-x-4 sm:px-6">
         <!-- Profil absent (chargement, API en erreur) : ni nom ni CV, plutôt qu'un lien vide. -->
         @if (profil.hasValue()) {
           <a [routerLink]="t().chemins.accueil" class="mr-auto min-w-0 leading-tight">
-            <span class="block font-titre text-sm font-bold tracking-tight sm:truncate sm:text-lg">{{ profil.value().nom }}</span>
-            <span class="hidden truncate text-xs text-discret sm:block">{{ profil.value().titre }}</span>
+            <span class="block font-titre text-sm font-semibold tracking-tight sm:truncate sm:text-base">{{ profil.value().nom }}</span>
+            <span class="hidden truncate text-xs text-discret sm:block lg:hidden">{{ profil.value().titre }}</span>
           </a>
         }
         <!-- Mobile : panneau déroulant sous l'en-tête (position absolue, l'ordre du DOM ne change pas). -->
         <nav id="navigation-principale" [attr.aria-label]="t().entete.navigation"
-          class="absolute inset-x-0 top-full border-b border-trait bg-surface px-4 py-3 shadow-lg md:static md:block md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+          class="absolute inset-x-0 top-full border-b border-trait bg-surface px-4 py-3 shadow-lg lg:static lg:block lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
           [class.hidden]="!menuOuvert()">
-          <ul class="mx-auto flex max-w-6xl flex-col gap-1 md:flex-row">
+          <ul class="mx-auto flex max-w-6xl flex-col gap-1 lg:flex-row lg:gap-0">
             @for (lien of liens; track lien.fragment) {
               <li>
                 <a [routerLink]="t().chemins.accueil" [fragment]="lien.fragment" (click)="menuOuvert.set(false)"
                   [attr.aria-current]="active() === lien.fragment ? 'location' : null"
-                  class="block rounded-lg px-3 py-2 text-[0.95rem] font-medium text-discret transition-colors hover:bg-fond hover:text-encre aria-[current=location]:bg-fond aria-[current=location]:text-accent"
+                  class="block rounded-lg px-3 py-2 text-sm font-medium text-discret transition-colors hover:text-encre lg:px-2 xl:px-2.5 aria-[current=location]:bg-relief aria-[current=location]:text-encre"
                   >{{ t().entete.liens[lien.fragment] }}</a>
               </li>
             }
@@ -49,7 +50,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
             @if (proprietaire()) {
               <li>
                 <a routerLink="/admin" (click)="menuOuvert.set(false)"
-                  class="block rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-accent transition-colors hover:bg-fond">Admin</a>
+                  class="block rounded-lg px-3 py-2 text-sm font-semibold text-accent transition-colors hover:bg-relief lg:px-2">Admin</a>
               </li>
             }
           </ul>
@@ -74,7 +75,7 @@ const SECTIONS = ['domaines', 'projets', 'parcours', 'contact'] as const;
               ><app-icone nom="telecharger" [taille]="16" />CV<span class="sr-only">{{ t().pdf }}{{ profil.value().cvLangue === t().lang ? '' : t().cvAutreLangue }}</span></a
             >
           }
-          <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg border border-trait md:hidden"
+          <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg border border-trait lg:hidden"
             [attr.aria-expanded]="menuOuvert()" aria-controls="navigation-principale" (click)="menuOuvert.set(!menuOuvert())">
             <span class="sr-only">{{ t().entete.menu }}</span>
             <app-icone [nom]="menuOuvert() ? 'fermer' : 'menu'" [taille]="20" />

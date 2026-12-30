@@ -2,6 +2,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { Schema } from '../accueil/schema';
+import { lab, Langue } from '../accueil/schemas';
 import { projetResource, projetsResource } from '../api/contenu';
 import { textes } from '../i18n/textes';
 import { Indisponible } from '../erreur/indisponible';
@@ -11,7 +13,7 @@ import { SchemaDeploiement } from './schema-deploiement';
 
 @Component({
   selector: 'app-page-projet',
-  imports: [NgOptimizedImage, RouterLink, Introuvable, Indisponible, SchemaDeploiement],
+  imports: [NgOptimizedImage, RouterLink, Introuvable, Indisponible, SchemaDeploiement, Schema],
   template: `
     @if (projet(); as projet) {
       <article class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
@@ -106,6 +108,13 @@ import { SchemaDeploiement } from './schema-deploiement';
           </section>
         }
 
+        @if (diagramme(); as diagramme) {
+          <section aria-labelledby="titre-schema-lab" class="mt-10">
+            <h2 id="titre-schema-lab" class="text-2xl font-semibold">{{ t().projet.schemaLab }}</h2>
+            <app-schema class="carte mx-auto mt-4 max-w-md p-4" [diagramme]="diagramme" />
+          </section>
+        }
+
         <section aria-labelledby="titre-stack" class="mt-10">
           <h2 id="titre-stack" class="text-2xl font-semibold">{{ t().projets.technologies }}</h2>
           <ul class="mt-4 flex flex-wrap gap-1.5 text-sm">
@@ -173,6 +182,11 @@ export class PageProjet {
   protected readonly ressource = projetResource(this.slug);
   private readonly liste = projetsResource();
   protected readonly t = textes();
+  /** Schéma de principe, pour les labs connus. */
+  protected readonly diagramme = computed(() => {
+    const projet = this.projet();
+    return projet?.type === 'lab' ? lab(projet.slug, this.t().lang as Langue) : undefined;
+  });
   /** Projets voisins dans l'ordre du site (production puis labs, comme sur l'accueil). Rien tant que la liste n'est pas chargée. */
   protected readonly voisins = computed(() => {
     if (!this.liste.hasValue()) return { precedent: undefined, suivant: undefined };
