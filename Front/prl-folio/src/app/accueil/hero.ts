@@ -13,7 +13,7 @@ type Vue = 'reseau' | 'hebergement';
   selector: 'app-hero',
   imports: [NgOptimizedImage, Icone, RouterLink, Schema],
   template: `
-    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_27rem] lg:gap-16 lg:py-24">
+    <div class="mx-auto grid max-w-6xl items-start gap-10 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1fr_27rem] lg:gap-16">
       <div>
         <div class="flex items-center gap-4">
           <img [ngSrc]="profil().photo.src" [width]="profil().photo.largeur" [height]="profil().photo.hauteur"

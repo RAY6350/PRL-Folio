@@ -6,7 +6,7 @@ import { textes } from '../i18n/textes';
   selector: 'app-ce-site',
   template: `
     <section id="ce-site" tabindex="-1" aria-labelledby="titre-ce-site" class="bg-nuit text-slate-300 outline-none">
-      <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <h2 id="titre-ce-site" class="text-3xl font-semibold text-white sm:text-4xl">{{ t().ceSite.titre }}</h2>
         <p class="mt-4 max-w-3xl text-lg text-white">{{ t().ceSite.enBref }}</p>
         <p class="mt-3 max-w-3xl">{{ t().ceSite.intro }}</p>

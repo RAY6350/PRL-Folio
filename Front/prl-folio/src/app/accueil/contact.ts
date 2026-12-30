@@ -9,7 +9,7 @@ import { FormulaireContact } from './formulaire-contact';
   imports: [FormulaireContact, Icone],
   template: `
     <section id="contact" tabindex="-1" aria-labelledby="titre-contact" class="border-t border-trait outline-none">
-      <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
         <div>
           <h2 id="titre-contact" class="text-3xl font-semibold sm:text-4xl">{{ t().contact.titre }}</h2>
           <p class="mt-4 max-w-prose text-discret">{{ t().contact.base(profil().ville) }}</p>
